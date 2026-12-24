@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const pages = [
-  { file: 'download.html', title: 'Download' },
+  { file: 'download.html', title: 'Tools' },
   { file: 'contact.html', title: 'Contact' },
 ];
 

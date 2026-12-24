@@ -54,7 +54,7 @@ function Page({ title, children }) {
 
 function DownloadPage() {
   return (
-    <Page title="Download">
+    <Page title="Tools">
       <p className="prose download__name">PostgresFx {download.version}</p>
       <p className="prose download__description">{download.description}</p>
       {download.files.map((file) => (
@@ -85,7 +85,7 @@ function ContactPage() {
 
 // Every path here also needs an HTML file in dist/: see scripts/pages.js.
 const PAGES = [
-  { path: '/download', label: 'Download', component: DownloadPage },
+  { path: '/download', label: 'Tools', component: DownloadPage },
   { path: '/contact', label: 'Contact', component: ContactPage },
 ];
 
