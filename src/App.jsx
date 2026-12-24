@@ -52,7 +52,7 @@ function Page({ title, children }) {
   );
 }
 
-function DownloadPage() {
+function ToolsPage() {
   return (
     <Page title="Tools">
       <p className="prose download__name">PostgresFx {download.version}</p>
@@ -85,7 +85,7 @@ function ContactPage() {
 
 // Every path here also needs an HTML file in dist/: see scripts/pages.js.
 const PAGES = [
-  { path: '/download', label: 'Tools', component: DownloadPage },
+  { path: '/tools', label: 'Tools', component: ToolsPage },
   { path: '/contact', label: 'Contact', component: ContactPage },
 ];
 

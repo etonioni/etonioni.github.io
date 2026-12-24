@@ -1,11 +1,13 @@
 // Runs after `vite build`. GitHub Pages serves static files only: to make
-// tonio.work/download and tonio.work/contact open directly (bookmarks, a reload,
+// tonio.work/tools and tonio.work/contact open directly (bookmarks, a reload,
 // a shared link), each page gets a copy of index.html, served by GitHub Pages
 // without the .html extension. The app then shows the right page from the URL.
 // Keep this list in step with PAGES in src/App.jsx.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const pages = [
+  { file: 'tools.html', title: 'Tools' },
+  // Old address of Tools: the app moves it to /tools (see src/router.js).
   { file: 'download.html', title: 'Tools' },
   { file: 'contact.html', title: 'Contact' },
 ];
