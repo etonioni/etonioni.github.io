@@ -101,21 +101,20 @@ $ascii-art-lines: 21;
   font-weight: 600;
   line-height: 1.15;
   white-space: pre;
-  width: fit-content;
-  margin-inline: auto;
   // The drawing is 72 characters wide and a Plex Mono character is 0.6em,
   // so 72 × 0.6 = 43.2em fills the box (43.5 leaves room for rounding).
-  // It is also capped so that all its lines (× line-height 1.15) fit in the
-  // screen height left by header, footer and hero padding: the whole drawing
-  // is visible as soon as the page opens.
-  font-size: min(
-    calc(100cqi / 43.5),
-    calc((100vh - #{$header-height} - #{$footer-height} - 2 * #{$hero-gap}) / (#{$ascii-art-lines} * 1.15 + 0.5))
-  );
-  font-size: min(
+  // The size is also capped so that all its lines (× line-height 1.15) fit in
+  // the screen height left by header, footer and hero padding: the whole
+  // drawing is visible as soon as the page opens.
+  --ascii-art-size: min(
     calc(100cqi / 43.5),
     calc((100svh - #{$header-height} - #{$footer-height} - 2 * #{$hero-gap}) / (#{$ascii-art-lines} * 1.15 + 0.5))
   );
+  font-size: var(--ascii-art-size);
+  // When the height sets the size, the characters are spread apart so the
+  // drawing still spans the full width (0 when the width sets the size):
+  // 72 columns of 0.6em + letter-spacing = the box width.
+  letter-spacing: calc(100cqi / 72.5 - 0.6 * var(--ascii-art-size));
   color: theme.$text-primary;
 }
 
