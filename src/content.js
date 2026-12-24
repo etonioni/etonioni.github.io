@@ -6,6 +6,9 @@ export const profile = {
   // page width. String.raw keeps the backslashes; the block starts and ends with a
   // newline (a trailing \ would escape the backtick), removed by slice(1, -1).
   asciiArt: String.raw`
+                                         .--.
+                                     .--(    ).
+           \/                       (___.__)__)
        .--.                 \/                            \  |  /
      .(    ).     |>           \/     .-.                  .---.
     (___.____)    |                 (__.__)             --(     )--
@@ -18,6 +21,12 @@ export const profile = {
   ~    ~~     ~      ~~~     ~    ~~      ~     ~~~    ~      ~~    ~
  ~~~      ~      ~~      ~~~      ~     ~~~      ~      ~~      ~~~
      ~~      ~~~     ~      ~~      ~~~      ~      ~~~     ~      ~~
+            ><>                                      o
+                               <><                    o        ><((('>
+       )                                      )      .                (
+      (          ><>        )                (                       )
+       )   ( )             (        .-.       )        <><          (
+  _____(____)_)_____.______)_______(___)______(____________,_______)____
 `.slice(1, -1),
 };
 
