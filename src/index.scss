@@ -46,6 +46,17 @@ body {
   color: theme.$text-primary;
 }
 
+// Logo in the header: the favicon's icon + the word TONIO.
+.site-logo {
+  gap: 0.5rem;
+  letter-spacing: 0.08em;
+
+  svg {
+    flex-shrink: 0;
+    fill: currentColor;
+  }
+}
+
 // Header height (3rem): Carbon's Content already starts below it.
 $header-height: 3rem;
 $footer-height: 3rem;

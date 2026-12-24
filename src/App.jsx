@@ -14,7 +14,7 @@ import {
   SkipToContent,
 } from '@carbon/react';
 import { useEffect, useState } from 'react';
-import { Download, Email } from '@carbon/icons-react';
+import { Carbon, Download, Email } from '@carbon/icons-react';
 import { contact, download, profile } from './content.js';
 import { linkTo, usePath } from './router.js';
 
@@ -111,8 +111,16 @@ export default function App() {
           isActive={menuOpen}
           aria-expanded={menuOpen}
         />
-        <HeaderName href="/" prefix="" onClick={linkTo('/', () => setMenuOpen(false))}>
-          {profile.site}
+        <HeaderName
+          href="/"
+          prefix=""
+          className="site-logo"
+          aria-label={profile.site}
+          onClick={linkTo('/', () => setMenuOpen(false))}
+        >
+          {/* Same Carbon icon as the favicon, followed by the word mark. */}
+          <Carbon size={20} aria-hidden="true" />
+          <span>TONIO</span>
         </HeaderName>
         <HeaderNavigation aria-label="Pages">
           {PAGES.map((p) => (
