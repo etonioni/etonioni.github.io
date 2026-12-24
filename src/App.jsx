@@ -15,42 +15,12 @@ import {
 } from '@carbon/react';
 import { useState } from 'react';
 import { Download, Email } from '@carbon/icons-react';
-import { contact, download, profile, software } from './content.js';
+import { contact, download, profile } from './content.js';
 
 const SECTIONS = [
-  { id: 'software', label: 'Software' },
   { id: 'download', label: 'Download' },
   { id: 'contact', label: 'Contact' },
 ];
-
-function Inline({ item }) {
-  if (typeof item === 'string') return item;
-  return (
-    <>
-      <strong>{item.label}:</strong> {item.text}
-    </>
-  );
-}
-
-function Blocks({ blocks }) {
-  return (
-    <div className="prose">
-      {blocks.map((block, i) => {
-        if (block.p) return <p key={i}>{block.p}</p>;
-        const List = block.ol ? 'ol' : 'ul';
-        return (
-          <List key={i}>
-            {(block.ol || block.ul).map((item, j) => (
-              <li key={j}>
-                <Inline item={item} />
-              </li>
-            ))}
-          </List>
-        );
-      })}
-    </div>
-  );
-}
 
 function Section({ id, title, children }) {
   return (
@@ -122,30 +92,9 @@ export default function App() {
                   {profile.asciiArt}
                 </pre>
               </h1>
-              <p className="hero__headline">{profile.headline}</p>
             </Column>
           </Grid>
         </header>
-
-        <Section id="software" title="Software">
-          <Column sm={4} md={8} lg={12}>
-            <Blocks blocks={software.body} />
-            {software.screenshot && (
-              <a
-                className="screenshot"
-                href={`${import.meta.env.BASE_URL}${software.screenshot.src}`}
-              >
-                <img
-                  src={`${import.meta.env.BASE_URL}${software.screenshot.src}`}
-                  alt={software.screenshot.alt}
-                  width={software.screenshot.width}
-                  height={software.screenshot.height}
-                  loading="lazy"
-                />
-              </a>
-            )}
-          </Column>
-        </Section>
 
         <Section id="download" title="Download">
           <Column sm={4} md={8} lg={12}>

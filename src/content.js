@@ -1,6 +1,4 @@
 // All site copy lives here, taken from sito-personale-spec.md.
-// Blocks: { p: '...' } paragraph, { ul: [...] } bullet list, { ol: [...] } numbered list.
-// A list item or paragraph can be { label, text } to render a bold lead-in.
 
 export const profile = {
   site: 'tonio.work',
@@ -21,22 +19,6 @@ export const profile = {
  ~~~      ~      ~~      ~~~      ~     ~~~      ~      ~~      ~~~
      ~~      ~~~     ~      ~~      ~~~      ~      ~~~     ~      ~~
 `.slice(1, -1),
-  headline: 'Simple tools, free to use.',
-};
-
-export const software = {
-  body: [
-    {
-      p: 'A PostgreSQL client: schema browsing, a SQL editor with autocomplete, query execution, data editing, ER diagrams with reverse engineering and DDL generation, and schema comparison.',
-    },
-  ],
-  // Served from public/ at the site root.
-  screenshot: {
-    src: 'postgre-fx.png',
-    alt: 'PostgresFx main window: database tree on the left, SQL editor and query results table on the right.',
-    width: 1627,
-    height: 1102,
-  },
 };
 
 // GitHub Releases of tonio-work/postgres-fx. The file name contains the version:

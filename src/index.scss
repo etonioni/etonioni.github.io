@@ -108,12 +108,6 @@ body {
   border: 0;
 }
 
-.hero__headline {
-  @include type.type-style('fluid-heading-04', true);
-  color: theme.$text-secondary;
-  max-width: 40ch;
-}
-
 .card__title {
   @include type.type-style('heading-03');
   font-weight: 600;
@@ -151,18 +145,6 @@ body {
 
   strong {
     font-weight: 600;
-  }
-}
-
-.screenshot {
-  display: block;
-  margin-top: $spacing-07;
-
-  img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid theme.$border-subtle-01;
   }
 }
 
