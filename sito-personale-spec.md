@@ -4,14 +4,14 @@ Tutto il sito deve usare il font IBM Plex Mono.
 Lingua del sito: solo inglese.
 
 Regole di aspetto
-	- Pagina singola, con barra di navigazione in alto: Download, Contact.
-	  Sotto i 1056px le sezioni sono in un menu ad hamburger.
+	- Single page application con tre pagine: Home, Download, Contact. Barra di navigazione in alto:
+	  Download, Contact; il nome del sito porta alla Home. Sotto i 1056px le pagine sono in un menu ad hamburger.
 	- Tema chiaro o scuro in base alle impostazioni del sistema.
-	- Tutte le sezioni (Download, Contact) hanno lo stesso layout: testo semplice in colonna,
+	- Tutte le pagine (Download, Contact) hanno lo stesso layout: testo semplice in colonna,
 	  senza riquadri, sfondi grigi, bordi o etichette delle tecnologie.
-	- Titoli delle sezioni e titoli delle singole voci in grassetto, dimensione normale.
+	- Titoli delle pagine e titoli delle singole voci in grassetto, dimensione normale.
 	- Il nome del proprietario non compare da nessuna parte (testi, footer, titolo, meta tag).
-	- In alto, al posto del nome: il mare con una barca a vela in ASCII art, largo quanto la pagina.
+	- Home: solo il mare con una barca a vela in ASCII art, intero sullo schermo appena si apre il sito.
 	- Icona della scheda del browser: icona "Carbon" del Carbon Design System.
 
 Di seguito la struttura del sito

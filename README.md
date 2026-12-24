@@ -2,7 +2,7 @@
 
 Sito anonimo per software gratuito, online su **https://tonio.work**.
 
-Pagina singola costruita con Vite, React e [Carbon Design System](https://carbondesignsystem.com/).
+Single page application costruita con Vite, React e [Carbon Design System](https://carbondesignsystem.com/).
 Tutto il sito usa il font IBM Plex Mono. I contenuti vengono da `sito-personale-spec.md`
 (versione italiana: `sito-personale-spec-it.md`).
 
@@ -11,7 +11,9 @@ Tutto il sito usa il font IBM Plex Mono. I contenuti vengono da `sito-personale-
 | File | Contenuto |
 |---|---|
 | `src/content.js` | Tutti i testi: intestazione, download, contatti |
-| `src/App.jsx` | Layout della pagina |
+| `src/App.jsx` | Layout e pagine (Home, Download, Contact) |
+| `src/router.js` | Router minimo: cambia pagina con la History API, senza ricaricare |
+| `scripts/pages.js` | Dopo la build crea `download.html`, `contact.html` e `404.html` |
 | `src/index.scss` | Tema, font e stili |
 | `src/main.jsx` | Avvio di React e import del font |
 | `index.html` | Titolo, meta description, Open Graph, favicon |
@@ -19,9 +21,9 @@ Tutto il sito usa il font IBM Plex Mono. I contenuti vengono da `sito-personale-
 | `public/CNAME` | Dominio personalizzato `tonio.work` |
 | `.github/workflows/deploy.yml` | Build e pubblicazione su GitHub Pages |
 
-Sezioni della pagina: introduzione (mare con barca a vela in ASCII art), Download, Contact
-(email tonio.work@proton.me). La barra in alto porta alle sezioni; sotto i 1056px
-le sezioni sono in un menu ad hamburger.
+Pagine: Home `/` (solo il mare con barca a vela in ASCII art), Download `/download`, Contact
+`/contact` (email tonio.work@proton.me). La barra in alto porta alle pagine; sotto i 1056px
+le pagine sono in un menu ad hamburger.
 
 ## Scelte di design
 
@@ -36,9 +38,14 @@ le sezioni sono in un menu ad hamburger.
   skip-to-content, content) e Link.
   **Se aggiungi un componente Carbon, aggiungi anche il suo
   `@use '@carbon/react/scss/components/<nome>'`**, altrimenti appare senza stile.
-- **Navigazione**: `scroll-padding-top` è uguale all'altezza dell'header (3rem), così la linea
-  di separazione della sezione precedente resta nascosta sotto l'header. La sezione Contact è
-  alta quanto lo schermo, perché il link "Contact" possa portarla in cima.
+- **Pagine**: i link interni cambiano pagina senza ricaricare (`src/router.js`). GitHub Pages
+  serve solo file statici, quindi `scripts/pages.js` copia `index.html` in `download.html` e
+  `contact.html` (GitHub Pages li serve anche senza `.html`): così `/download` e `/contact`
+  si aprono anche direttamente. **Se aggiungi una pagina, aggiungila sia a `PAGES` in
+  `App.jsx` sia a `scripts/pages.js`.**
+- **Home**: il disegno ASCII riempie lo spazio tra header e footer e si ridimensiona sia sulla
+  larghezza sia sull'altezza dello schermo, così appare sempre intero. Se cambi il numero di
+  righe del disegno, aggiorna `$ascii-art-lines` in `index.scss`.
 
 ## Sviluppo
 

@@ -13,69 +13,134 @@ import {
   SideNavLink,
   SkipToContent,
 } from '@carbon/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Download, Email } from '@carbon/icons-react';
 import { contact, download, profile } from './content.js';
+import { linkTo, usePath } from './router.js';
 
-const SECTIONS = [
-  { id: 'download', label: 'Download' },
-  { id: 'contact', label: 'Contact' },
-];
-
-function Section({ id, title, children }) {
+function Home() {
   return (
-    <section id={id} className="section" aria-labelledby={`${id}-title`}>
+    <header className="hero">
       <Grid>
         <Column sm={4} md={8} lg={16}>
-          <h2 id={`${id}-title`} className="section__title">
-            {title}
-          </h2>
+          <h1 className="hero__name">
+            <span className="visually-hidden">{profile.site}</span>
+            <pre className="hero__ascii-art" aria-hidden="true">
+              {profile.asciiArt}
+            </pre>
+          </h1>
         </Column>
-        {children}
+      </Grid>
+    </header>
+  );
+}
+
+function Page({ title, children }) {
+  return (
+    <section className="page" aria-labelledby="page-title">
+      <Grid>
+        <Column sm={4} md={8} lg={16}>
+          <h1 id="page-title" className="page__title">
+            {title}
+          </h1>
+        </Column>
+        <Column sm={4} md={8} lg={12}>
+          {children}
+        </Column>
       </Grid>
     </section>
   );
 }
 
+function DownloadPage() {
+  return (
+    <Page title="Download">
+      <p className="prose">PostgresFx {download.version}</p>
+      {download.files.map((file) => (
+        <p key={file.href} className="download__file">
+          <Link className="download__link" href={file.href} renderIcon={Download}>
+            {file.label}
+          </Link>
+        </p>
+      ))}
+    </Page>
+  );
+}
+
+function ContactPage() {
+  return (
+    <Page title="Contact">
+      <p className="prose contact__message">{contact.message}</p>
+      <Link
+        className="contact__link"
+        href={`mailto:${contact.email}`}
+        renderIcon={Email}
+      >
+        {contact.email}
+      </Link>
+    </Page>
+  );
+}
+
+// Every path here also needs an HTML file in dist/: see scripts/pages.js.
+const PAGES = [
+  { path: '/download', label: 'Download', component: DownloadPage },
+  { path: '/contact', label: 'Contact', component: ContactPage },
+];
+
 export default function App() {
+  const path = usePath();
   const [menuOpen, setMenuOpen] = useState(false);
+  const page = PAGES.find((p) => p.path === path);
+  const Current = page ? page.component : Home;
+
+  useEffect(() => {
+    document.title = page ? `${page.label} · ${profile.site}` : profile.site;
+  }, [page]);
 
   return (
     <>
       <Header aria-label={profile.site}>
         <SkipToContent />
         {/* Carbon hides HeaderNavigation below the lg breakpoint (1056px):
-            on smaller screens the sections live in the hamburger side nav. */}
+            on smaller screens the pages live in the hamburger side nav. */}
         <HeaderMenuButton
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           onClick={() => setMenuOpen(!menuOpen)}
           isActive={menuOpen}
           aria-expanded={menuOpen}
         />
-        <HeaderName href="#top" prefix="">
+        <HeaderName href="/" prefix="" onClick={linkTo('/', () => setMenuOpen(false))}>
           {profile.site}
         </HeaderName>
-        <HeaderNavigation aria-label="Sections">
-          {SECTIONS.map((s) => (
-            <HeaderMenuItem key={s.id} href={`#${s.id}`}>
-              {s.label}
+        <HeaderNavigation aria-label="Pages">
+          {PAGES.map((p) => (
+            <HeaderMenuItem
+              key={p.path}
+              href={p.path}
+              isCurrentPage={p.path === path}
+              onClick={linkTo(p.path)}
+            >
+              {p.label}
             </HeaderMenuItem>
           ))}
         </HeaderNavigation>
         <SideNav
-          aria-label="Sections"
+          aria-label="Pages"
           expanded={menuOpen}
           isPersistent={false}
           onOverlayClick={() => setMenuOpen(false)}
         >
           <SideNavItems>
-            {SECTIONS.map((s) => (
+            {PAGES.map((p) => (
               <SideNavLink
-                key={s.id}
-                href={`#${s.id}`}
-                onClick={() => setMenuOpen(false)}
+                key={p.path}
+                href={p.path}
+                isActive={p.path === path}
+                aria-current={p.path === path ? 'page' : undefined}
+                onClick={linkTo(p.path, () => setMenuOpen(false))}
               >
-                {s.label}
+                {p.label}
               </SideNavLink>
             ))}
           </SideNavItems>
@@ -83,48 +148,9 @@ export default function App() {
       </Header>
 
       <Content id="main-content" className="site-content">
-        <header id="top" className="hero">
-          <Grid>
-            <Column sm={4} md={8} lg={16}>
-              <h1 className="hero__name">
-                <span className="visually-hidden">{profile.site}</span>
-                <pre className="hero__ascii-art" aria-hidden="true">
-                  {profile.asciiArt}
-                </pre>
-              </h1>
-            </Column>
-          </Grid>
-        </header>
-
-        <Section id="download" title="Download">
-          <Column sm={4} md={8} lg={12}>
-            <p className="prose">PostgresFx {download.version}</p>
-            {download.files.map((file) => (
-              <p key={file.href} className="download__file">
-                <Link
-                  className="download__link"
-                  href={file.href}
-                  renderIcon={Download}
-                >
-                  {file.label}
-                </Link>
-              </p>
-            ))}
-          </Column>
-        </Section>
-
-        <Section id="contact" title="Contact">
-          <Column sm={4} md={8} lg={12}>
-            <p className="prose contact__message">{contact.message}</p>
-            <Link
-              className="contact__link"
-              href={`mailto:${contact.email}`}
-              renderIcon={Email}
-            >
-              {contact.email}
-            </Link>
-          </Column>
-        </Section>
+        <div className="site-main">
+          <Current />
+        </div>
 
         <footer className="footer">
           <Grid>
