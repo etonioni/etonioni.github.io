@@ -55,7 +55,8 @@ function Page({ title, children }) {
 function DownloadPage() {
   return (
     <Page title="Download">
-      <p className="prose">PostgresFx {download.version}</p>
+      <p className="prose download__name">PostgresFx {download.version}</p>
+      <p className="prose download__description">{download.description}</p>
       {download.files.map((file) => (
         <p key={file.href} className="download__file">
           <Link className="download__link" href={file.href} renderIcon={Download}>

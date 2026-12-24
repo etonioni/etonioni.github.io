@@ -34,6 +34,7 @@ export const profile = {
 // update href, label and version at every new release.
 export const download = {
   version: '3.1.24',
+  description: 'A free PostgreSQL client: SQL editor, data editing, ER diagrams and schema comparison.',
   files: [
     {
       label: 'Windows x64 installer (.exe, 45 MB)',
@@ -44,7 +45,7 @@ export const download = {
 
 export const contact = {
   message:
-    'Questions, feedback, bug reports or ideas for new features? Write me an email.',
+    'Questions or feedback? Write me an email.',
   // Anonymous Proton mailbox. Planned: hello@tonio.work forwarded here via ImprovMX.
   email: 'tonio.work@proton.me',
 };

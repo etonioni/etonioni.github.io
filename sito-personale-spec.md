@@ -21,11 +21,13 @@ Di seguito la struttura del sito
 
 	PostgresFx 3.1.24
 
+	A free PostgreSQL client: SQL editor, data editing, ER diagrams and schema comparison.
+
 	Windows x64 installer (.exe, 45 MB): https://github.com/tonio-work/postgres-fx/releases/download/3_1_24/PostgresFx-3.1.24-setup-x64.exe
 
 
 ##Contact
 
-	Questions, feedback, bug reports or ideas for new features? Write me an email.
+	Questions or feedback? Write me an email.
 
 	tonio.work@proton.me
