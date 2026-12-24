@@ -47,7 +47,11 @@ body {
 }
 
 // Logo in the header: the favicon's icon + the word TONIO.
-.site-logo {
+// HeaderName wraps its children in one <span>: that span lays out icon and
+// text, centred on each other (otherwise the icon sits on the text baseline).
+.site-logo > span {
+  display: flex;
+  align-items: center;
   gap: 0.5rem;
   letter-spacing: 0.08em;
 
