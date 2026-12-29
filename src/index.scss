@@ -107,7 +107,7 @@ $footer-height: 3rem;
 
 $hero-gap: $spacing-07;
 // Room kept under the drawing for the tagline (up to two lines on a phone).
-$hero-tagline: 4.5rem;
+$hero-tagline: 6rem;
 // Lines in profile.asciiArt (content.js): update it if the drawing changes.
 $ascii-art-lines: 21;
 
@@ -130,8 +130,10 @@ $ascii-art-lines: 21;
 .hero__tagline {
   margin: $spacing-05 0 0;
   font-family: $plex-mono;
-  color: theme.$text-secondary;
-  letter-spacing: 0.02em;
+  font-size: clamp(1.125rem, 2.4vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: theme.$text-primary;
 }
 
 .hero__ascii-art {
