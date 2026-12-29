@@ -2,31 +2,31 @@
 
 export const profile = {
   site: 'tonio.work',
-  // ASCII seascape shown in the hero, 72 characters wide: it is scaled to the full
-  // page width. String.raw keeps the backslashes; the block starts and ends with a
-  // newline (a trailing \ would escape the backtick), removed by slice(1, -1).
+  // ASCII crowd shown in the hero: heads seen from above, 72 characters wide and 21 lines,
+  // scaled to the full page width. String.raw keeps the backslashes; the block starts and
+  // ends with a newline (a trailing \ would escape the backtick), removed by slice(1, -1).
   asciiArt: String.raw`
-                                         .--.
-                                     .--(    ).
-           \/                       (___.__)__)
-       .--.                 \/                            \  |  /
-     .(    ).     |>           \/     .-.                  .---.
-    (___.____)    |                 (__.__)             --(     )--
-                 /|\                            \/         ${"`"}---'
-                / | \                                     /  |  \
-               /  |  \
-              /   |   \
-             /____|____\
-~^~^~~^~~^\_______________/~^~~^~~~^~^~~^~~^~^~~^~~~^~^~~^~~^~^~~^~~~^~^
-  ~    ~~     ~      ~~~     ~    ~~      ~     ~~~    ~      ~~    ~
- ~~~      ~      ~~      ~~~      ~     ~~~      ~      ~~      ~~~
-     ~~      ~~~     ~      ~~      ~~~      ~      ~~~     ~      ~~
-            ><>                                      o
-                               <><                    o        ><((('>
-       )                                      )      .                (
-      (          ><>        )                (                       )
-       )   ( )             (        .-.       )        <><          (
-  _____(____)_)_____.______)_______(___)______(____________,_______)____
+(-_-)(O_O)(O_O)(o_o)  (o_o)(._.)(o_o)  (o.o)  (o_o) (-.-) (o.o)  (-_-)(o
+  (o.o)[O_O]  (^_^) (-_-)  (-_-)(o_o) (o_o)(^_^)  (u_u) (._.)(o.o) (-_-)
+.o]  (-_-)(-.-)(^_^)[O_O](o_o) [o_o]  (-_-)  (o.o)(o_o)(o_o)(o_o)(o.o)
+ (o_o)(-_-)[o_o](._.)(o_o)  (._.){-_-}(._.)  (._.)(o_o) (-.-){o_o}(o_o)
+.-)(O_O) (-_-)[^_^] (O_O)  (^_^)(-_-)(-_-) (-_-) (o_o)(-.-) (u_u)  (o.o)
+(O_O) (o_o) (o_o)(o.o) (o.o)  (o_o)(-.-)(o_o)(o_o){o_o}(-_-) {^_^}  (o_o
+)(-_-)  (o.o) (-_-)  (o.o) (-_-) {o.o} {O_O}(o_o)  (-_-) [o.o](u_u)(-.-)
+  (._.) {O_O} (._.)  (-_-)(._.)(o_o){._.}[._.]  (o_o)[._.](^_^) (-_-)(-.
+_-)[o.o](._.){._.}  (o_o) (o.o) (o.o)  (o_o)(^_^)(o_o)(o_o) (-.-) (._.)(
+(^_^){^_^}(._.) (o_o)[o.o] (^_^)(o.o)(O_O) (-_-) [-_-] (o_o) (-_-)  (o_o
+o.o)[^_^]  (O_O) (u_u)(^_^) (O_O)  {O_O}[-_-] {^_^}  (o_o)(u_u)  [^_^](O
+o_o)(^_^) [^_^](^_^) (^_^) {._.}(O_O)(o_o) (^_^)(-_-) [o_o]  [o_o](^_^)
+_^) (o_o)(^_^) (O_O)(o_o)(-_-){o_o}(u_u) (o.o)[-.-](-_-)  (o_o)[-_-] (o_
+ (^_^) (-_-) (^_^)(o.o) (o.o)[o.o]  (O_O) (^_^)(o_o)  (o_o)(^_^)(O_O) (o
+(o_o) (._.)(._.)(o_o) (O_O)  [o.o] (-.-)(u_u)(O_O)(O_O) (o_o)(^_^)(-.-)
+(-_-){-_-}{O_O} (-_-)(o.o) [^_^] {u_u}[o.o](o_o) (^_^)(O_O)(u_u) {^_^} (
+o)  (-_-){O_O}(o.o)(o_o)(o.o) (O_O)  (-_-) (-.-)  (._.)  (-.-)(o_o)  (o.
+ [._.] [-_-] (o_o)(o.o) (o_o) (o.o) (o_o) (-.-)(._.) (u_u) (-_-)(o.o) (-
+)(u_u) (-_-)(._.)(o_o) (-.-)(o_o){o.o}(._.)(O_O)(-.-) (._.) [o.o][o_o] (
+(._.)[O_O] (O_O)(o_o)  (o_o) [u_u]{o_o} (-_-) (-.-)  [-_-][-.-] (-_-) {^
+.-) (O_O)(^_^)(u_u)[o_o](o.o)(o.o)(-.-)  (^_^)(-.-)  (^_^) (-.-) (^_^)
 `.slice(1, -1),
 };
 
