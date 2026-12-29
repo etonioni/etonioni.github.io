@@ -14,6 +14,8 @@ import {
 } from './pratiche.js';
 import { applicaAzione, eseguiPilota, riconsidera } from './azioni.js';
 import { passaggioGenerazione } from './generazione.js';
+import { applicaRiconversioni, applicaRitardi, validaRiconversioni } from './riconversioni.js';
+import { applicaEvento, eventoDelTurno } from './eventi.js';
 
 const limita = (x) => Math.min(100, Math.max(0, x));
 const intero = (x, n) => Number.isInteger(x) && x >= 0 && x < n;
@@ -25,6 +27,9 @@ const intero = (x, n) => Number.isInteger(x) && x >= 0 && x < n;
  * @property {{ambito: number, tipo: number}} [cambiaPratica] once per turn
  * @property {number} [cambiaCampo] field index, once every 5 turns
  * @property {number} [socioanalisi] area index: reveals the nearest hidden practice, once per turn
+ * @property {string[]} [riconversioni] names of the reconversions, once each per turn, 1 time each
+ * @property {number} [eventoRisposta] index of the response to the event of the turn. Without it
+ *   the event passes by without effects.
  */
 
 /** Time points a set of choices costs (the player's family, current state). */
@@ -34,6 +39,7 @@ export function costoScelte(stato, scelte) {
   for (const nome of NOMI_AZIONI) speso += scelte.azioni?.[nome] ?? 0;
   if (scelte.cambiaCampo !== undefined) speso += C.cambioCampo.tempo;
   if (scelte.socioanalisi !== undefined) speso += C.socioanalisi.tempo;
+  speso += (scelte.riconversioni?.length ?? 0) * C.riconversioni.tempo;
   if (scelte.cambiaPratica) {
     const { ambito, tipo } = scelte.cambiaPratica;
     speso += costoTempoPratica(etichettaGiocatore(stato, ambito * C.tipiPerAmbito + tipo, f));
@@ -62,6 +68,11 @@ export function validaScelte(stato, d, scelte) {
     if (etichettaGiocatore(stato, ambito * C.tipiPerAmbito + tipo, f) === 'nascosta') throw new Error('pratica-non-disponibile');
     if (!acquistabile(p, f.E)) throw new Error('pratica-non-acquistabile');
   }
+  if (scelte.riconversioni) validaRiconversioni(f, scelte.riconversioni);
+  if (scelte.eventoRisposta !== undefined) {
+    const evento = eventoDelTurno(stato);
+    if (!evento || !intero(scelte.eventoRisposta, evento.risposte.length)) throw new Error('risposta-non-valida');
+  }
   const speso = costoScelte(stato, scelte);
   const disponibile = tempoDisponibile(f.E);
   if (speso > disponibile) throw new Error('tempo-superato');
@@ -71,6 +82,7 @@ export function validaScelte(stato, d, scelte) {
 // Validated by validaScelte before the turn starts.
 function applicaScelte(stato, f, scelte, d, redditi, cronaca) {
   if (scelte.socioanalisi !== undefined) socioanalisi(stato, f, scelte.socioanalisi, cronaca);
+  if (scelte.riconversioni?.length) applicaRiconversioni(stato, f, scelte.riconversioni, stato.turno, cronaca);
   if (scelte.cambiaCampo !== undefined) {
     redditi[f.id] = redditoStimato(stato, d, f, scelte.cambiaCampo).reddito;
     f.campo = scelte.cambiaCampo;
@@ -163,11 +175,25 @@ export function risolviTurnoInPlace(stato, scelte = null, cronaca = null) {
   // Invalid choices are refused before anything changes.
   if (scelte) validaScelte(stato, d, scelte);
 
+  // The event of the turn, decided before anything changes (autopilot: none).
+  const evento = scelte ? eventoDelTurno(stato) : null;
+  // A recommendation counts on the turns after the one it was asked in.
+  for (const f of famiglie) {
+    if (f.bonusQ && --f.bonusQ.restanti <= 0) delete f.bonusQ;
+  }
+
   // 1. Turn and avant-gardes.
   stato.turno += 1;
   attivaAvanguardie(stato, d, cronaca);
 
-  // 3. Actions of every family (2, delayed effects and events, comes later).
+  // 2. Delayed effects that fall due, and the event.
+  applicaRitardi(stato, giocatore, stato.turno);
+  if (evento && scelte.eventoRisposta !== undefined) {
+    const esito = applicaEvento(stato, giocatore, evento, scelte.eventoRisposta, stato.turno);
+    cronaca?.push(esito);
+  }
+
+  // 3. Actions of every family.
   for (const f of famiglie) {
     if (f.id === stato.giocatore && scelte) {
       applicaScelte(stato, f, scelte, d, redditi, cronaca);

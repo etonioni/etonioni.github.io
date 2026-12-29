@@ -8,6 +8,8 @@ import { praticaDaToken } from '../engine/vista.js';
 import { CONFIG as C, NOMI_AZIONI } from '../engine/config.js';
 import { costoScelte } from '../engine/turno.js';
 import { tempoDisponibile } from '../engine/pratiche.js';
+import { costoCapitali } from '../engine/riconversioni.js';
+import { eventoDelTurno } from '../engine/eventi.js';
 import { ORIGINI } from '../data/origini.js';
 import { POSTE } from '../data/poste.js';
 import {
@@ -29,6 +31,8 @@ export const bozzaVuota = () => ({
   praticaToken: null,
   campo: null,
   socioanalisi: null, // area index
+  riconversioni: [], // names, once each
+  eventoRisposta: null, // index of the response to the event of the turn
 });
 
 /** Draft of the turn -> choices understood by the engine. */
@@ -40,6 +44,8 @@ export function scelteDaBozza(stato, bozza) {
   }
   if (bozza.campo !== null) scelte.cambiaCampo = bozza.campo;
   if (bozza.socioanalisi !== null) scelte.socioanalisi = bozza.socioanalisi;
+  if (bozza.riconversioni.length > 0) scelte.riconversioni = [...bozza.riconversioni];
+  if (bozza.eventoRisposta !== null) scelte.eventoRisposta = bozza.eventoRisposta;
   return scelte;
 }
 
@@ -68,6 +74,7 @@ export const usaPartita = create((set, get) => {
     cronaca: [],
     generazione: null, // outcome of a handover waiting to be shown
     errore: null,
+    eventoAperto: true, // dialog of the event of the turn
     conservata: true, // false: the game cannot be saved on this device
     salvata: false, // a saved game exists
 
@@ -88,6 +95,7 @@ export const usaPartita = create((set, get) => {
         cronaca: [],
         generazione: null,
         errore: null,
+        eventoAperto: true,
         schermata: 'partita',
       });
       salva();
@@ -107,6 +115,7 @@ export const usaPartita = create((set, get) => {
         bozza: bozzaVuota(),
         generazione: null,
         errore: null,
+        eventoAperto: true,
         schermata: dati.stato.turno >= C.turni ? 'fine' : 'partita',
       });
     },
@@ -122,6 +131,7 @@ export const usaPartita = create((set, get) => {
           bozza: bozzaVuota(),
           generazione: null,
           errore: null,
+          eventoAperto: true,
           schermata: dati.stato.turno >= C.turni ? 'fine' : 'partita',
         });
         salva();
@@ -174,15 +184,39 @@ export const usaPartita = create((set, get) => {
       set({ bozza: prova });
     },
 
-    annulla: () => set({ bozza: bozzaVuota() }),
+    /** Chooses or drops a reconversion for this turn. */
+    alternaRiconversione(nome) {
+      const { partita, bozza } = get();
+      const ce = bozza.riconversioni.includes(nome)
+        ? bozza.riconversioni.filter((n) => n !== nome)
+        : [...bozza.riconversioni, nome];
+      const prova = { ...bozza, riconversioni: ce };
+      const f = partita.famiglie[partita.giocatore];
+      if (costoScelte(partita, scelteDaBozza(partita, prova)) > tempoDisponibile(f.E)) return;
+      const costo = costoCapitali(ce);
+      if (costo.E > f.E || costo.K > f.K || costo.S > f.S) return;
+      set({ bozza: prova });
+    },
+
+    rispondiEvento(indice) {
+      set({ bozza: { ...get().bozza, eventoRisposta: indice }, eventoAperto: false, errore: null });
+    },
+    apriEvento: () => set({ eventoAperto: true }),
+    chiudiEvento: () => set({ eventoAperto: false }),
+
+    annulla: () => set({ bozza: { ...bozzaVuota(), eventoRisposta: get().bozza.eventoRisposta } }),
 
     concludiTurno() {
       const { partita, bozza } = get();
       if (partita.turno >= C.turni) return;
+      if (eventoDelTurno(partita) && bozza.eventoRisposta === null) {
+        set({ errore: 'evento-da-risolvere' });
+        return;
+      }
       try {
         const { stato, cronaca } = risolviTurno(partita, scelteDaBozza(partita, bozza));
         const passaggio = cronaca.find((c) => c.k === 'generazione') ?? null;
-        set({ partita: stato, cronaca, bozza: bozzaVuota(), generazione: passaggio, errore: null });
+        set({ partita: stato, cronaca, bozza: bozzaVuota(), generazione: passaggio, errore: null, eventoAperto: true });
         if (stato.turno >= C.turni) registraConclusa(archivio);
         if (stato.turno >= C.turni && !passaggio) set({ schermata: 'fine' });
         salva();

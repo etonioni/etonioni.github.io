@@ -2,6 +2,7 @@
 // the chronicle (the engine only returns keys and numbers).
 import { AMBITI, NOMI } from '../data/pratiche.js';
 import { livelloPrestigio } from '../engine/vista.js';
+import { EVENTI } from '../data/eventi.js';
 
 const num = (x, d = 1) => x.toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
 export const n1 = (x) => num(x, 1);
@@ -11,6 +12,7 @@ export const segno = (x) => `${x >= 0 ? '+' : '\u2212'}${n1(Math.abs(x))}`;
 
 export const it = {
   titolo: 'La posta in gioco',
+  chiudi: 'Chiudi',
   capitali: { E: 'Capitale economico', K: 'Capitale culturale', S: 'Capitale sociale' },
   capitaliBrevi: { E: 'Economico', K: 'Culturale', S: 'Sociale' },
   titoli: ['Nessun titolo', 'Scuola dell\u2019obbligo', 'Diploma', 'Laurea', 'Titolo selettivo'],
@@ -29,6 +31,44 @@ export const it = {
     cultura: { nome: 'Coltivarsi', testo: 'Aumenta il capitale culturale, di pi\u00f9 se la famiglia \u00e8 abituata alla cultura.' },
     relazioni: { nome: 'Coltivare relazioni', testo: 'Aumenta il capitale sociale, con un piccolo costo economico.' },
     figli: { nome: 'Seguire i figli', testo: 'Prepara il passaggio di generazione, con un piccolo costo economico.' },
+  },
+  riconversioni: {
+    titolo: 'Riconversioni',
+    aiuto: 'Scambi tra un capitale e l\u2019altro: si perde sempre qualcosa e spesso bisogna aspettare. Ognuna costa 1 punto tempo ed \u00e8 possibile una volta per turno.',
+    nomi: {
+      scuole: 'Scuole e lezioni private',
+      ospitalita: 'Ospitalit\u00e0 e donazioni',
+      corsi: 'Corsi, viaggi, collezioni',
+      favore: 'Chiedere un favore',
+      raccomandazione: 'Farsi raccomandare',
+      consulenze: 'Consulenze',
+    },
+    // The sentence is built from the numbers of the rules, so it cannot drift from them.
+    spende: (r) => {
+      const parti = Object.entries(r.spende).map(([c, q]) => `${q} di capitale ${{ E: 'economico', K: 'culturale', S: 'sociale' }[c]}`);
+      return parti.length === 0 ? 'Nessun capitale: si usa la cultura che hai' : `Spendi ${parti.join(' e ')}`;
+    },
+    ottiene: (r) => {
+      const quando = r.dopo === 0 ? 'subito' : r.dopo === 1 ? 'dopo 1 turno' : `dopo ${r.dopo} turni`;
+      const nome = { E: 'capitale economico', K: 'capitale culturale', S: 'capitale sociale' };
+      if (r.ottiene.inv !== undefined) return `ottieni ${intero(r.ottiene.inv)} punti di preparazione dei figli, ${quando}`;
+      if (r.ottiene.Q !== undefined) return `i prossimi ${r.durata} turni conti di pi\u00f9 nel tuo campo (+${intero(r.ottiene.Q)} di forza)`;
+      const [c, q] = Object.entries(r.ottiene)[0];
+      return `ottieni ${n1(q)} di ${nome[c]}, ${quando}`;
+    },
+    manca: 'Non hai abbastanza capitale',
+    inArrivo: 'In arrivo',
+    tra: (n) => (n <= 1 ? 'al prossimo turno' : `tra ${n} turni`),
+    raccomandazione: (n) => `Sei raccomandato per ancora ${n} ${n === 1 ? 'turno' : 'turni'}.`,
+  },
+  evento: {
+    titolo: 'Un evento',
+    aiuto: 'Un evento ti aspetta: decidi come rispondere prima di concludere il turno.',
+    rispondi: 'Rispondi',
+    risposta: 'La tua risposta',
+    cambia: 'Cambia risposta',
+    istruzione: 'Come rispondi?',
+    dopo: 'Decidi dopo',
   },
   origini: {
     operai: { nome: 'Operai', testo: 'Poco capitale di partenza, una rete di quartiere solida.' },
@@ -167,6 +207,9 @@ export const it = {
       'file-troppo-recente': 'Il file viene da una versione pi\u00f9 recente del gioco.',
       'salvataggio-non-valido': 'Il salvataggio non si pu\u00f2 leggere.',
       'tempo-superato': 'Hai assegnato pi\u00f9 tempo di quello disponibile.',
+      'evento-da-risolvere': 'Un evento aspetta una tua risposta.',
+      'capitale-insufficiente': 'Non hai abbastanza capitale per queste riconversioni.',
+      'riconversione-ripetuta': 'Ogni riconversione si pu\u00f2 fare una sola volta per turno.',
     },
   },
 };
@@ -193,6 +236,13 @@ export function frasiCronaca(cronaca, lucidita = 0, esperto = false) {
     if (c.k === 'cambioPratica') {
       const amb = AMBITI[c.ambito];
       frasi.push({ id: 'pratica', testo: `${it.ambiti[amb]}: ora segui \u00ab${NOMI[amb][c.tipo]}\u00bb.` });
+    }
+  }
+  for (const c of cronaca) {
+    if (c.k === 'riconversione') frasi.push({ id: `riconv-${c.id}`, testo: `${it.riconversioni.nomi[c.id]}: fatto.` });
+    if (c.k === 'evento') {
+      const r = EVENTI.find((e) => e.id === c.id)?.risposte[c.risposta];
+      if (r) frasi.push({ id: `evento-${c.id}`, testo: `${EVENTI.find((e) => e.id === c.id).titolo}. ${c.ok ? r.esito : (r.esitoAltrimenti ?? r.esito)}` });
     }
   }
   const cause = cronaca.find((c) => c.k === 'cause');

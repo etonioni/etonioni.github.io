@@ -12,6 +12,7 @@ export default function Generazione({ esito, generazione }) {
       open
       passiveModal
       modalHeading={it.generazione.titolo}
+      closeButtonLabel={it.chiudi}
       modalLabel={it.generazione.testo(generazione)}
       onRequestClose={chiudi}
     >

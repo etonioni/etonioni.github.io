@@ -25,7 +25,7 @@ export function reddito(campo, rc) {
 /** Strength in a field: weighted sum of E, K, title value and S. */
 export function forza(campo, f, valT) {
   const k = C.campi[campo];
-  return k.E * f.E + k.K * f.K + k.T * valT[f.T] + k.S * f.S;
+  return k.E * f.E + k.K * f.K + k.T * valT[f.T] + k.S * f.S + (f.bonusQ?.v ?? 0);
 }
 
 /** Ids sorted by value ascending, ties broken by id. */

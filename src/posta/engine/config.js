@@ -79,6 +79,22 @@ export const CONFIG = {
     aggPosizione: 0.1,
   },
 
+  // Riconversioni (4.6): ognuna costa 1 tempo ed e possibile una volta per turno.
+  // `spende`: capitale e quantita. `ottiene`: capitale (o inv / Q) e quantita.
+  // `dopo`: turni di ritardo (0 = subito). `durata`: turni di un bonus.
+  riconversioni: {
+    tempo: 1,
+    scuole: { spende: { E: 6 }, ottiene: { inv: 16 }, dopo: 0 },
+    ospitalita: { spende: { E: 6 }, ottiene: { S: 4 }, dopo: 0 },
+    corsi: { spende: { E: 6 }, ottiene: { K: 3 }, dopo: 2 },
+    favore: { spende: { S: 6 }, ottiene: { E: 3 }, dopo: 1 },
+    raccomandazione: { spende: { S: 8 }, ottiene: { Q: 8 }, durata: 2 },
+    consulenze: { spende: {}, ottiene: { E: 3 }, daK: true, dopo: 0 }, // 3 * K / 100
+  },
+
+  // Eventi (5)
+  eventi: { dalTurno: 2, probabilita: 0.35, minimo: -6, massimo: 6 },
+
   // Passaggio di generazione (4.10)
   generazione: {
     pesoK: 0.55,
@@ -102,5 +118,6 @@ export const NOMI_AZIONI = ['lavoro', 'cultura', 'relazioni', 'figli'];
 
 /*
  * Registro delle modifiche ai coefficienti
- * (nessuna per ora: valori della specifica, versione 1.1)
+ * (nessuna per ora: valori della specifica, versione 1.1; i blocchi `riconversioni` e
+ * `eventi` della tappa 6 riportano i numeri della specifica senza ritocchi)
  */

@@ -16,6 +16,8 @@ import { calcolaDerivati, redditoStimato } from './derivati.js';
 import { acquistabile, costoTempoPratica, etichetta, etichettaGiocatore, tempoDisponibile } from './pratiche.js';
 import { applicaAzione } from './azioni.js';
 import { costoScelte } from './turno.js';
+import { NOMI_RICONVERSIONI, costoCapitali, ottieneDi } from './riconversioni.js';
+import { eventoDelTurno } from './eventi.js';
 import { AMBITI, NOMI } from '../data/pratiche.js';
 
 export const tokenPratica = (stato, i) =>
@@ -152,6 +154,30 @@ export function vistaGiocatore(stato) {
 
   vista.societa = vistaSocieta(stato, d, f, sa);
 
+  // The event of the turn: text and responses only, never requirements or effects.
+  const evento = eventoDelTurno(stato);
+  vista.evento = evento
+    ? { id: evento.id, titolo: evento.titolo, testo: evento.testo, risposte: evento.risposte.map((r) => r.testo) }
+    : null;
+
+  // Reconversions on offer, what is on its way and the recommendation in force.
+  vista.riconversioni = NOMI_RICONVERSIONI.map((id) => {
+    const r = C.riconversioni[id];
+    const costo = costoCapitali([id]);
+    return {
+      id,
+      spende: r.spende,
+      ottiene: ottieneDi(id, f),
+      dopo: r.dopo ?? 0,
+      durata: r.durata ?? 0,
+      possibile: costo.E <= f.E && costo.K <= f.K && costo.S <= f.S,
+    };
+  });
+  vista.inArrivo = stato.ritardi
+    .map((r) => ({ tra: r.scade - turno + 1, E: r.E ?? 0, K: r.K ?? 0, S: r.S ?? 0 }))
+    .sort((a, b) => a.tra - b.tra);
+  vista.raccomandazione = f.bonusQ ? { restanti: f.bonusQ.restanti } : null;
+
   const andamenti = {};
   if (sa.diffusione) {
     andamenti.pratiche = f.stile.map((tipo, amb) => {
@@ -235,6 +261,12 @@ function vistaSocieta(stato, d, f, sa) {
 export function anteprimaEffetti(stato, scelte) {
   const f = structuredClone(stato.famiglie[stato.giocatore]);
   const prima = { E: f.E, K: f.K, S: f.S, inv: f.inv };
+  // Reconversions: only what comes at once (what is delayed shows under "in arrivo").
+  for (const nome of scelte.riconversioni ?? []) {
+    const r = C.riconversioni[nome];
+    for (const [c, q] of Object.entries(r.spende)) f[c] -= q;
+    if (!r.dopo && r.ottiene.Q === undefined) for (const [c, q] of Object.entries(ottieneDi(nome, f))) f[c] += q;
+  }
   for (const nome of ['lavoro', 'cultura', 'relazioni', 'figli']) {
     const n = scelte.azioni?.[nome] ?? 0;
     for (let i = 0; i < n; i++) applicaAzione(f, nome, i);

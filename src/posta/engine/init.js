@@ -122,6 +122,8 @@ export function creaSocieta({ seme, origine = 'operai', variante = 0, esperto = 
 
   return {
     versione: 1,
+    ritardi: [],
+    eventi: [],
     seme,
     variante,
     origine,

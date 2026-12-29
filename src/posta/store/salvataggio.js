@@ -3,8 +3,9 @@
 import { CONFIG as C } from '../engine/config.js';
 import { POSTE } from '../data/poste.js';
 import { NUMERO_FAMIGLIE } from '../data/origini.js';
+import { EVENTI } from '../data/eventi.js';
 
-export const VERSIONE = 2;
+export const VERSIONE = 3;
 export const CHIAVE_STORICO = 'posta:storico';
 export const CHIAVE = 'posta:partita';
 
@@ -15,6 +16,12 @@ export const MIGRAZIONI = {
     ...d,
     versione: 2,
     stato: { ...d.stato, esperto: false, lucidita: 0, rivelate: [], storia: [] },
+  }),
+  // 2 -> 3: reconversions (delayed effects) and events already seen.
+  2: (d) => ({
+    ...d,
+    versione: 3,
+    stato: { ...d.stato, ritardi: [], eventi: [] },
   }),
 };
 
@@ -64,6 +71,18 @@ export function valida(dati) {
     if (voce === null) continue; // gaps in a game saved before the history existed
     if (!voce || !serieNumeri(voce.a, s.pratiche.length) || !serieNumeri(voce.D, s.pratiche.length) || !serieNumeri(voce.valT, 5)) no();
     if (voce.pos !== undefined && !(numero(voce.pos?.x, -1000, 1000) && numero(voce.pos?.V, -1000, 1000) && numero(voce.pos?.r, 0, 1))) no();
+  }
+  if (!Array.isArray(s.ritardi) || s.ritardi.length > 20) no();
+  for (const r of s.ritardi) {
+    if (!r || !intero(r.scade, 1, C.turni + 5)) no();
+    for (const c of ['E', 'K', 'S']) if (r[c] !== undefined && !numero(r[c], -100, 100)) no();
+  }
+  if (!Array.isArray(s.eventi) || s.eventi.length > C.turni) no();
+  for (const v of s.eventi) {
+    if (!v || !EVENTI.some((e) => e.id === v.id) || !intero(v.turno, 1, C.turni)) no();
+  }
+  for (const f of s.famiglie) {
+    if (f.bonusQ !== undefined && !(numero(f.bonusQ?.v, 0, 50) && intero(f.bonusQ?.restanti, 1, 5))) no();
   }
   if (!Array.isArray(dati.cronaca)) no();
   return dati;

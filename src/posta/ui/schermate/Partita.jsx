@@ -8,6 +8,7 @@ import SchedaTurno from '../componenti/SchedaTurno.jsx';
 import SchedaStile from '../componenti/SchedaStile.jsx';
 import SchedaSocieta from '../componenti/SchedaSocieta.jsx';
 import SchedaCampi from '../componenti/SchedaCampi.jsx';
+import EventoDialogo from '../componenti/EventoDialogo.jsx';
 import Cronaca from '../componenti/Cronaca.jsx';
 import BarraTurno from '../componenti/BarraTurno.jsx';
 import Generazione from '../componenti/Generazione.jsx';
@@ -57,6 +58,7 @@ export default function Partita() {
       </div>
       <BarraTurno anteprima={anteprima} tempo={tempo} speso={anteprima.tempoSpeso} vuota={vuota} />
       <Generazione esito={generazione} generazione={vista.generazione} />
+      {!generazione && <EventoDialogo evento={vista.evento} />}
     </div>
   );
 }

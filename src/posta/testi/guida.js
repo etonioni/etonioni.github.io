@@ -5,7 +5,7 @@
 export const guida = {
   titolo: 'Guida a «La posta in gioco»',
   avviso:
-    'Il gioco è in sviluppo e non è ancora giocabile. Questa pagina descrive come sarà.',
+    'Il gioco è in sviluppo: si gioca già per intero, ma alcune parti, come il bilancio finale, non sono ancora pronte. Questa pagina descrive il gioco completo.',
   sezioni: [
     {
       id: 'idea',
@@ -64,6 +64,7 @@ export const guida = {
       ],
       dopo: [
         'Altre azioni occupano più tempo e hanno dei limiti: cambiare una pratica del proprio stile di vita (una volta per turno), cambiare campo (una volta ogni cinque turni) e la socioanalisi, un momento di riflessione sulla propria situazione.',
+        'Di tanto in tanto, circa un turno su tre, arriva un evento: una situazione con due o tre risposte. Non si sa in anticipo che cosa produrrà ciascuna, e un evento non torna nella stessa generazione.',
         'Si possono anche convertire i capitali: spendere denaro in scuole private o in viaggi, mettere a frutto le relazioni, farsi raccomandare, offrire consulenze. Ogni conversione costa tempo e fa perdere qualcosa lungo la strada, e talvolta il risultato arriva solo dopo qualche turno.',
       ],
     },

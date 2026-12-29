@@ -3,6 +3,7 @@ import { usaPartita } from './partita.js';
 import { creaSocieta } from '../engine/init.js';
 import { creaSalvataggio, importa, valida, VERSIONE, esporta, leggiStorico } from './salvataggio.js';
 import { tempoDisponibile } from '../engine/pratiche.js';
+import { eventoDelTurno } from '../engine/eventi.js';
 
 function archivioFinto() {
   const dati = new Map();
@@ -15,6 +16,12 @@ function archivioFinto() {
 }
 
 const stato = () => usaPartita.getState();
+
+/** Ends the turn like a player: answers the event of the turn, if there is one. */
+function concludi() {
+  if (eventoDelTurno(stato().partita)) stato().rispondiEvento(0);
+  stato().concludiTurno();
+}
 
 beforeEach(() => {
   globalThis.localStorage = archivioFinto();
@@ -31,7 +38,7 @@ describe('a game from the interface logic', () => {
         const f = stato().partita.famiglie[stato().partita.giocatore];
         const tempo = tempoDisponibile(f.E);
         for (let i = 0; i < tempo; i++) stato().cambiaAzione(['lavoro', 'cultura', 'relazioni', 'figli'][i % 4], 1);
-        stato().concludiTurno();
+        concludi();
         if (stato().generazione) stato().chiudiGenerazione();
         expect(stato().errore).toBeNull();
       }
@@ -44,7 +51,7 @@ describe('a game from the interface logic', () => {
     stato().nuovaPartita({ origine: 'operai', posta: 'ascesa', codice: 'x' });
     const turni = [];
     for (let t = 0; t < 30; t++) {
-      stato().concludiTurno();
+      concludi();
       if (stato().generazione) {
         turni.push(stato().partita.turno);
         stato().chiudiGenerazione();
@@ -74,7 +81,7 @@ describe('a game from the interface logic', () => {
 describe('saving', () => {
   test('reloading continues from the same turn', () => {
     stato().nuovaPartita({ origine: 'impiegati', posta: 'radicamento', codice: 'r' });
-    for (let i = 0; i < 7; i++) stato().concludiTurno();
+    for (let i = 0; i < 7; i++) concludi();
     const prima = stato().partita;
     usaPartita.setState({ partita: null, schermata: 'inizio' });
     stato().inizializza();
@@ -87,7 +94,7 @@ describe('saving', () => {
 
   test('export then import gives back the same game', () => {
     stato().nuovaPartita({ origine: 'insegnanti', posta: 'consacrazione', codice: 'e' });
-    for (let i = 0; i < 3; i++) stato().concludiTurno();
+    for (let i = 0; i < 3; i++) concludi();
     const testo = stato().esporta();
     const prima = stato().partita;
     stato().nuovaPartita({ origine: 'operai', posta: 'ascesa', codice: 'altro' });
@@ -97,7 +104,7 @@ describe('saving', () => {
 
   test('an invalid file gives an error and leaves the game alone', () => {
     stato().nuovaPartita({ origine: 'operai', posta: 'ascesa', codice: 'x' });
-    stato().concludiTurno();
+    concludi();
     const prima = JSON.stringify(stato().partita);
     for (const brutto of ['non json', '{}', '{"versione":1}', '[]', 'null', '{"versione":99}']) {
       expect(stato().importa(brutto)).toBe(false);
@@ -111,7 +118,7 @@ describe('saving', () => {
     stato().inizializza();
     expect(stato().conservata).toBe(false);
     stato().nuovaPartita({ origine: 'operai', posta: 'ascesa', codice: 'x' });
-    stato().concludiTurno();
+    concludi();
     expect(stato().partita.turno).toBe(1);
   });
 });
@@ -153,7 +160,7 @@ describe('second game and old saves', () => {
     stato().nuovaPartita({ origine: 'operai', posta: 'ascesa', codice: 'p1' });
     expect(stato().partita.esperto).toBe(false);
     for (let t = 0; t < 30; t++) {
-      stato().concludiTurno();
+      concludi();
       if (stato().generazione) stato().chiudiGenerazione();
     }
     expect(leggiStorico(globalThis.localStorage).concluse).toBe(1);
@@ -169,7 +176,7 @@ describe('second game and old saves', () => {
     expect(dati.versione).toBe(VERSIONE);
     expect(dati.stato).toMatchObject({ esperto: false, lucidita: 0, rivelate: [], storia: [] });
     expect(stato().importa(JSON.stringify(vecchio))).toBe(true);
-    stato().concludiTurno();
+    concludi();
     expect(stato().partita.turno).toBe(1);
   });
 
@@ -179,8 +186,110 @@ describe('second game and old saves', () => {
     expect(stato().bozza.socioanalisi).toBe(0);
     for (let i = 0; i < 6; i++) stato().cambiaAzione('lavoro', 1);
     expect(stato().bozza.azioni.lavoro).toBe(2);
-    stato().concludiTurno();
+    concludi();
     expect(stato().partita.lucidita).toBe(1);
     expect(stato().bozza.socioanalisi).toBeNull();
+  });
+});
+
+describe('events and reconversions in the interface logic', () => {
+  /** Plays on until the turn has an event, without answering it. */
+  function finoAEvento() {
+    stato().nuovaPartita({ origine: 'impiegati', posta: 'ascesa', codice: 'evento-1' });
+    for (let t = 0; t < 29 && !eventoDelTurno(stato().partita); t++) concludi();
+    expect(eventoDelTurno(stato().partita)).not.toBeNull();
+  }
+
+  test('the turn cannot end before the event is answered', () => {
+    finoAEvento();
+    const turno = stato().partita.turno;
+    stato().concludiTurno();
+    expect(stato().errore).toBe('evento-da-risolvere');
+    expect(stato().partita.turno).toBe(turno);
+    stato().rispondiEvento(0);
+    stato().concludiTurno();
+    expect(stato().errore).toBeNull();
+    expect(stato().partita.turno).toBe(turno + 1);
+    expect(stato().partita.eventi.at(-1).turno).toBe(turno + 1);
+  });
+
+  test('the dialog of the event opens again on each new turn and closes when answered', () => {
+    finoAEvento();
+    expect(stato().eventoAperto).toBe(true);
+    stato().chiudiEvento();
+    expect(stato().eventoAperto).toBe(false);
+    stato().apriEvento();
+    stato().rispondiEvento(1);
+    expect(stato().eventoAperto).toBe(false);
+    expect(stato().bozza.eventoRisposta).toBe(1);
+    stato().concludiTurno();
+    expect(stato().eventoAperto).toBe(true);
+    expect(stato().bozza.eventoRisposta).toBeNull();
+  });
+
+  test('undoing the choices keeps the answer to the event', () => {
+    finoAEvento();
+    stato().rispondiEvento(0);
+    stato().alternaRiconversione('consulenze');
+    stato().annulla();
+    expect(stato().bozza.riconversioni).toEqual([]);
+    expect(stato().bozza.eventoRisposta).toBe(0);
+  });
+
+  test('a reconversion is toggled within time and capital', () => {
+    stato().nuovaPartita({ origine: 'operai', posta: 'ascesa', codice: 'riconv' });
+    stato().alternaRiconversione('scuole');
+    expect(stato().bozza.riconversioni).toEqual(['scuole']);
+    stato().alternaRiconversione('scuole');
+    expect(stato().bozza.riconversioni).toEqual([]);
+    // E 15: two reconversions of 6 E fit, a third does not
+    stato().alternaRiconversione('scuole');
+    stato().alternaRiconversione('ospitalita');
+    stato().alternaRiconversione('corsi');
+    expect(stato().bozza.riconversioni).toEqual(['scuole', 'ospitalita']);
+  });
+
+  test('a reconversion chosen in the draft reaches the engine', () => {
+    stato().nuovaPartita({ origine: 'operai', posta: 'ascesa', codice: 'riconv2' });
+    const prima = stato().partita.famiglie[stato().partita.giocatore].inv;
+    stato().alternaRiconversione('scuole');
+    concludi();
+    expect(stato().partita.famiglie[stato().partita.giocatore].inv - prima).toBeCloseTo(16);
+  });
+});
+
+describe('save with delayed effects and events', () => {
+  test('a game with both survives export and import unchanged', () => {
+    stato().nuovaPartita({ origine: 'impiegati', posta: 'ascesa', codice: 'salva3' });
+    stato().alternaRiconversione('corsi');
+    stato().alternaRiconversione('raccomandazione');
+    concludi();
+    for (let t = 0; t < 8; t++) concludi();
+    const partita = stato().partita;
+    expect(partita.eventi.length).toBeGreaterThan(0);
+    const letto = importa(stato().esporta());
+    expect(letto.stato).toEqual(partita);
+  });
+
+  test('a version 2 save is brought to version 3', () => {
+    const s = creaSocieta({ seme: 'v2', origine: 'operai' });
+    const { ritardi, eventi, ...vecchio } = s; // eslint-disable-line no-unused-vars
+    const dati = { versione: 2, posta: 'ascesa', stato: { ...vecchio, esperto: false, lucidita: 0, rivelate: [], storia: [] }, cronaca: [] };
+    const letto = importa(JSON.stringify(dati));
+    expect(letto.versione).toBe(3);
+    expect(letto.stato.ritardi).toEqual([]);
+    expect(letto.stato.eventi).toEqual([]);
+  });
+
+  test.each([
+    ['an event that does not exist', (d) => (d.stato.eventi = [{ id: 'inventato', turno: 3 }])],
+    ['a delayed effect without a turn', (d) => (d.stato.ritardi = [{ E: 3 }])],
+    ['a delayed effect that is not a number', (d) => (d.stato.ritardi = [{ scade: 3, E: 'molto' }])],
+    ['a recommendation without turns left', (d) => (d.stato.famiglie[0].bonusQ = { v: 8, restanti: 0 })],
+    ['too many delayed effects', (d) => (d.stato.ritardi = Array(50).fill({ scade: 3, E: 1 }))],
+  ])('a save with %s is refused', (_, rovina) => {
+    const d = JSON.parse(esporta(creaSalvataggio({ stato: creaSocieta({ seme: 'x', origine: 'operai' }), posta: 'ascesa', cronaca: [] })));
+    rovina(d);
+    expect(() => importa(JSON.stringify(d))).toThrow('file-non-valido');
   });
 });

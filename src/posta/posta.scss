@@ -27,6 +27,7 @@ $plex-mono: string.unquote(
 @use '@carbon/react/scss/components/select';
 @use '@carbon/react/scss/components/text-input';
 @use '@carbon/react/scss/components/radio-button';
+@use '@carbon/react/scss/components/checkbox';
 @use '@carbon/react/scss/components/notification';
 @use '@carbon/react/scss/components/form';
 
@@ -127,6 +128,44 @@ $plex-mono: string.unquote(
 .posta-capitale--E { --posta-color: var(--posta-E); }
 .posta-capitale--K { --posta-color: var(--posta-K); }
 .posta-capitale--S { --posta-color: var(--posta-S); }
+
+.posta-evento {
+  margin-bottom: $spacing-06;
+  padding: $spacing-05;
+  border-inline-start: 4px solid theme.$border-interactive;
+  background: theme.$layer-01;
+}
+
+.posta-riconversione {
+  padding-block: $spacing-04;
+  border-bottom: 1px solid theme.$border-subtle;
+}
+
+.posta-riconversione-testo {
+  display: block;
+  margin-inline-start: 2rem; // under the label, past the checkbox
+}
+
+.posta-evento .prose,
+.posta-evento p {
+  margin-bottom: $spacing-04;
+}
+
+.posta-risposte {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: $spacing-03;
+}
+
+.posta-risposta {
+  width: 100%;
+  max-inline-size: none;
+  white-space: normal;
+  text-align: start;
+  height: auto;
+  min-height: 3rem;
+}
 
 .posta-grafico {
   margin-block: $spacing-06;
