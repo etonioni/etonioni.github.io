@@ -12,7 +12,7 @@ export default {
       id: 'idea',
       titolo: 'Di che cosa si tratta',
       paragrafi: [
-        'La posta in gioco è un gestionale per browser ispirato a La Distinction di Pierre Bourdieu. Guidi una famiglia per tre generazioni dentro una società simulata di 300 famiglie.',
+        'La posta in gioco è un gioco ispirato a La Distinction di Pierre Bourdieu. Guidi una famiglia per tre generazioni dentro una società simulata di 300 famiglie.',
         'Ogni turno distribuisci tempo e denaro tra lavoro, cultura, relazioni e figli, e scegli uno stile di vita. Nulla vale in assoluto: un titolo di studio vale finché è raro, un gusto distingue finché non lo adottano in molti. Conta dove ti trovi rispetto agli altri, non quanto hai.',
         'Non ci sono vincitori né sconfitti. Alla fine il gioco ti dice dove è finita la tua famiglia, che cosa si poteva aspettare da quell\u2019origine e che cosa non hai visto per strada.',
       ],

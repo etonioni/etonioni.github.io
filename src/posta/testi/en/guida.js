@@ -12,7 +12,7 @@ export default {
       id: 'idea',
       titolo: 'What it is about',
       paragrafi: [
-        'What\u2019s at Stake is a browser management game inspired by Pierre Bourdieu\u2019s Distinction. You lead a family for three generations inside a simulated society of 300 families.',
+        'What\u2019s at Stake is a game inspired by Pierre Bourdieu\u2019s Distinction. You lead a family for three generations inside a simulated society of 300 families.',
         'Each turn you divide time and money between work, culture, relationships and children, and choose a way of life. Nothing is worth anything in absolute terms: a qualification is worth something while it is rare, a taste sets you apart until many people adopt it. What counts is where you stand compared with the others, not how much you have.',
         'There are no winners or losers. At the end the game tells you where your family ended up, what could have been expected from that origin, and what you did not see along the way.',
       ],
