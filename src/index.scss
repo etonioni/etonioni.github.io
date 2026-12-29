@@ -106,6 +106,8 @@ $footer-height: 3rem;
 }
 
 $hero-gap: $spacing-07;
+// Room kept under the drawing for the tagline (up to two lines on a phone).
+$hero-tagline: 4.5rem;
 // Lines in profile.asciiArt (content.js): update it if the drawing changes.
 $ascii-art-lines: 21;
 
@@ -125,6 +127,13 @@ $ascii-art-lines: 21;
 }
 
 // ASCII seascape in place of the name, as wide as the page content.
+.hero__tagline {
+  margin: $spacing-05 0 0;
+  font-family: $plex-mono;
+  color: theme.$text-secondary;
+  letter-spacing: 0.02em;
+}
+
 .hero__ascii-art {
   margin: 0;
   font-family: $plex-mono;
@@ -138,7 +147,7 @@ $ascii-art-lines: 21;
   // drawing is visible as soon as the page opens.
   --ascii-art-size: min(
     calc(100cqi / 43.5),
-    calc((100svh - #{$header-height} - #{$footer-height} - 2 * #{$hero-gap}) / (#{$ascii-art-lines} * 1.15 + 0.5))
+    calc((100svh - #{$header-height} - #{$footer-height} - 2 * #{$hero-gap} - #{$hero-tagline}) / (#{$ascii-art-lines} * 1.15 + 0.5))
   );
   font-size: var(--ascii-art-size);
   // When the height sets the size, the characters are spread apart so the

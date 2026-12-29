@@ -26,7 +26,7 @@ import { SITO } from './i18n/sito.js';
 const Posta = lazy(() => import('./posta/Posta.jsx'));
 const Guida = lazy(() => import('./posta/Guida.jsx'));
 
-function Home() {
+function Home({ lingua }) {
   return (
     <header className="hero">
       <Grid>
@@ -37,6 +37,7 @@ function Home() {
               {profile.asciiArt}
             </pre>
           </h1>
+          <p className="hero__tagline">{SITO[lingua].sottotitolo}</p>
         </Column>
       </Grid>
     </header>
