@@ -10,10 +10,10 @@ Tutto il sito usa il font IBM Plex Mono. I contenuti vengono da `sito-personale-
 
 | File | Contenuto |
 |---|---|
-| `src/content.js` | Tutti i testi: intestazione, download, contatti |
-| `src/App.jsx` | Layout e pagine (Home, Download, Contact) |
+| `src/content.js` | Tutti i testi: intestazione, contatti |
+| `src/App.jsx` | Layout e pagine (Home, Posta, Contact) |
 | `src/router.js` | Router minimo: cambia pagina con la History API, senza ricaricare |
-| `scripts/pages.js` | Dopo la build crea `download.html`, `contact.html` e `404.html` |
+| `scripts/pages.js` | Dopo la build crea `posta.html`, `contact.html` e `404.html` |
 | `src/index.scss` | Tema, font e stili |
 | `src/main.jsx` | Avvio di React e import del font |
 | `index.html` | Titolo, meta description, Open Graph, favicon |
@@ -21,7 +21,7 @@ Tutto il sito usa il font IBM Plex Mono. I contenuti vengono da `sito-personale-
 | `public/CNAME` | Dominio personalizzato `tonio.work` |
 | `.github/workflows/deploy.yml` | Build e pubblicazione su GitHub Pages |
 
-Pagine: Home `/` (solo il mare con barca a vela in ASCII art), Tools `/tools` (il vecchio `/download` porta lì), Contact
+Pagine: Home `/` (solo il mare con barca a vela in ASCII art), Posta `/posta` (il gioco, vedi `spec/`), Contact
 `/contact` (email tonio.work@proton.me). La barra in alto porta alle pagine; sotto i 1056px
 le pagine sono in un menu ad hamburger.
 
@@ -39,8 +39,8 @@ le pagine sono in un menu ad hamburger.
   **Se aggiungi un componente Carbon, aggiungi anche il suo
   `@use '@carbon/react/scss/components/<nome>'`**, altrimenti appare senza stile.
 - **Pagine**: i link interni cambiano pagina senza ricaricare (`src/router.js`). GitHub Pages
-  serve solo file statici, quindi `scripts/pages.js` copia `index.html` in `tools.html`, `download.html` e
-  `contact.html` (GitHub Pages li serve anche senza `.html`): così `/tools` e `/contact`
+  serve solo file statici, quindi `scripts/pages.js` copia `index.html` in `posta.html` e
+  `contact.html` (GitHub Pages li serve anche senza `.html`): così `/posta` e `/contact`
   si aprono anche direttamente. **Se aggiungi una pagina, aggiungila sia a `PAGES` in
   `App.jsx` sia a `scripts/pages.js`.**
 - **Home**: il disegno ASCII riempie lo spazio tra header e footer e si ridimensiona sia sulla

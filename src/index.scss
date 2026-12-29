@@ -197,21 +197,7 @@ $ascii-art-lines: 21;
   margin-bottom: $spacing-07;
 }
 
-.download__name {
-  font-weight: 600;
-}
-
-.download__description {
-  margin-top: $spacing-02;
-  color: theme.$text-secondary;
-}
-
-.download__file {
-  margin-top: $spacing-05;
-}
-
-.contact__link,
-.download__link {
+.contact__link {
   @include type.type-style('heading-03');
   display: inline-flex;
   align-items: center;

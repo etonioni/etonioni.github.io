@@ -14,8 +14,8 @@ import {
   SkipToContent,
 } from '@carbon/react';
 import { Suspense, lazy, useEffect, useState } from 'react';
-import { Carbon, Download, Email } from '@carbon/icons-react';
-import { contact, download, profile } from './content.js';
+import { Carbon, Email } from '@carbon/icons-react';
+import { contact, profile } from './content.js';
 import { linkTo, usePath } from './router.js';
 
 // The game is a separate chunk: it loads only when /posta is opened.
@@ -55,22 +55,6 @@ function Page({ title, children }) {
   );
 }
 
-function ToolsPage() {
-  return (
-    <Page title="Tools">
-      <p className="prose download__name">PostgresFx {download.version}</p>
-      <p className="prose download__description">{download.description}</p>
-      {download.files.map((file) => (
-        <p key={file.href} className="download__file">
-          <Link className="download__link" href={file.href} renderIcon={Download}>
-            {file.label}
-          </Link>
-        </p>
-      ))}
-    </Page>
-  );
-}
-
 function ContactPage() {
   return (
     <Page title="Contact">
@@ -96,7 +80,6 @@ function PostaPage() {
 
 // Every path here also needs an HTML file in dist/: see scripts/pages.js.
 const PAGES = [
-  { path: '/tools', label: 'Tools', component: ToolsPage },
   { path: '/posta', label: 'Posta', component: PostaPage },
   { path: '/contact', label: 'Contact', component: ContactPage },
 ];

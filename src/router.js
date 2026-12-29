@@ -4,17 +4,10 @@ import { useEffect, useState } from 'react';
 
 const NAVIGATE = 'navigate';
 
-// Old addresses that moved: links and bookmarks to them still work.
-const MOVED = { '/download': '/tools' };
-
-// '/tools/' and '/tools.html' (how GitHub Pages may serve it) both become '/tools'.
+// '/posta/' and '/posta.html' (how GitHub Pages may serve it) both become '/posta'.
 function normalize(pathname) {
   const path = pathname.replace(/\.html$/, '').replace(/\/+$/, '');
   if (path === '' || path === '/index') return '/';
-  if (MOVED[path]) {
-    window.history.replaceState(null, '', MOVED[path]);
-    return MOVED[path];
-  }
   return path;
 }
 
