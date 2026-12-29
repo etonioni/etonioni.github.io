@@ -1,0 +1,114 @@
+// Saving, loading, exporting and importing a game (spec 9, "Salvataggio").
+// The file is JSON with a `versione`; older versions go through `MIGRAZIONI`.
+import { CONFIG as C } from '../engine/config.js';
+import { POSTE } from '../data/poste.js';
+import { NUMERO_FAMIGLIE } from '../data/origini.js';
+
+export const VERSIONE = 1;
+export const CHIAVE = 'posta:partita';
+
+/** MIGRAZIONI[n] turns a save of version n into one of version n + 1. */
+export const MIGRAZIONI = {};
+
+export function migra(dati) {
+  let d = dati;
+  while (d.versione < VERSIONE) {
+    const passo = MIGRAZIONI[d.versione];
+    if (!passo) throw new Error('file-non-valido');
+    d = passo(d);
+  }
+  return d;
+}
+
+const numero = (x, min, max) => typeof x === 'number' && Number.isFinite(x) && x >= min && x <= max;
+const intero = (x, min, max) => Number.isInteger(x) && x >= min && x <= max;
+
+/** Throws Error('file-non-valido') unless `dati` is a usable save. */
+export function valida(dati) {
+  const no = () => {
+    throw new Error('file-non-valido');
+  };
+  if (!dati || typeof dati !== 'object') no();
+  if (!intero(dati.versione, 1, VERSIONE)) no();
+  if (!POSTE.some((p) => p.id === dati.posta)) no();
+  const s = dati.stato;
+  if (!s || typeof s.seme !== 'string' || s.seme === '') no();
+  if (!intero(s.turno, 0, C.turni) || !intero(s.variante, 0, 1000)) no();
+  if (!Array.isArray(s.famiglie) || s.famiglie.length !== NUMERO_FAMIGLIE) no();
+  if (!intero(s.giocatore, 0, NUMERO_FAMIGLIE - 1)) no();
+  if (!Array.isArray(s.pratiche) || s.pratiche.length !== C.ambiti * C.tipiPerAmbito) no();
+  for (const p of s.pratiche) {
+    if (!numero(p.pE, -50, 150) || !numero(p.pK, -50, 150) || !numero(p.c, 0, 10) || !numero(p.L, -1, 2)) no();
+    if (typeof p.attiva !== 'boolean' || !intero(p.ambito, 0, C.ambiti - 1) || !intero(p.tipo, 0, C.tipiPerAmbito - 1)) no();
+  }
+  s.famiglie.forEach((f, i) => {
+    if (!f || f.id !== i) no();
+    for (const k of ['E', 'K', 'S', 'hE', 'hK']) if (!numero(f[k], 0, 100)) no();
+    if (!numero(f.inv, 0, 10000) || !intero(f.T, 0, 4) || !intero(f.campo, 0, C.campi.length - 1)) no();
+    if (!intero(f.fase, 0, 9) || !Array.isArray(f.stile) || f.stile.length !== C.ambiti) no();
+    if (!f.stile.every((t) => intero(t, 0, C.tipiPerAmbito - 1))) no();
+  });
+  if (!Array.isArray(dati.cronaca)) no();
+  return dati;
+}
+
+export function creaSalvataggio({ stato, posta, cronaca }) {
+  return { versione: VERSIONE, posta, stato, cronaca };
+}
+
+export const esporta = (dati) => JSON.stringify(dati);
+
+/** Parses and checks a file. Never touches the game in progress. */
+export function importa(testo) {
+  let dati;
+  try {
+    dati = JSON.parse(testo);
+  } catch {
+    throw new Error('file-non-valido');
+  }
+  if (!dati || typeof dati !== 'object' || !Number.isInteger(dati.versione)) throw new Error('file-non-valido');
+  if (dati.versione > VERSIONE) throw new Error('file-troppo-recente');
+  return valida(migra(dati));
+}
+
+/** localStorage, or null when it is not available (private mode, blocked). */
+export function creaArchivio() {
+  try {
+    const s = globalThis.localStorage;
+    if (!s) return null;
+    s.setItem('posta:prova', '1');
+    s.removeItem('posta:prova');
+    return s;
+  } catch {
+    return null;
+  }
+}
+
+export function scrivi(archivio, dati) {
+  if (!archivio) return false;
+  try {
+    archivio.setItem(CHIAVE, esporta(dati));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The saved game, or null when there is none or it cannot be used. */
+export function leggi(archivio) {
+  if (!archivio) return null;
+  try {
+    const testo = archivio.getItem(CHIAVE);
+    return testo ? importa(testo) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function cancella(archivio) {
+  try {
+    archivio?.removeItem(CHIAVE);
+  } catch {
+    /* nothing to do */
+  }
+}

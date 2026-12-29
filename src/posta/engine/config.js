@@ -45,6 +45,9 @@ export const CONFIG = {
   },
   cambioCampo: { tempo: 3, ogniTurni: 5 },
 
+  // Prestigio mostrato come basso / medio / alto (media dei valori distintivi)
+  prestigio: { medio: 0.1, alto: 0.25 },
+
   // Famiglie simulate (4.8)
   pilota: {
     pesoCulturaExtra: 0.1,

@@ -1,0 +1,113 @@
+// What the player is allowed to see (spec 4.5, 4.7). The interface reads only from
+// here. Practices that are out of reach for the family's habitus are not listed
+// anywhere, and every practice has an opaque token instead of its number, so
+// that neither a name, nor a number, nor a gap reveals a hidden one.
+import { CONFIG as C } from './config.js';
+import { creaRng } from './rng.js';
+import { calcolaDerivati, redditoStimato } from './derivati.js';
+import { acquistabile, costoTempoPratica, etichetta, tempoDisponibile } from './pratiche.js';
+import { applicaAzione } from './azioni.js';
+import { costoScelte } from './turno.js';
+import { AMBITI, NOMI } from '../data/pratiche.js';
+
+export const tokenPratica = (stato, i) =>
+  `t${Math.floor(creaRng(`${stato.seme}|token|${i}`).u() * 2 ** 30).toString(36)}`;
+
+/** Index of the practice with that token, or -1. */
+export function praticaDaToken(stato, token) {
+  for (let i = 0; i < stato.pratiche.length; i++) if (tokenPratica(stato, i) === token) return i;
+  return -1;
+}
+
+/** Prestige as shown without lucidity: 'basso' | 'medio' | 'alto'. */
+export function livelloPrestigio(x) {
+  if (x < C.prestigio.medio) return 'basso';
+  return x < C.prestigio.alto ? 'medio' : 'alto';
+}
+
+const nomePratica = (p) => NOMI[AMBITI[p.ambito]][p.tipo];
+
+/** The state of the game as the player may see it. */
+export function vistaGiocatore(stato) {
+  const d = calcolaDerivati(stato);
+  const f = stato.famiglie[stato.giocatore];
+  const turno = stato.turno + 1;
+
+  const stile = f.stile.map((tipo, amb) => {
+    const i = amb * C.tipiPerAmbito + tipo;
+    const p = stato.pratiche[i];
+    const et = etichetta(p, f);
+    // An adopted practice stays visible even if the habitus drifted away from it.
+    return { ambito: AMBITI[amb], nome: nomePratica(p), etichetta: et === 'nascosta' ? null : et, token: tokenPratica(stato, i) };
+  });
+
+  const offerte = AMBITI.map((_, amb) => {
+    const lista = [];
+    for (let t = 0; t < C.tipiPerAmbito; t++) {
+      if (t === f.stile[amb]) continue;
+      const i = amb * C.tipiPerAmbito + t;
+      const p = stato.pratiche[i];
+      if (!p.attiva) continue;
+      const et = etichetta(p, f);
+      if (et === 'nascosta') continue;
+      lista.push({
+        token: tokenPratica(stato, i),
+        nome: nomePratica(p),
+        etichetta: et,
+        costoTempo: costoTempoPratica(et),
+        acquistabile: acquistabile(p, f.E),
+      });
+    }
+    return lista;
+  });
+
+  const campi = C.campi.map((k, indice) => {
+    const stima = indice === f.campo ? null : redditoStimato(stato, d, f, indice);
+    const attesa = Math.max(0, C.cambioCampo.ogniTurni - (turno - f.ultimoCambioCampo));
+    return {
+      indice,
+      id: k.id,
+      attuale: indice === f.campo,
+      rangoStimato: stima?.rc ?? d.rc[f.id],
+      redditoStimato: stima?.reddito ?? d.reddito[f.id],
+      attesa,
+    };
+  });
+
+  let prestigio = 0;
+  f.stile.forEach((t, amb) => {
+    prestigio += d.D[amb * C.tipiPerAmbito + t];
+  });
+
+  return {
+    turno: stato.turno,
+    turniRimasti: C.turni - stato.turno,
+    generazione: Math.min(3, Math.floor(stato.turno / C.ogniGenerazione) + 1),
+    finita: stato.turno >= C.turni,
+    famiglia: {
+      E: f.E,
+      K: f.K,
+      S: f.S,
+      T: f.T,
+      campo: C.campi[f.campo].id,
+      rangoCampo: d.rc[f.id],
+      reddito: d.reddito[f.id],
+      prestigio: livelloPrestigio(prestigio / C.ambiti),
+      tempo: tempoDisponibile(f.E),
+    },
+    stile,
+    offerte,
+    campi,
+  };
+}
+
+/** Certain effects of the chosen base actions, as capital differences. */
+export function anteprimaEffetti(stato, scelte) {
+  const f = structuredClone(stato.famiglie[stato.giocatore]);
+  const prima = { E: f.E, K: f.K, S: f.S, inv: f.inv };
+  for (const nome of ['lavoro', 'cultura', 'relazioni', 'figli']) {
+    const n = scelte.azioni?.[nome] ?? 0;
+    for (let i = 0; i < n; i++) applicaAzione(f, nome, i);
+  }
+  return { E: f.E - prima.E, K: f.K - prima.K, S: f.S - prima.S, inv: f.inv - prima.inv, tempoSpeso: costoScelte(stato, scelte) };
+}

@@ -1,0 +1,55 @@
+import { useMemo } from 'react';
+import { Button, InlineNotification, Tab, TabList, TabPanel, TabPanels, Tabs } from '@carbon/react';
+import { usaPartita, scelteDaBozza } from '../../store/partita.js';
+import { anteprimaEffetti, vistaGiocatore } from '../../engine/vista.js';
+import { it } from '../../testi/it.js';
+import PannelloFamiglia from '../componenti/PannelloFamiglia.jsx';
+import SchedaTurno from '../componenti/SchedaTurno.jsx';
+import SchedaStile from '../componenti/SchedaStile.jsx';
+import Cronaca from '../componenti/Cronaca.jsx';
+import BarraTurno from '../componenti/BarraTurno.jsx';
+import Generazione from '../componenti/Generazione.jsx';
+import { EsportaPartita } from '../componenti/FileSalvataggio.jsx';
+
+export default function Partita() {
+  const { partita, bozza, cronaca, generazione, conservata, esci } = usaPartita();
+  const vista = useMemo(() => vistaGiocatore(partita), [partita]);
+  const scelte = scelteDaBozza(partita, bozza);
+  const anteprima = useMemo(() => anteprimaEffetti(partita, scelte), [partita, bozza]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tempo = vista.famiglia.tempo;
+  const vuota = anteprima.tempoSpeso === 0;
+
+  return (
+    <div className="posta-partita">
+      {!conservata && <InlineNotification kind="warning" lowContrast hideCloseButton title={it.partita.senzaSalvataggio} />}
+      <div className="posta-griglia">
+        <PannelloFamiglia vista={vista} cronaca={cronaca} />
+        <div className="posta-centro">
+          <Tabs>
+            <TabList aria-label="Sezioni">
+              <Tab>{it.partita.schedaTurno}</Tab>
+              <Tab>{it.partita.schedaStile}</Tab>
+            </TabList>
+            <TabPanels>
+              <TabPanel>
+                <SchedaTurno vista={vista} rimasto={tempo - anteprima.tempoSpeso} />
+              </TabPanel>
+              <TabPanel>
+                <SchedaStile vista={vista} />
+              </TabPanel>
+            </TabPanels>
+          </Tabs>
+          <div className="posta-azioni posta-piede">
+            <EsportaPartita />
+            <Button kind="ghost" size="md" onClick={esci}>
+              {it.partita.esci}
+            </Button>
+          </div>
+        </div>
+        <Cronaca cronaca={cronaca} />
+      </div>
+      <BarraTurno anteprima={anteprima} tempo={tempo} speso={anteprima.tempoSpeso} vuota={vuota} />
+      <Generazione esito={generazione} generazione={vista.generazione} />
+    </div>
+  );
+}

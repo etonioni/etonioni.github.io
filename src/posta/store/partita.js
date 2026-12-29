@@ -1,0 +1,191 @@
+// State of the application: screens, the game in progress and the draft of the
+// choices of the turn. The rules live in engine/: this file only connects them
+// to the interface and to the save.
+import { create } from 'zustand';
+import { creaSocieta } from '../engine/init.js';
+import { risolviTurno } from '../engine/turno.js';
+import { praticaDaToken } from '../engine/vista.js';
+import { CONFIG as C, NOMI_AZIONI } from '../engine/config.js';
+import { costoScelte } from '../engine/turno.js';
+import { tempoDisponibile } from '../engine/pratiche.js';
+import { ORIGINI } from '../data/origini.js';
+import { POSTE } from '../data/poste.js';
+import { cancella, creaArchivio, creaSalvataggio, esporta, importa, leggi, scrivi } from './salvataggio.js';
+
+let archivio = null;
+
+export const bozzaVuota = () => ({
+  azioni: Object.fromEntries(NOMI_AZIONI.map((n) => [n, 0])),
+  praticaToken: null,
+  campo: null,
+});
+
+/** Draft of the turn -> choices understood by the engine. */
+export function scelteDaBozza(stato, bozza) {
+  const scelte = { azioni: { ...bozza.azioni } };
+  if (bozza.praticaToken) {
+    const i = praticaDaToken(stato, bozza.praticaToken);
+    if (i >= 0) scelte.cambiaPratica = { ambito: Math.floor(i / C.tipiPerAmbito), tipo: i % C.tipiPerAmbito };
+  }
+  if (bozza.campo !== null) scelte.cambiaCampo = bozza.campo;
+  return scelte;
+}
+
+/** Random society code, such as 'K3F9QZ'. */
+export function nuovoCodice() {
+  const c = globalThis.crypto;
+  const n = c?.getRandomValues ? c.getRandomValues(new Uint32Array(2)) : [Math.random() * 2 ** 32, Math.random() * 2 ** 32];
+  return (Number(n[0]).toString(36) + Number(n[1]).toString(36)).slice(0, 6).toUpperCase().padEnd(6, '0');
+}
+
+const SCHERMATE_CON_PARTITA = ['partita', 'fine'];
+
+export const usaPartita = create((set, get) => {
+  const salva = () => {
+    const { partita, posta, cronaca } = get();
+    if (!partita) return;
+    const ok = scrivi(archivio, creaSalvataggio({ stato: partita, posta, cronaca }));
+    set({ conservata: ok });
+  };
+
+  return {
+    schermata: 'inizio',
+    partita: null,
+    posta: null,
+    bozza: bozzaVuota(),
+    cronaca: [],
+    generazione: null, // outcome of a handover waiting to be shown
+    errore: null,
+    conservata: true, // false: the game cannot be saved on this device
+    salvata: false, // a saved game exists
+
+    inizializza() {
+      archivio = creaArchivio();
+      set({ conservata: archivio !== null, salvata: leggi(archivio) !== null });
+    },
+
+    vaiA: (schermata) => set({ schermata, errore: null }),
+
+    nuovaPartita({ origine, posta, codice }) {
+      if (!ORIGINI.some((o) => o.id === origine) || !POSTE.some((p) => p.id === posta)) return;
+      const seme = (codice ?? '').trim().toUpperCase() || nuovoCodice();
+      set({
+        partita: creaSocieta({ seme, origine }),
+        posta,
+        bozza: bozzaVuota(),
+        cronaca: [],
+        generazione: null,
+        errore: null,
+        schermata: 'partita',
+      });
+      salva();
+      set({ salvata: archivio !== null });
+    },
+
+    riprendi() {
+      const dati = leggi(archivio);
+      if (!dati) {
+        set({ errore: 'salvataggio-non-valido', salvata: false });
+        return;
+      }
+      set({
+        partita: dati.stato,
+        posta: dati.posta,
+        cronaca: dati.cronaca,
+        bozza: bozzaVuota(),
+        generazione: null,
+        errore: null,
+        schermata: dati.stato.turno >= C.turni ? 'fine' : 'partita',
+      });
+    },
+
+    /** Imports a file. On error the game in progress is left as it is. */
+    importa(testo) {
+      try {
+        const dati = importa(testo);
+        set({
+          partita: dati.stato,
+          posta: dati.posta,
+          cronaca: dati.cronaca,
+          bozza: bozzaVuota(),
+          generazione: null,
+          errore: null,
+          schermata: dati.stato.turno >= C.turni ? 'fine' : 'partita',
+        });
+        salva();
+        set({ salvata: archivio !== null });
+        return true;
+      } catch (e) {
+        set({ errore: e.message });
+        return false;
+      }
+    },
+
+    esporta() {
+      const { partita, posta, cronaca } = get();
+      return esporta(creaSalvataggio({ stato: partita, posta, cronaca }));
+    },
+
+    /** Adds `delta` (+1 / -1) to a base action, within the available time. */
+    cambiaAzione(nome, delta) {
+      const { partita, bozza } = get();
+      const n = bozza.azioni[nome] + delta;
+      if (n < 0) return;
+      const prova = { ...bozza, azioni: { ...bozza.azioni, [nome]: n } };
+      const f = partita.famiglie[partita.giocatore];
+      if (costoScelte(partita, scelteDaBozza(partita, prova)) > tempoDisponibile(f.E)) return;
+      set({ bozza: prova });
+    },
+
+    /** Chooses the practice to adopt this turn (null to give it up). */
+    scegliPratica(token) {
+      const { partita, bozza } = get();
+      const prova = { ...bozza, praticaToken: token };
+      const f = partita.famiglie[partita.giocatore];
+      if (costoScelte(partita, scelteDaBozza(partita, prova)) > tempoDisponibile(f.E)) return;
+      set({ bozza: prova });
+    },
+
+    scegliCampo(indice) {
+      const { partita, bozza } = get();
+      const prova = { ...bozza, campo: indice };
+      const f = partita.famiglie[partita.giocatore];
+      if (costoScelte(partita, scelteDaBozza(partita, prova)) > tempoDisponibile(f.E)) return;
+      set({ bozza: prova });
+    },
+
+    annulla: () => set({ bozza: bozzaVuota() }),
+
+    concludiTurno() {
+      const { partita, bozza } = get();
+      if (partita.turno >= C.turni) return;
+      try {
+        const { stato, cronaca } = risolviTurno(partita, scelteDaBozza(partita, bozza));
+        const passaggio = cronaca.find((c) => c.k === 'generazione') ?? null;
+        set({ partita: stato, cronaca, bozza: bozzaVuota(), generazione: passaggio, errore: null });
+        if (stato.turno >= C.turni && !passaggio) set({ schermata: 'fine' });
+        salva();
+        set({ salvata: archivio !== null });
+      } catch (e) {
+        set({ errore: e.message });
+      }
+    },
+
+    /** Closes the handover dialog; after the last turn goes to the end screen. */
+    chiudiGenerazione() {
+      const { partita } = get();
+      set({ generazione: null, schermata: partita.turno >= C.turni ? 'fine' : 'partita' });
+    },
+
+    esci() {
+      set({ schermata: 'inizio', errore: null });
+    },
+
+    dimentica() {
+      cancella(archivio);
+      set({ salvata: false });
+    },
+
+    haPartita: () => SCHERMATE_CON_PARTITA.includes(get().schermata) && get().partita !== null,
+  };
+});

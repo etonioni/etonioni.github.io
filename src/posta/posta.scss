@@ -1,9 +1,250 @@
-// Styles of the game page (/posta). Loaded only with the lazy chunk, so the
-// home page and the other pages do not pay for them. Every class starts with
-// "posta-": nothing here may change the rest of the site.
-// Carbon component styles used by the game are added here when the first
-// component needs them (see spec/SPEC-github-game1.md, section 9).
+@use 'sass:string';
 
+// Styles of the game page (/posta). Loaded only with the lazy chunk, so the
+// other pages do not pay for them. Own classes start with "posta-": nothing
+// here changes the rest of the site. Same Carbon configuration as index.scss:
+// no font files from Carbon, IBM Plex Mono for every family.
+$plex-mono: string.unquote(
+  "'IBM Plex Mono', 'Menlo', 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', Courier, monospace"
+);
+
+@use '@carbon/react/scss/config' with (
+  $css--font-face: false
+);
+@use '@carbon/react/scss/type' with (
+  $font-families: (
+    'sans': $plex-mono,
+    'mono': $plex-mono,
+    'serif': $plex-mono,
+  )
+);
+@use '@carbon/react/scss/theme';
+@use '@carbon/react/scss/layout';
+@use '@carbon/react/scss/spacing' as *;
+@use '@carbon/react/scss/components/button';
+@use '@carbon/react/scss/components/tabs';
+@use '@carbon/react/scss/components/modal';
+@use '@carbon/react/scss/components/select';
+@use '@carbon/react/scss/components/text-input';
+@use '@carbon/react/scss/components/radio-button';
+@use '@carbon/react/scss/components/notification';
+@use '@carbon/react/scss/components/form';
+
+// Stable colour per capital, always next to its label.
 .posta-page {
-  padding-block: 2rem;
+  --posta-E: #8a3ffc;
+  --posta-K: #0072c3;
+  --posta-S: #007d79;
+  padding-block: $spacing-05 $spacing-09;
+}
+
+@media (prefers-color-scheme: dark) {
+  .posta-page {
+    --posta-E: #be95ff;
+    --posta-K: #78a9ff;
+    --posta-S: #3ddbd9;
+  }
+}
+
+.posta-intro,
+.posta-inizio > * + *,
+.posta-modulo > * + *,
+.posta-fine > * + * {
+  margin-top: $spacing-06;
+}
+
+.posta-azioni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-04;
+}
+
+.posta-aiuto {
+  display: block;
+  color: theme.$text-secondary;
+  @include type.type-style('helper-text-01');
+}
+
+.posta-meta {
+  color: theme.$text-secondary;
+  margin-bottom: $spacing-05;
+}
+
+.posta-sottotitolo {
+  @include type.type-style('heading-03');
+  font-weight: 600;
+  margin-block: $spacing-06 $spacing-03;
+}
+
+.posta-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: theme.$link-primary;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+
+// Game screen: three areas on wide screens, stacked below the lg breakpoint.
+.posta-griglia {
+  display: grid;
+  gap: $spacing-07;
+  margin-top: $spacing-05;
+  padding-bottom: 9rem; // room for the fixed bar
+}
+
+@media (min-width: 66rem) {
+  .posta-griglia {
+    grid-template-columns: 17rem minmax(0, 1fr) 18rem;
+    align-items: start;
+  }
+}
+
+.posta-pannello,
+.posta-cronaca {
+  min-width: 0;
+}
+
+.posta-capitali > div + div {
+  margin-top: $spacing-05;
+}
+
+.posta-capitale dt {
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+}
+
+.posta-pallino {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--posta-color);
+}
+
+.posta-capitale--E { --posta-color: var(--posta-E); }
+.posta-capitale--K { --posta-color: var(--posta-K); }
+.posta-capitale--S { --posta-color: var(--posta-S); }
+
+.posta-delta {
+  color: theme.$text-secondary;
+  @include type.type-style('helper-text-01');
+}
+
+.posta-barra {
+  display: block;
+  height: 0.25rem;
+  margin-top: $spacing-02;
+  background: theme.$layer-accent-01;
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--posta-color);
+  }
+}
+
+.posta-dati {
+  margin-top: $spacing-06;
+
+  dt {
+    color: theme.$text-secondary;
+    margin-top: $spacing-04;
+  }
+
+  dd {
+    font-weight: 600;
+  }
+}
+
+.posta-fine .posta-dati > div + div {
+  margin-top: $spacing-04;
+}
+
+.posta-lista-azioni {
+  list-style: none;
+  padding: 0;
+}
+
+.posta-azione {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-05;
+  padding-block: $spacing-04;
+  border-bottom: 1px solid theme.$border-subtle;
+}
+
+.posta-contatore {
+  display: flex;
+  align-items: center;
+  gap: $spacing-04;
+
+  output {
+    min-width: 1.5rem;
+    text-align: center;
+    font-weight: 600;
+  }
+}
+
+.posta-ambito {
+  padding-block: $spacing-04;
+}
+
+.posta-cronaca ul {
+  list-style: none;
+  padding: 0;
+}
+
+.posta-cronaca li {
+  padding-block: $spacing-03;
+  border-bottom: 1px solid theme.$border-subtle;
+}
+
+.posta-causa {
+  color: theme.$text-secondary;
+  @include type.type-style('helper-text-01');
+}
+
+.posta-piede {
+  margin-top: $spacing-07;
+}
+
+// Fixed bar: time left, preview and the confirm button.
+.posta-barra-turno {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-03 $spacing-07;
+  padding: $spacing-04 $spacing-06;
+  background: theme.$layer-01;
+  border-top: 1px solid theme.$border-strong-01;
+
+  .posta-azioni {
+    margin-inline-start: auto;
+  }
+}
+
+.posta-tabella {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    text-align: start;
+    padding: $spacing-03 $spacing-04;
+    border-bottom: 1px solid theme.$border-subtle;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .posta-page * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

@@ -24,31 +24,40 @@ const limita = (x) => Math.min(100, Math.max(0, x));
  * @property {number} [cambiaCampo] field index, once every 5 turns
  */
 
-/** Time spent by a set of choices, or throws an Error with a key. */
+/** Time points a set of choices costs (the player's family, current state). */
+export function costoScelte(stato, scelte) {
+  const f = stato.famiglie[stato.giocatore];
+  let speso = 0;
+  for (const nome of NOMI_AZIONI) speso += scelte.azioni?.[nome] ?? 0;
+  if (scelte.cambiaCampo !== undefined) speso += C.cambioCampo.tempo;
+  if (scelte.cambiaPratica) {
+    const { ambito, tipo } = scelte.cambiaPratica;
+    speso += costoTempoPratica(etichetta(stato.pratiche[ambito * C.tipiPerAmbito + tipo], f));
+  }
+  return speso;
+}
+
+/** Checks the choices against the rules, or throws an Error with a key. */
 export function validaScelte(stato, d, scelte) {
   const f = stato.famiglie[stato.giocatore];
   const turno = stato.turno + 1;
-  let speso = 0;
   for (const nome of NOMI_AZIONI) {
     const n = scelte.azioni?.[nome] ?? 0;
     if (!Number.isInteger(n) || n < 0) throw new Error('azioni-non-valide');
-    speso += n;
   }
   if (scelte.cambiaCampo !== undefined) {
     if (scelte.cambiaCampo === f.campo || !C.campi[scelte.cambiaCampo]) throw new Error('campo-non-valido');
     if (turno - f.ultimoCambioCampo < C.cambioCampo.ogniTurni) throw new Error('campo-troppo-presto');
-    speso += C.cambioCampo.tempo;
   }
   if (scelte.cambiaPratica) {
     const { ambito, tipo } = scelte.cambiaPratica;
     const p = stato.pratiche[ambito * C.tipiPerAmbito + tipo];
     if (!p || !p.attiva) throw new Error('pratica-non-attiva');
     if (f.stile[ambito] === tipo) throw new Error('pratica-gia-adottata');
-    const et = etichetta(p, f);
-    if (et === 'nascosta') throw new Error('pratica-non-disponibile');
+    if (etichetta(p, f) === 'nascosta') throw new Error('pratica-non-disponibile');
     if (!acquistabile(p, f.E)) throw new Error('pratica-non-acquistabile');
-    speso += costoTempoPratica(et);
   }
+  const speso = costoScelte(stato, scelte);
   const disponibile = tempoDisponibile(f.E);
   if (speso > disponibile) throw new Error('tempo-superato');
   return { speso, disponibile };
@@ -130,7 +139,10 @@ export function risolviTurnoInPlace(stato, scelte = null, cronaca = null) {
   }
 
   // 4. Income, culture, prestige and habitus.
+  let cause = null;
   for (const f of famiglie) {
+    const Eprima = f.E;
+    const Kprima = f.K;
     let costi = 0;
     let incrementoK = 0;
     let prestigio = 0;
@@ -146,6 +158,16 @@ export function risolviTurnoInPlace(stato, scelte = null, cronaca = null) {
     f.E += redditi[f.id] - T.speseFisse - T.assorbimentoE * f.E - T.costoPratiche * costi;
     f.K += incrementoK - T.decadimentoK * f.K;
     f.S += T.prestigioS * prestigio + T.baseS - T.decadimentoS * f.S;
+    if (cronaca && f.id === stato.giocatore) {
+      cause = {
+        k: 'cause',
+        reddito: redditi[f.id],
+        spese: T.speseFisse + T.assorbimentoE * Eprima + T.costoPratiche * costi,
+        incrementoK,
+        decadimentoK: T.decadimentoK * Kprima,
+        prestigio,
+      };
+    }
     f.E = limita(f.E);
     f.K = limita(f.K);
     f.S = limita(f.S);
@@ -181,6 +203,7 @@ export function risolviTurnoInPlace(stato, scelte = null, cronaca = null) {
   });
 
   if (cronaca) {
+    if (cause) cronaca.push(cause);
     for (const c of ['E', 'K', 'S']) cronaca.push({ k: 'variazione', capitale: c, da: prima[c], a: giocatore[c] });
   }
 }
