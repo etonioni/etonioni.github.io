@@ -95,6 +95,26 @@ export const CONFIG = {
   // Eventi (5)
   eventi: { dalTurno: 2, probabilita: 0.35, minimo: -6, massimo: 6 },
 
+  // Bilancio finale (7): partite di controllo, fasce dello scarto e poste.
+  // Le fasce sono ordinate dall'alto: lo scarto cade nella prima il cui `oltre` e superato.
+  bilancio: {
+    controlli: 20,
+    fasce: [
+      { id: 'improbabile', oltre: 0.15 },
+      { id: 'ascesa', oltre: 0.05 - 1e-9 },
+      { id: 'probabile', oltre: -0.05 - 1e-9 },
+      { id: 'declino', oltre: -0.15 - 1e-9 },
+      { id: 'caduta', oltre: -Infinity },
+    ],
+    poste: {
+      ascesa: { scarto: 0.1 },
+      consacrazione: { rangoCampo: 0.9, campi: [1, 2] }, // istituzioni, arte
+      patrimonio: { primi: 30 },
+      radicamento: { primi: 60 },
+    },
+    titoliConsegna: [0, 10, 20, 30],
+  },
+
   // Passaggio di generazione (4.10)
   generazione: {
     pesoK: 0.55,

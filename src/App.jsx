@@ -73,7 +73,7 @@ function ContactPage() {
 
 function PostaPage() {
   return (
-    <Suspense fallback={<Page title="Posta">Loading…</Page>}>
+    <Suspense fallback={<Page title="Gioco">Loading…</Page>}>
       <Posta />
     </Suspense>
   );
@@ -89,7 +89,7 @@ function GuidaPage() {
 
 // Every path here also needs an HTML file in dist/: see scripts/pages.js.
 const PAGES = [
-  { path: '/posta', label: 'Posta', component: PostaPage },
+  { path: '/posta', label: 'Gioco', component: PostaPage },
   { path: '/guida', label: 'Guida', component: GuidaPage },
   { path: '/contact', label: 'Contact', component: ContactPage },
 ];

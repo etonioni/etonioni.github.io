@@ -78,6 +78,11 @@ export function calcolaDerivati(stato) {
   return { valT, V, r, Q, rc, reddito: red, membri, a, D };
 }
 
+/** Volume of the point the habitus stands for: the habitus in place of E and K. */
+export function volumeHabitus(f, valT) {
+  return C.volume.E * f.hE + C.volume.K * f.hK + C.volume.S * f.S + C.volume.T * valT[f.T];
+}
+
 /**
  * Estimated income if family `f` moved to `campo`: its rank among the current
  * members of that field. Used when the player changes field.

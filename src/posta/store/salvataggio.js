@@ -71,6 +71,10 @@ export function valida(dati) {
     if (voce === null) continue; // gaps in a game saved before the history existed
     if (!voce || !serieNumeri(voce.a, s.pratiche.length) || !serieNumeri(voce.D, s.pratiche.length) || !serieNumeri(voce.valT, 5)) no();
     if (voce.pos !== undefined && !(numero(voce.pos?.x, -1000, 1000) && numero(voce.pos?.V, -1000, 1000) && numero(voce.pos?.r, 0, 1))) no();
+    // fields added for the final balance: absent in older games
+    if (voce.pos?.T !== undefined && !intero(voce.pos.T, 0, 4)) no();
+    if (voce.pos?.hx !== undefined && !(numero(voce.pos.hx, -1000, 1000) && numero(voce.pos.hV, -1000, 1000))) no();
+    if (voce.nasc !== undefined && !(Array.isArray(voce.nasc) && voce.nasc.length <= s.pratiche.length && voce.nasc.every((i) => intero(i, 0, s.pratiche.length - 1)))) no();
   }
   if (!Array.isArray(s.ritardi) || s.ritardi.length > 20) no();
   for (const r of s.ritardi) {
@@ -156,6 +160,42 @@ export function leggiStorico(archivio) {
     return { concluse: Number.isInteger(dati?.concluse) && dati.concluse > 0 ? dati.concluse : 0 };
   } catch {
     return { concluse: 0 };
+  }
+}
+
+export const CHIAVE_ESITI = 'posta:esiti';
+const MASSIMO_ESITI = 30;
+
+const esitoValido = (e) =>
+  e &&
+  typeof e.seme === 'string' &&
+  typeof e.origine === 'string' &&
+  POSTE.some((p) => p.id === e.posta) &&
+  typeof e.raggiunta === 'boolean' &&
+  numero(e.rango, 0, 1) &&
+  numero(e.scarto, -1, 1) &&
+  typeof e.fascia === 'string' &&
+  intero(e.visibili, 0, 36) &&
+  intero(e.tempo, 0, 20);
+
+/** Summaries of the finished games, kept to compare two games on one society. */
+export function leggiEsiti(archivio) {
+  try {
+    const dati = JSON.parse(archivio?.getItem(CHIAVE_ESITI) ?? '[]');
+    return Array.isArray(dati) ? dati.filter(esitoValido) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Keeps one summary per society and origin (the latest), the last 30 in all. */
+export function registraEsito(archivio, esito) {
+  if (!archivio || !esitoValido(esito)) return;
+  try {
+    const altri = leggiEsiti(archivio).filter((e) => !(e.seme === esito.seme && e.origine === esito.origine));
+    archivio.setItem(CHIAVE_ESITI, JSON.stringify([...altri, esito].slice(-MASSIMO_ESITI)));
+  } catch {
+    /* nothing to do */
   }
 }
 

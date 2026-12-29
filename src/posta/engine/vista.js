@@ -12,7 +12,7 @@
 // start, and the practices out of sight are only counted.
 import { CONFIG as C } from './config.js';
 import { creaRng } from './rng.js';
-import { calcolaDerivati, redditoStimato } from './derivati.js';
+import { calcolaDerivati, redditoStimato, volumeHabitus } from './derivati.js';
 import { acquistabile, costoTempoPratica, etichetta, etichettaGiocatore, tempoDisponibile } from './pratiche.js';
 import { applicaAzione } from './azioni.js';
 import { costoScelte } from './turno.js';
@@ -248,11 +248,7 @@ function vistaSocieta(stato, d, f, sa) {
   }
   societa.traiettoria.push({ turno: stato.turno, ...societa.giocatore });
   if (sa.habitus) {
-    const v = C.volume;
-    societa.habitus = {
-      x: f.hE - f.hK,
-      V: v.E * f.hE + v.K * f.hK + v.S * f.S + v.T * d.valT[f.T],
-    };
+    societa.habitus = { x: f.hE - f.hK, V: volumeHabitus(f, d.valT) };
   }
   return societa;
 }

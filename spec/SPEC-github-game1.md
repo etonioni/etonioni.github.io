@@ -558,8 +558,8 @@ Il file sta in `spec/SPEC-github-game1.md`. Scrivere:
 
 Nessuna blocca l'inizio dei lavori.
 
-1. **Titolo e indirizzo.** «La posta in gioco» è provvisorio. L'indirizzo `/posta` e l'etichetta nel menu (il resto del sito è in inglese) vanno confermati prima della tappa 1.
-2. **Ambientazione.** Italia contemporanea è l'ipotesi di partenza. La Francia di *La Distinction* sarebbe più fedele, ma richiede un catalogo diverso.
-3. **Licenza.** Il repository non ne ha una. Se il codice del gioco è pubblico, scegliere prima di pubblicarlo. Una proposta è MIT.
-4. **ESLint e Prettier.** Il sito non li usa oggi. Aggiungerli è facoltativo e può essere rinviato alla tappa 8.
+1. **Titolo e indirizzo.** Deciso: «La posta in gioco», indirizzo `/posta`, etichetta nel menu «Gioco».
+2. **Ambientazione.** Deciso: Italia contemporanea.
+3. **Licenza.** Aperta: il repository non ne ha una. Proposta in discussione (codice e contenuti con licenze diverse), da scegliere prima di rendere pubblico il codice del gioco.
+4. **ESLint e Prettier.** Deciso: non servono, né ora né nella tappa 8.
 5. **Lingua.** Il gioco è solo in italiano dentro un sito in inglese. Se si vuole la versione inglese, è una modifica da pianificare a parte (i testi sono già separati dal codice).

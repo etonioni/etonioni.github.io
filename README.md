@@ -11,7 +11,7 @@ Tutto il sito usa il font IBM Plex Mono. I contenuti vengono da `sito-personale-
 | File | Contenuto |
 |---|---|
 | `src/content.js` | Tutti i testi: intestazione, contatti |
-| `src/App.jsx` | Layout e pagine (Home, Posta, Guida, Contact) |
+| `src/App.jsx` | Layout e pagine (Home, Gioco, Guida, Contact) |
 | `src/router.js` | Router minimo: cambia pagina con la History API, senza ricaricare |
 | `scripts/pages.js` | Dopo la build crea `posta.html`, `guida.html`, `contact.html` e `404.html` |
 | `src/index.scss` | Tema, font e stili |
@@ -21,7 +21,7 @@ Tutto il sito usa il font IBM Plex Mono. I contenuti vengono da `sito-personale-
 | `public/CNAME` | Dominio personalizzato `tonio.work` |
 | `.github/workflows/deploy.yml` | Build e pubblicazione su GitHub Pages |
 
-Pagine: Home `/` (solo il mare con barca a vela in ASCII art), Posta `/posta` (il gioco, vedi `spec/`), Guida `/guida` (descrizione del gioco), Contact
+Pagine: Home `/` (solo il mare con barca a vela in ASCII art), Gioco `/posta` (il gioco, vedi `spec/`), Guida `/guida` (descrizione del gioco), Contact
 `/contact` (email tonio.work@proton.me). La barra in alto porta alle pagine; sotto i 1056px
 le pagine sono in un menu ad hamburger.
 

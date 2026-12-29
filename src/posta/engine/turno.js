@@ -3,7 +3,7 @@
 // simulations that play thousands of turns.
 import { CONFIG as C, NOMI_AZIONI } from './config.js';
 import { creaRng } from './rng.js';
-import { calcolaDerivati, redditoStimato } from './derivati.js';
+import { calcolaDerivati, redditoStimato, volumeHabitus } from './derivati.js';
 import {
   acquistabile,
   costoTempoPratica,
@@ -167,7 +167,15 @@ export function risolviTurnoInPlace(stato, scelte = null, cronaca = null) {
       x: famiglie[stato.giocatore].E - famiglie[stato.giocatore].K,
       V: d.V[stato.giocatore],
       r: d.r[stato.giocatore],
+      T: famiglie[stato.giocatore].T,
+      // the point the habitus stands for, for the final balance
+      hx: famiglie[stato.giocatore].hE - famiglie[stato.giocatore].hK,
+      hV: volumeHabitus(famiglie[stato.giocatore], d.valT),
     },
+    // practices out of the player's sight at the start of the turn, for the final balance
+    nasc: pratiche.flatMap((p, i) =>
+      p.attiva && etichettaGiocatore(stato, i, famiglie[stato.giocatore]) === 'nascosta' ? [i] : []
+    ),
   };
   const giocatore = famiglie[stato.giocatore];
   const prima = cronaca ? { E: giocatore.E, K: giocatore.K, S: giocatore.S } : null;
