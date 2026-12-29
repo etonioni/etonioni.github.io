@@ -60,7 +60,20 @@ function Verdetto({ valutazione }) {
   );
 }
 
+const VISIBILI = 6; // the longest-hidden practices; the rest sit behind a disclosure
+
+function RigaNascosta({ x }) {
+  return (
+    <li>
+      <strong>{nomeDaIndice(x.ambito, x.tipo)}</strong> ({tx.ambiti[AMBITI[x.ambito]].toLowerCase()}).{' '}
+      {tx.fine.nascosta(x, x.perOrigine.map((o) => `${nomeOrigine(o.origine)} ${o.n}`).join(', '))}
+    </li>
+  );
+}
+
 function Nascoste({ nascoste }) {
+  const prime = nascoste.slice(0, VISIBILI);
+  const altre = nascoste.slice(VISIBILI);
   return (
     <section aria-labelledby="fine-nascoste" className="posta-fine-sezione">
       <h3 className="posta-sottotitolo" id="fine-nascoste">
@@ -70,14 +83,23 @@ function Nascoste({ nascoste }) {
       {nascoste.length === 0 ? (
         <p className="prose">{tx.fine.nascosteNessuna}</p>
       ) : (
-        <ul className="posta-sintesi">
-          {nascoste.map((x) => (
-            <li key={x.indice}>
-              <strong>{nomeDaIndice(x.ambito, x.tipo)}</strong> ({tx.ambiti[AMBITI[x.ambito]].toLowerCase()}).{' '}
-              {tx.fine.nascosta(x, x.perOrigine.map((o) => `${nomeOrigine(o.origine)} ${o.n}`).join(', '))}
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="posta-sintesi">
+            {prime.map((x) => (
+              <RigaNascosta key={x.indice} x={x} />
+            ))}
+          </ul>
+          {altre.length > 0 && (
+            <details className="posta-dettagli">
+              <summary>{tx.fine.nascosteAltre(altre.length)}</summary>
+              <ul className="posta-sintesi">
+                {altre.map((x) => (
+                  <RigaNascosta key={x.indice} x={x} />
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
       )}
       <p className="posta-aiuto">{tx.fine.nascosteChiusura}</p>
     </section>

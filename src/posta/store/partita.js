@@ -63,6 +63,7 @@ export function nuovoCodice() {
 }
 
 const SCHERMATE_CON_PARTITA = ['partita', 'fine'];
+const SCHERMATE_DI_SERVIZIO = ['glossario', 'informazioni'];
 
 export const usaPartita = create((set, get) => {
   const salva = () => {
@@ -74,6 +75,7 @@ export const usaPartita = create((set, get) => {
 
   return {
     schermata: 'inizio',
+    ritorno: null, // screen to go back to from glossary / information
     partita: null,
     posta: null,
     bozza: bozzaVuota(),
@@ -93,8 +95,12 @@ export const usaPartita = create((set, get) => {
 
     vaiA: (schermata) => {
       if (schermata !== 'fine') get().annullaBilancio();
-      set({ schermata, errore: null });
+      // Glossary and information remember where to go back to.
+      const da = get().schermata;
+      set({ schermata, errore: null, ...(SCHERMATE_DI_SERVIZIO.includes(schermata) && !SCHERMATE_DI_SERVIZIO.includes(da) ? { ritorno: da } : {}) });
     },
+
+    indietro: () => set({ schermata: get().ritorno ?? 'inizio', errore: null }),
 
     nuovaPartita({ origine, posta, codice }) {
       if (!ORIGINI.some((o) => o.id === origine) || !POSTE.some((p) => p.id === posta)) return;

@@ -6,6 +6,7 @@ import { livelloPrestigio } from '../../engine/vista.js';
 import eventi from './eventi.js';
 import frasi from './frasi.js';
 import guida from './guida.js';
+import glossario from './glossario.js';
 
 const num = (x, d = 1) => x.toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
 const n1 = (x) => num(x, 1);
@@ -17,6 +18,7 @@ const it = {
   eventi,
   frasi,
   guida,
+  ...glossario,
   titolo: 'La posta in gioco',
   chiudi: 'Chiudi',
   sezioni: 'Sezioni',
@@ -146,6 +148,8 @@ const it = {
     riprendi: 'Riprendi la partita',
     importa: 'Importa un file',
     guida: 'Leggi la guida',
+    glossario: 'Glossario',
+    informazioni: 'Informazioni',
   },
   nuova: {
     titolo: 'Nuova partita',
@@ -295,6 +299,7 @@ const it = {
     si: 's\u00ec',
     no: 'no',
     nuova: 'Nuova partita',
+    nascosteAltre: (n) => `Mostra le altre ${n}`,
   },
   salvataggio: {
     scelta: 'Scegli un file di partita',

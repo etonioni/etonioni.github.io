@@ -170,7 +170,7 @@ export default function App() {
           </a>
         </HeaderGlobalBar>
         <SideNav
-          aria-label={t.menu.pagine}
+          aria-label={t.menu.laterale}
           expanded={menuOpen}
           isPersistent={false}
           onOverlayClick={() => setMenuOpen(false)}

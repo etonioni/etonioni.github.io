@@ -15,7 +15,7 @@ import Generazione from '../componenti/Generazione.jsx';
 import { EsportaPartita } from '../componenti/FileSalvataggio.jsx';
 
 export default function Partita() {
-  const { partita, bozza, cronaca, generazione, conservata, esci } = usaPartita();
+  const { partita, bozza, cronaca, generazione, conservata, esci, vaiA } = usaPartita();
   const vista = useMemo(() => vistaGiocatore(partita), [partita]);
   const scelte = scelteDaBozza(partita, bozza);
   const anteprima = useMemo(() => anteprimaEffetti(partita, scelte), [partita, bozza]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -49,6 +49,12 @@ export default function Partita() {
           </Tabs>
           <div className="posta-azioni posta-piede">
             <EsportaPartita />
+            <Button kind="ghost" size="md" onClick={() => vaiA('glossario')}>
+              {tx.inizio.glossario}
+            </Button>
+            <Button kind="ghost" size="md" onClick={() => vaiA('informazioni')}>
+              {tx.inizio.informazioni}
+            </Button>
             <Button kind="ghost" size="md" onClick={esci}>
               {tx.partita.esci}
             </Button>

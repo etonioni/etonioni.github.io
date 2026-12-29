@@ -7,10 +7,12 @@ import Inizio from './ui/schermate/Inizio.jsx';
 import NuovaPartita from './ui/schermate/NuovaPartita.jsx';
 import Partita from './ui/schermate/Partita.jsx';
 import Fine from './ui/schermate/Fine.jsx';
+import Glossario from './ui/schermate/Glossario.jsx';
+import Informazioni from './ui/schermate/Informazioni.jsx';
 import ConfineErrori from './ui/componenti/ConfineErrori.jsx';
 import './posta.scss';
 
-const SCHERMATE = { inizio: Inizio, nuova: NuovaPartita, partita: Partita, fine: Fine };
+const SCHERMATE = { inizio: Inizio, nuova: NuovaPartita, partita: Partita, fine: Fine, glossario: Glossario, informazioni: Informazioni };
 
 export default function Posta() {
   const schermata = usaPartita((s) => s.schermata);

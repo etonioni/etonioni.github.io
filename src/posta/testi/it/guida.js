@@ -6,7 +6,7 @@ export default {
   titolo: 'Guida a «La posta in gioco»',
   indice: 'Indice',
   avviso:
-    'Il gioco è in sviluppo: si gioca già per intero, con il bilancio finale, ma alcune parti, come il glossario e la navigazione da telefono, non sono ancora rifinite. Questa pagina descrive il gioco completo.',
+    'Il gioco è completo, ma le sue regole sono ancora in fase di taratura: i numeri possono cambiare. Questa pagina lo descrive.',
   sezioni: [
     {
       id: 'idea',
@@ -143,6 +143,7 @@ export default {
         'Le regole sono scelte di gioco, non dati empirici. I numeri non descrivono una società reale, e le famiglie e i mestieri sono stilizzati in un\u2019Italia contemporanea immaginaria.',
         'Il modello di Bourdieu ha ricevuto critiche, e il gioco le tiene presenti. Quella del legittimismo (Grignon e Passeron): non tutte le pratiche di una classe sono semplici imitazioni di quelle della classe sopra. Quella dei profili individuali dissonanti (Lahire): una persona può avere gusti molto diversi a seconda dell\u2019ambito. E quella degli onnivori culturali (Peterson e Kern): chi sta in alto può apprezzare pratiche di ogni livello.',
         'Il gioco non giudica nessuna famiglia né nessuna classe. Nessun campo è «povero di cultura»: ognuno ha le sue regole e le sue poste.',
+        'Dentro il gioco trovi un glossario dei termini e una pagina Informazioni con questi limiti.',
       ],
     },
   ],

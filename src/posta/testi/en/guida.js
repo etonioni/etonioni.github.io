@@ -6,7 +6,7 @@ export default {
   titolo: 'Guide to \u201cWhat\u2019s at Stake\u201d',
   indice: 'Contents',
   avviso:
-    'The game is in development: it can already be played in full, with the final balance, but some parts, such as the glossary and phone navigation, are not polished yet. This page describes the complete game.',
+    'The game is complete, but its rules are still being tuned: the numbers may change. This page describes it.',
   sezioni: [
     {
       id: 'idea',
@@ -131,6 +131,7 @@ export default {
         'The rules are game choices, not empirical data. The numbers do not describe a real society, and the families and trades are stylised in an imaginary contemporary Italy.',
         'Bourdieu\u2019s model has drawn criticism, and the game keeps it in mind. The one about legitimism (Grignon and Passeron): not all the practices of a class are mere imitations of those of the class above. The one about dissonant individual profiles (Lahire): a person may have very different tastes depending on the area. And the one about cultural omnivores (Peterson and Kern): those at the top may appreciate practices of every level.',
         'The game judges no family and no class. No field is \u201cpoor in culture\u201d: each has its own rules and its own stakes.',
+        'Inside the game you will find a glossary of the terms and an About page with these limits.',
       ],
     },
   ],

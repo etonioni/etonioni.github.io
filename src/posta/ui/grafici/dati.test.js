@@ -121,3 +121,10 @@ describe('final map with the trail of the habit', () => {
     expect(con.color.scale[GRUPPI.scia]).toBeTruthy();
   });
 });
+
+describe('accessibility of the charts', () => {
+  test('the toolbar of Carbon Charts is off (it nests focusable controls); text alternatives replace it', () => {
+    expect(opzioniMappa({ tema: 'white', ridotto: false }).toolbar.enabled).toBe(false);
+    expect(opzioniLinee({ tema: 'white', ridotto: false, titolo: 't', asseY: 'y' }).toolbar.enabled).toBe(false);
+  });
+});

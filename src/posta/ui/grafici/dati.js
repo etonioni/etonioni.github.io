@@ -29,6 +29,7 @@ export function opzioniMappa({ tema, ridotto, conScia = false }) {
     height: '440px',
     theme: tema,
     animations: !ridotto,
+    toolbar: { enabled: false }, // its buttons nest focusable controls; the text alternative is below the chart
     axes: {
       bottom: { mapsTo: 'x', scaleType: 'linear', title: tx.societa.asseX, domain: [-100, 100] },
       left: { mapsTo: 'y', scaleType: 'linear', title: tx.societa.asseY, domain: [0, 100] },
@@ -63,6 +64,7 @@ export function opzioniLinee({ tema, ridotto, titolo, asseY, dominio = [0, 100] 
     height: '320px',
     theme: tema,
     animations: !ridotto,
+    toolbar: { enabled: false },
     axes: {
       bottom: { mapsTo: 'key', scaleType: 'linear', title: tx.societa.asseTurni },
       left: { mapsTo: 'value', scaleType: 'linear', title: asseY, domain: dominio },

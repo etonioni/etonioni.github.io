@@ -7,6 +7,7 @@ import { livelloPrestigio } from '../../engine/vista.js';
 import eventi from './eventi.js';
 import frasi from './frasi.js';
 import guida from './guida.js';
+import glossario from './glossario.js';
 
 const num = (x, d = 1) => x.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
 const n1 = (x) => num(x, 1);
@@ -19,6 +20,7 @@ const en = {
   eventi,
   frasi,
   guida,
+  ...glossario,
   titolo: 'What\u2019s at Stake',
   chiudi: 'Close',
   sezioni: 'Sections',
@@ -149,6 +151,8 @@ const en = {
     riprendi: 'Resume the game',
     importa: 'Import a file',
     guida: 'Read the guide',
+    glossario: 'Glossary',
+    informazioni: 'About',
   },
   nuova: {
     titolo: 'New game',
@@ -298,6 +302,7 @@ const en = {
     si: 'yes',
     no: 'no',
     nuova: 'New game',
+    nascosteAltre: (n) => `Show the other ${n}`,
   },
   salvataggio: {
     scelta: 'Choose a game file',
