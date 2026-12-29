@@ -17,8 +17,8 @@ import {
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { Carbon, Email } from '@carbon/icons-react';
 import { contact, profile } from './content.js';
-import folla800 from './assets/folla-800.webp';
-import folla1600 from './assets/folla-1600.webp';
+import folla600 from './assets/folla-600.webp';
+import folla1200 from './assets/folla-1200.webp';
 import { linkTo, sostituisci, usePath } from './router.js';
 import { analizza, percorso } from './i18n/pagine.js';
 import { impostaLingua, linguaPreferita } from './i18n/lingua.js';
@@ -36,12 +36,12 @@ function Home({ lingua }) {
           <h1 className="visually-hidden">{profile.site}</h1>
           <img
             className="hero__foto"
-            src={folla1600}
-            srcSet={`${folla800} 800w, ${folla1600} 1600w`}
+            src={folla1200}
+            srcSet={`${folla600} 600w, ${folla1200} 1200w`}
             sizes="100vw"
             alt={SITO[lingua].fotoAlt}
-            width="1600"
-            height="1067"
+            width="1200"
+            height="1056"
             fetchPriority="high"
           />
         </Column>
@@ -51,8 +51,16 @@ function Home({ lingua }) {
           <p className="hero__tagline">{SITO[lingua].sottotitolo}</p>
           <p className="hero__credito">
             {SITO[lingua].fotoCredito}{' '}
-            <a href="https://unsplash.com/photos/crowd-of-people-seen-from-above-A39jivOBEio" target="_blank" rel="noreferrer">
-              Daniele Colucci, Unsplash
+            <a
+              href="https://commons.wikimedia.org/wiki/File:Az_Erzs%C3%A9bet_h%C3%ADd_avat%C3%A1s%C3%A1ra_v%C3%A1rakoz%C3%B3k._Fortepan_58550.jpg"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {SITO[lingua].fotoAutore}
+            </a>
+            {' · '}
+            <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">
+              CC BY-SA 3.0
             </a>
           </p>
         </Column>

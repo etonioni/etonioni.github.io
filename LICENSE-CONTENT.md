@@ -16,9 +16,12 @@ The texts are:
 - `spec/` (the specifications)
 
 Everything else in this repository, the code included, is under the MIT license (`LICENSE`).
-Third-party packages keep their own licenses. The photograph on the home page (`src/assets/folla-*.webp`,
-converted to black and white) is by Daniele Colucci, used under the [Unsplash License](https://unsplash.com/license):
-it is not covered by the MIT or CC BY licenses above.
+Third-party packages keep their own licenses. The photograph on the home page (`src/assets/folla-*.webp`) is
+"Az Erzsébet híd avatására várakozók" by Gyula Nagy (Fortepan 58550, Budapest, 1964),
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). It was cropped, converted to
+grayscale, with more contrast, and resized. These adapted files stay under CC BY-SA 3.0;
+they are not covered by the MIT or CC BY licenses above. Original:
+<https://commons.wikimedia.org/wiki/File:Az_Erzs%C3%A9bet_h%C3%ADd_avat%C3%A1s%C3%A1ra_v%C3%A1rakoz%C3%B3k._Fortepan_58550.jpg>
 
 ---
 
@@ -33,4 +36,4 @@ Testo completo: <https://creativecommons.org/licenses/by/4.0/legalcode.it>
 
 I testi sono `src/posta/testi/` (interfaccia, frasi, eventi, guida, glossario e informazioni,
 nelle due lingue) e `spec/` (le specifiche). Tutto il resto, codice compreso, è con licenza MIT
-(`LICENSE`). I pacchetti di terzi mantengono le loro licenze. La fotografia della home (`src/assets/folla-*.webp`, convertita in bianco e nero) è di Daniele Colucci, usata con la [licenza Unsplash](https://unsplash.com/license): non è coperta dalle licenze MIT e CC BY sopra.
+(`LICENSE`). I pacchetti di terzi mantengono le loro licenze. La fotografia della home (`src/assets/folla-*.webp`) è «Az Erzsébet híd avatására várakozók» di Gyula Nagy (Fortepan 58550, Budapest, 1964), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). È stata ritagliata, convertita in scala di grigi con più contrasto e ridimensionata. I file adattati restano con licenza CC BY-SA 3.0 e non sono coperti dalle licenze MIT e CC BY sopra.
