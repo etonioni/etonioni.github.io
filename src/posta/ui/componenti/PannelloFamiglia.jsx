@@ -41,7 +41,15 @@ export default function PannelloFamiglia({ vista, cronaca }) {
       </dl>
       <dl className="posta-dati">
         <dt>{it.partita.titolo}</dt>
-        <dd>{it.titoli[f.T]}</dd>
+        <dd>
+          {it.titoli[f.T]}
+          {vista.titoli && f.T > 0 && (
+            <span className="posta-aiuto">
+              {it.partita.valoreTitolo}: {n1(vista.titoli[f.T - 1].valore)}
+              {vista.titoli[f.T - 1].andamento ? ` (${it.partita.andamento[vista.titoli[f.T - 1].andamento]})` : ''}
+            </span>
+          )}
+        </dd>
         <dt>{it.partita.campo}</dt>
         <dd>{it.campi[f.campo]}</dd>
         <dt>{it.partita.rangoCampo}</dt>
@@ -53,6 +61,8 @@ export default function PannelloFamiglia({ vista, cronaca }) {
         <dd>{n1(f.reddito)}</dd>
         <dt>{it.partita.prestigio}</dt>
         <dd>{it.prestigio[f.prestigio]}</dd>
+        <dt>{it.partita.lucidita}</dt>
+        <dd>{it.partita.luciditaTesto(vista.lucidita)}</dd>
       </dl>
     </aside>
   );

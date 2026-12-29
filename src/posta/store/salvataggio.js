@@ -4,11 +4,19 @@ import { CONFIG as C } from '../engine/config.js';
 import { POSTE } from '../data/poste.js';
 import { NUMERO_FAMIGLIE } from '../data/origini.js';
 
-export const VERSIONE = 1;
+export const VERSIONE = 2;
+export const CHIAVE_STORICO = 'posta:storico';
 export const CHIAVE = 'posta:partita';
 
 /** MIGRAZIONI[n] turns a save of version n into one of version n + 1. */
-export const MIGRAZIONI = {};
+export const MIGRAZIONI = {
+  // 1 -> 2: lucidity, revealed practices, "esperto" mode and the history of the trends.
+  1: (d) => ({
+    ...d,
+    versione: 2,
+    stato: { ...d.stato, esperto: false, lucidita: 0, rivelate: [], storia: [] },
+  }),
+};
 
 export function migra(dati) {
   let d = dati;
@@ -48,6 +56,9 @@ export function valida(dati) {
     if (!intero(f.fase, 0, 9) || !Array.isArray(f.stile) || f.stile.length !== C.ambiti) no();
     if (!f.stile.every((t) => intero(t, 0, C.tipiPerAmbito - 1))) no();
   });
+  if (!intero(s.lucidita, 0, C.socioanalisi.massimo) || typeof s.esperto !== 'boolean') no();
+  if (!Array.isArray(s.rivelate) || !s.rivelate.every((i) => intero(i, 0, s.pratiche.length - 1))) no();
+  if (!Array.isArray(s.storia)) no();
   if (!Array.isArray(dati.cronaca)) no();
   return dati;
 }
@@ -108,6 +119,25 @@ export function leggi(archivio) {
 export function cancella(archivio) {
   try {
     archivio?.removeItem(CHIAVE);
+  } catch {
+    /* nothing to do */
+  }
+}
+
+/** How many games the player has finished on this device. */
+export function leggiStorico(archivio) {
+  try {
+    const dati = JSON.parse(archivio?.getItem(CHIAVE_STORICO) ?? 'null');
+    return { concluse: Number.isInteger(dati?.concluse) && dati.concluse > 0 ? dati.concluse : 0 };
+  } catch {
+    return { concluse: 0 };
+  }
+}
+
+export function registraConclusa(archivio) {
+  if (!archivio) return;
+  try {
+    archivio.setItem(CHIAVE_STORICO, JSON.stringify({ concluse: leggiStorico(archivio).concluse + 1 }));
   } catch {
     /* nothing to do */
   }

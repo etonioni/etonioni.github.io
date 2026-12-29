@@ -127,6 +127,12 @@ $plex-mono: string.unquote(
 .posta-capitale--K { --posta-color: var(--posta-K); }
 .posta-capitale--S { --posta-color: var(--posta-S); }
 
+.posta-frase {
+  display: block;
+  margin-top: $spacing-02;
+  font-style: italic;
+}
+
 .posta-delta {
   color: theme.$text-secondary;
   @include type.type-style('helper-text-01');

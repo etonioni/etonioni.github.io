@@ -9,12 +9,14 @@ import {
   costoTempoPratica,
   distanza,
   etichetta,
+  etichettaGiocatore,
   tempoDisponibile,
 } from './pratiche.js';
 import { applicaAzione, eseguiPilota, riconsidera } from './azioni.js';
 import { passaggioGenerazione } from './generazione.js';
 
 const limita = (x) => Math.min(100, Math.max(0, x));
+const intero = (x, n) => Number.isInteger(x) && x >= 0 && x < n;
 
 /**
  * @typedef {Object} Scelte choices of the player for one turn
@@ -22,6 +24,7 @@ const limita = (x) => Math.min(100, Math.max(0, x));
  *   time points on each base action
  * @property {{ambito: number, tipo: number}} [cambiaPratica] once per turn
  * @property {number} [cambiaCampo] field index, once every 5 turns
+ * @property {number} [socioanalisi] area index: reveals the nearest hidden practice, once per turn
  */
 
 /** Time points a set of choices costs (the player's family, current state). */
@@ -30,9 +33,10 @@ export function costoScelte(stato, scelte) {
   let speso = 0;
   for (const nome of NOMI_AZIONI) speso += scelte.azioni?.[nome] ?? 0;
   if (scelte.cambiaCampo !== undefined) speso += C.cambioCampo.tempo;
+  if (scelte.socioanalisi !== undefined) speso += C.socioanalisi.tempo;
   if (scelte.cambiaPratica) {
     const { ambito, tipo } = scelte.cambiaPratica;
-    speso += costoTempoPratica(etichetta(stato.pratiche[ambito * C.tipiPerAmbito + tipo], f));
+    speso += costoTempoPratica(etichettaGiocatore(stato, ambito * C.tipiPerAmbito + tipo, f));
   }
   return speso;
 }
@@ -49,12 +53,13 @@ export function validaScelte(stato, d, scelte) {
     if (scelte.cambiaCampo === f.campo || !C.campi[scelte.cambiaCampo]) throw new Error('campo-non-valido');
     if (turno - f.ultimoCambioCampo < C.cambioCampo.ogniTurni) throw new Error('campo-troppo-presto');
   }
+  if (scelte.socioanalisi !== undefined && !intero(scelte.socioanalisi, C.ambiti)) throw new Error('ambito-non-valido');
   if (scelte.cambiaPratica) {
     const { ambito, tipo } = scelte.cambiaPratica;
     const p = stato.pratiche[ambito * C.tipiPerAmbito + tipo];
     if (!p || !p.attiva) throw new Error('pratica-non-attiva');
     if (f.stile[ambito] === tipo) throw new Error('pratica-gia-adottata');
-    if (etichetta(p, f) === 'nascosta') throw new Error('pratica-non-disponibile');
+    if (etichettaGiocatore(stato, ambito * C.tipiPerAmbito + tipo, f) === 'nascosta') throw new Error('pratica-non-disponibile');
     if (!acquistabile(p, f.E)) throw new Error('pratica-non-acquistabile');
   }
   const speso = costoScelte(stato, scelte);
@@ -65,6 +70,7 @@ export function validaScelte(stato, d, scelte) {
 
 // Validated by validaScelte before the turn starts.
 function applicaScelte(stato, f, scelte, d, redditi, cronaca) {
+  if (scelte.socioanalisi !== undefined) socioanalisi(stato, f, scelte.socioanalisi, cronaca);
   if (scelte.cambiaCampo !== undefined) {
     redditi[f.id] = redditoStimato(stato, d, f, scelte.cambiaCampo).reddito;
     f.campo = scelte.cambiaCampo;
@@ -80,6 +86,29 @@ function applicaScelte(stato, f, scelte, d, redditi, cronaca) {
     const n = scelte.azioni?.[nome] ?? 0;
     for (let i = 0; i < n; i++) applicaAzione(f, nome, i);
   }
+}
+
+/**
+ * Socioanalisi: reveals the hidden practice of the area that is nearest to the
+ * habitus (if there is none, it only adds the lucidity point).
+ */
+function socioanalisi(stato, f, ambito, cronaca) {
+  let rivelata = null;
+  let minimo = Infinity;
+  for (let t = 0; t < C.tipiPerAmbito; t++) {
+    const i = ambito * C.tipiPerAmbito + t;
+    const p = stato.pratiche[i];
+    if (!p.attiva || f.stile[ambito] === t || stato.rivelate.includes(i)) continue;
+    if (etichetta(p, f) !== 'nascosta') continue;
+    const dist = distanza(p.pE, p.pK, f.hE, f.hK);
+    if (dist < minimo) {
+      minimo = dist;
+      rivelata = i;
+    }
+  }
+  if (rivelata !== null) stato.rivelate.push(rivelata);
+  stato.lucidita = Math.min(C.socioanalisi.massimo, stato.lucidita + C.socioanalisi.lucidita);
+  cronaca?.push({ k: 'socioanalisi', ambito, rivelata });
 }
 
 function attivaAvanguardie(stato, d, cronaca) {
@@ -117,6 +146,8 @@ export function risolviTurnoInPlace(stato, scelte = null, cronaca = null) {
   const hE0 = famiglie.map((f) => f.hE);
   const hK0 = famiglie.map((f) => f.hK);
   const redditi = d.reddito.slice();
+  // History for the trends shown to a lucid player (also read by the final balance).
+  stato.storia[stato.turno] = { a: d.a, D: d.D, valT: d.valT };
   const giocatore = famiglie[stato.giocatore];
   const prima = cronaca ? { E: giocatore.E, K: giocatore.K, S: giocatore.S } : null;
 
@@ -146,10 +177,12 @@ export function risolviTurnoInPlace(stato, scelte = null, cronaca = null) {
     let costi = 0;
     let incrementoK = 0;
     let prestigio = 0;
+    let rare = 0;
     for (let amb = 0; amb < C.ambiti; amb++) {
       const i = amb * C.tipiPerAmbito + f.stile[amb];
       const p = pratiche[i];
       costi += p.c;
+      if (d.a[i] < C.sogliaDiffusione) rare++;
       const dist = distanza(p.pE, p.pK, f.hE, f.hK);
       incrementoK += T.guadagnoK * (p.pK / 100) * (T.baseK + T.pesoHabitusK * Math.max(0, 1 - dist / C.distanza.nonPerNoi));
       prestigio += d.D[i];
@@ -166,6 +199,7 @@ export function risolviTurnoInPlace(stato, scelte = null, cronaca = null) {
         incrementoK,
         decadimentoK: T.decadimentoK * Kprima,
         prestigio,
+        rare,
       };
     }
     f.E = limita(f.E);

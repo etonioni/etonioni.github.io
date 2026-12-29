@@ -65,10 +65,11 @@ function stileIniziale(rng, f, pratiche) {
 }
 
 /**
- * @param {{ seme: string|number, origine?: string, variante?: number }} opzioni
+ * @param {{ seme: string|number, origine?: string, variante?: number, esperto?: boolean }} opzioni
  *   `variante` changes only the random stream of the player's family (control games).
+ *   `esperto`: second game on the device, everything is visible except the hidden practices.
  */
-export function creaSocieta({ seme, origine = 'operai', variante = 0 }) {
+export function creaSocieta({ seme, origine = 'operai', variante = 0, esperto = false }) {
   seme = String(seme);
   const indiceOrigine = ORIGINI.findIndex((o) => o.id === origine);
   if (indiceOrigine < 0) throw new Error('origine-sconosciuta');
@@ -119,5 +120,18 @@ export function creaSocieta({ seme, origine = 'operai', variante = 0 }) {
     f.stile = stileIniziale(creaRng(chiave), f, pratiche);
   }
 
-  return { versione: 1, seme, variante, origine, giocatore, turno: 0, pratiche, famiglie };
+  return {
+    versione: 1,
+    seme,
+    variante,
+    origine,
+    esperto,
+    giocatore,
+    turno: 0,
+    lucidita: 0,
+    rivelate: [], // indexes of hidden practices revealed by the Socioanalisi
+    storia: [], // storia[k] = diffusion, distinctive values and title values after k turns
+    pratiche,
+    famiglie,
+  };
 }

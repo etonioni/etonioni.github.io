@@ -46,7 +46,7 @@ export default function Partita() {
             </Button>
           </div>
         </div>
-        <Cronaca cronaca={cronaca} />
+        <Cronaca cronaca={cronaca} lucidita={vista.lucidita} esperto={vista.esperto} />
       </div>
       <BarraTurno anteprima={anteprima} tempo={tempo} speso={anteprima.tempoSpeso} vuota={vuota} />
       <Generazione esito={generazione} generazione={vista.generazione} />

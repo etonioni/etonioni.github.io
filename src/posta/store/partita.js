@@ -10,7 +10,17 @@ import { costoScelte } from '../engine/turno.js';
 import { tempoDisponibile } from '../engine/pratiche.js';
 import { ORIGINI } from '../data/origini.js';
 import { POSTE } from '../data/poste.js';
-import { cancella, creaArchivio, creaSalvataggio, esporta, importa, leggi, scrivi } from './salvataggio.js';
+import {
+  cancella,
+  creaArchivio,
+  creaSalvataggio,
+  esporta,
+  importa,
+  leggi,
+  leggiStorico,
+  registraConclusa,
+  scrivi,
+} from './salvataggio.js';
 
 let archivio = null;
 
@@ -18,6 +28,7 @@ export const bozzaVuota = () => ({
   azioni: Object.fromEntries(NOMI_AZIONI.map((n) => [n, 0])),
   praticaToken: null,
   campo: null,
+  socioanalisi: null, // area index
 });
 
 /** Draft of the turn -> choices understood by the engine. */
@@ -28,6 +39,7 @@ export function scelteDaBozza(stato, bozza) {
     if (i >= 0) scelte.cambiaPratica = { ambito: Math.floor(i / C.tipiPerAmbito), tipo: i % C.tipiPerAmbito };
   }
   if (bozza.campo !== null) scelte.cambiaCampo = bozza.campo;
+  if (bozza.socioanalisi !== null) scelte.socioanalisi = bozza.socioanalisi;
   return scelte;
 }
 
@@ -70,7 +82,7 @@ export const usaPartita = create((set, get) => {
       if (!ORIGINI.some((o) => o.id === origine) || !POSTE.some((p) => p.id === posta)) return;
       const seme = (codice ?? '').trim().toUpperCase() || nuovoCodice();
       set({
-        partita: creaSocieta({ seme, origine }),
+        partita: creaSocieta({ seme, origine, esperto: leggiStorico(archivio).concluse >= 1 }),
         posta,
         bozza: bozzaVuota(),
         cronaca: [],
@@ -154,6 +166,14 @@ export const usaPartita = create((set, get) => {
       set({ bozza: prova });
     },
 
+    scegliSocioanalisi(ambito) {
+      const { partita, bozza } = get();
+      const prova = { ...bozza, socioanalisi: ambito };
+      const f = partita.famiglie[partita.giocatore];
+      if (costoScelte(partita, scelteDaBozza(partita, prova)) > tempoDisponibile(f.E)) return;
+      set({ bozza: prova });
+    },
+
     annulla: () => set({ bozza: bozzaVuota() }),
 
     concludiTurno() {
@@ -163,6 +183,7 @@ export const usaPartita = create((set, get) => {
         const { stato, cronaca } = risolviTurno(partita, scelteDaBozza(partita, bozza));
         const passaggio = cronaca.find((c) => c.k === 'generazione') ?? null;
         set({ partita: stato, cronaca, bozza: bozzaVuota(), generazione: passaggio, errore: null });
+        if (stato.turno >= C.turni) registraConclusa(archivio);
         if (stato.turno >= C.turni && !passaggio) set({ schermata: 'fine' });
         salva();
         set({ salvata: archivio !== null });

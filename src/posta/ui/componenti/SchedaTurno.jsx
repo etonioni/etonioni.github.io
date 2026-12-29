@@ -1,11 +1,12 @@
 import { Button, Select, SelectItem } from '@carbon/react';
 import { Add, Subtract } from '@carbon/icons-react';
 import { NOMI_AZIONI, CONFIG as C } from '../../engine/config.js';
+import { AMBITI } from '../../data/pratiche.js';
 import { usaPartita } from '../../store/partita.js';
 import { it } from '../../testi/it.js';
 
 export default function SchedaTurno({ vista, rimasto }) {
-  const { bozza, cambiaAzione, scegliCampo } = usaPartita();
+  const { bozza, cambiaAzione, scegliCampo, scegliSocioanalisi } = usaPartita();
   const altri = vista.campi.filter((c) => !c.attuale);
   return (
     <div className="posta-scheda">
@@ -59,6 +60,19 @@ export default function SchedaTurno({ vista, rimasto }) {
             disabled={c.attesa > 0}
             text={`${it.campi[c.id]}: ${c.attesa > 0 ? it.partita.campoAttesa(c.attesa) : it.partita.campoStima(c.rangoStimato, c.redditoStimato)}`}
           />
+        ))}
+      </Select>
+
+      <Select
+        id="socioanalisi"
+        labelText={it.partita.socioanalisi}
+        helperText={it.partita.socioanalisiAiuto(C.socioanalisi.tempo)}
+        value={bozza.socioanalisi === null ? '' : String(bozza.socioanalisi)}
+        onChange={(e) => scegliSocioanalisi(e.target.value === '' ? null : Number(e.target.value))}
+      >
+        <SelectItem value="" text={it.partita.socioanalisiNessuna} />
+        {AMBITI.map((amb, i) => (
+          <SelectItem key={amb} value={String(i)} text={it.ambiti[amb]} />
         ))}
       </Select>
     </div>

@@ -22,6 +22,15 @@ export function etichetta(pratica, f) {
 
 export const costoTempoPratica = (et) => C.costoTempo[et];
 
+/**
+ * Label as the player's family sees it: a hidden practice that the Socioanalisi
+ * revealed is 'rivelata' (it costs 2 time points to adopt).
+ */
+export function etichettaGiocatore(stato, i, f) {
+  const et = etichetta(stato.pratiche[i], f);
+  return et === 'nascosta' && stato.rivelate.includes(i) ? 'rivelata' : et;
+}
+
 /** A practice can be bought if c <= 0.25 + E / 40. */
 export const acquistabile = (pratica, E) => pratica.c <= C.acquistabile.base + E * C.acquistabile.perE;
 

@@ -2,10 +2,18 @@
 // here. Practices that are out of reach for the family's habitus are not listed
 // anywhere, and every practice has an opaque token instead of its number, so
 // that neither a name, nor a number, nor a gap reveals a hidden one.
+//
+// Lucidity opens more information, never advantages:
+//   0 capitals, income, labels, prestige as low/medium/high
+//   1 diffusion and distinctive value of each visible practice, with trend
+//   2 current value of the titles, with trend
+//   3 the habitus point on the social map
+// In an "esperto" game (second game on the device) all of it is visible from the
+// start, and the practices out of sight are only counted.
 import { CONFIG as C } from './config.js';
 import { creaRng } from './rng.js';
 import { calcolaDerivati, redditoStimato } from './derivati.js';
-import { acquistabile, costoTempoPratica, etichetta, tempoDisponibile } from './pratiche.js';
+import { acquistabile, costoTempoPratica, etichetta, etichettaGiocatore, tempoDisponibile } from './pratiche.js';
 import { applicaAzione } from './azioni.js';
 import { costoScelte } from './turno.js';
 import { AMBITI, NOMI } from '../data/pratiche.js';
@@ -27,18 +35,54 @@ export function livelloPrestigio(x) {
 
 const nomePratica = (p) => NOMI[AMBITI[p.ambito]][p.tipo];
 
+/** 'sale' | 'scende' | 'stabile', or null when there is nothing to compare with. */
+function andamento(ora, prima, soglia) {
+  if (prima === undefined || prima === null) return null;
+  const delta = ora - prima;
+  if (delta > soglia) return 'sale';
+  return delta < -soglia ? 'scende' : 'stabile';
+}
+
+/** Which levels of knowledge the player has. */
+export function conoscenza(stato) {
+  const e = stato.esperto;
+  return {
+    diffusione: e || stato.lucidita >= 1,
+    titoli: e || stato.lucidita >= 2,
+    habitus: e || stato.lucidita >= 3,
+  };
+}
+
 /** The state of the game as the player may see it. */
 export function vistaGiocatore(stato) {
   const d = calcolaDerivati(stato);
   const f = stato.famiglie[stato.giocatore];
   const turno = stato.turno + 1;
+  const sa = conoscenza(stato);
+  const prima = stato.turno > 0 ? stato.storia[stato.turno - 1] : null;
+
+  /** Extra data on a practice, when the player has the lucidity to see it. */
+  const dettagli = (i) =>
+    sa.diffusione
+      ? {
+          diffusione: d.a[i],
+          distintivo: d.D[i],
+          andamento: andamento(d.D[i], prima?.D[i], C.andamento.distintivo),
+        }
+      : {};
 
   const stile = f.stile.map((tipo, amb) => {
     const i = amb * C.tipiPerAmbito + tipo;
     const p = stato.pratiche[i];
     const et = etichetta(p, f);
     // An adopted practice stays visible even if the habitus drifted away from it.
-    return { ambito: AMBITI[amb], nome: nomePratica(p), etichetta: et === 'nascosta' ? null : et, token: tokenPratica(stato, i) };
+    return {
+      ambito: AMBITI[amb],
+      nome: nomePratica(p),
+      etichetta: et === 'nascosta' ? null : et,
+      token: tokenPratica(stato, i),
+      ...dettagli(i),
+    };
   });
 
   const offerte = AMBITI.map((_, amb) => {
@@ -48,7 +92,7 @@ export function vistaGiocatore(stato) {
       const i = amb * C.tipiPerAmbito + t;
       const p = stato.pratiche[i];
       if (!p.attiva) continue;
-      const et = etichetta(p, f);
+      const et = etichettaGiocatore(stato, i, f);
       if (et === 'nascosta') continue;
       lista.push({
         token: tokenPratica(stato, i),
@@ -56,6 +100,7 @@ export function vistaGiocatore(stato) {
         etichetta: et,
         costoTempo: costoTempoPratica(et),
         acquistabile: acquistabile(p, f.E),
+        ...dettagli(i),
       });
     }
     return lista;
@@ -79,11 +124,13 @@ export function vistaGiocatore(stato) {
     prestigio += d.D[amb * C.tipiPerAmbito + t];
   });
 
-  return {
+  const vista = {
     turno: stato.turno,
     turniRimasti: C.turni - stato.turno,
     generazione: Math.min(3, Math.floor(stato.turno / C.ogniGenerazione) + 1),
     finita: stato.turno >= C.turni,
+    lucidita: stato.lucidita,
+    esperto: stato.esperto,
     famiglia: {
       E: f.E,
       K: f.K,
@@ -99,6 +146,23 @@ export function vistaGiocatore(stato) {
     offerte,
     campi,
   };
+
+  if (sa.titoli) {
+    vista.titoli = [1, 2, 3, 4].map((livello) => ({
+      livello,
+      valore: d.valT[livello],
+      andamento: andamento(d.valT[livello], prima?.valT[livello], C.andamento.titolo),
+    }));
+  }
+  if (sa.habitus) vista.habitus = { E: f.hE, K: f.hK };
+
+  if (stato.esperto) {
+    // Only a count: no name, no token, no position.
+    vista.fuoriVista = stato.pratiche.filter(
+      (p, i) => p.attiva && f.stile[p.ambito] !== p.tipo && etichettaGiocatore(stato, i, f) === 'nascosta'
+    ).length;
+  }
+  return vista;
 }
 
 /** Certain effects of the chosen base actions, as capital differences. */

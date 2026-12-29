@@ -24,7 +24,7 @@ export const CONFIG = {
 
   // Percezione delle pratiche (4.5)
   distanza: { naturale: 0.22, nonPerNoi: 0.42 },
-  costoTempo: { naturale: 1, nonPerNoi: 2, sotto: 2 },
+  costoTempo: { naturale: 1, nonPerNoi: 2, sotto: 2, rivelata: 2 },
   acquistabile: { base: 0.25, perE: 1 / 40 },
   sogliaDiffusione: 0.25, // oltre questa quota una pratica non distingue piu
   avanguardia: { primoTurno: 4, ogni: 4, famiglie: 6, rangoMin: 0.8, legittimita: 0.6 },
@@ -47,6 +47,11 @@ export const CONFIG = {
 
   // Prestigio mostrato come basso / medio / alto (media dei valori distintivi)
   prestigio: { medio: 0.1, alto: 0.25 },
+
+  // Socioanalisi e lucidita (4.6, 4.7)
+  socioanalisi: { tempo: 2, lucidita: 1, massimo: 3 },
+  // Variazione minima perche un andamento risulti "sale" o "scende"
+  andamento: { diffusione: 0.01, distintivo: 0.02, titolo: 1 },
 
   // Famiglie simulate (4.8)
   pilota: {

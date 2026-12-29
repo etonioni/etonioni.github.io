@@ -21,7 +21,8 @@ export const it = {
     mestieri: 'Mestieri e quartiere',
   },
   ambiti: { cibo: 'Cibo', musica: 'Musica', sport: 'Sport', casa: 'Casa', vacanze: 'Vacanze', cultura: 'Cultura' },
-  etichette: { naturale: 'Naturale', nonPerNoi: '\u00abNon per noi\u00bb', sotto: '\u00abSotto di noi\u00bb' },
+  etichette: { naturale: 'Naturale', nonPerNoi: '\u00abNon per noi\u00bb', sotto: '\u00abSotto di noi\u00bb', rivelata: 'Scoperta' },
+  fraseRivelata: 'Non l\u2019avevi mai considerata: ora la vedi.',
   prestigio: { basso: 'basso', medio: 'medio', alto: 'alto' },
   azioni: {
     lavoro: { nome: 'Lavorare di pi\u00f9', testo: 'Aumenta il capitale economico.' },
@@ -74,6 +75,17 @@ export const it = {
     piu: (nome) => `Un punto in pi\u00f9: ${nome}`,
     meno: (nome) => `Un punto in meno: ${nome}`,
     altreAzioni: 'Altre azioni',
+    socioanalisi: 'Socioanalisi',
+    socioanalisiAiuto: (t) =>
+      `Ti fermi a riflettere sul tuo modo di vivere e sui tuoi gusti, in un ambito a tua scelta. Costa ${t} punti tempo, una volta per turno.`,
+    socioanalisiNessuna: 'Nessuna riflessione in questo turno',
+    lucidita: 'Lucidit\u00e0',
+    luciditaTesto: (n) => `${n} su 3`,
+    valoreTitolo: 'Valore del tuo titolo',
+    fuoriVista: (n) => (n === 1 ? '1 pratica fuori dalla tua vista' : `${n} pratiche fuori dalla tua vista`),
+    diffusione: (x) => `seguita dal ${percentuale(x)} delle famiglie`,
+    distintivo: (x) => `valore distintivo ${num(x, 2)}`,
+    andamento: { sale: 'in salita', scende: 'in calo', stabile: 'stabile' },
     cambioCampo: 'Cambiare campo',
     cambioCampoAiuto: (t) => `Costa ${t} punti tempo e si pu\u00f2 fare una volta ogni 5 turni.`,
     restaCampo: (nome) => `Resta in ${nome}`,
@@ -119,12 +131,23 @@ export const it = {
 };
 
 /** Sentences of the chronicle, from the keys and numbers returned by the engine. */
-export function frasiCronaca(cronaca) {
+export function frasiCronaca(cronaca, lucidita = 0, esperto = false) {
+  const lucido = esperto || lucidita >= 1;
   const frasi = [];
   const nome = { E: 'economico', K: 'culturale', S: 'sociale' };
   for (const c of cronaca) {
     if (c.k === 'cambioCampo') {
       frasi.push({ id: 'campo', testo: `Hai cambiato campo: ora lavori in ${it.campi[c.campo] ?? ''}.` });
+    }
+    if (c.k === 'socioanalisi') {
+      const amb = AMBITI[c.ambito];
+      frasi.push({
+        id: 'socioanalisi',
+        testo:
+          c.rivelata === null
+            ? `Socioanalisi (${it.ambiti[amb].toLowerCase()}): non scopri nulla di nuovo, ma vedi meglio la tua situazione.`
+            : `Socioanalisi (${it.ambiti[amb].toLowerCase()}): scopri \u00ab${NOMI[amb][c.rivelata % 6]}\u00bb: un\u2019abitudine che non avevi mai considerata.`,
+      });
     }
     if (c.k === 'cambioPratica') {
       const amb = AMBITI[c.ambito];
@@ -145,8 +168,9 @@ export function frasiCronaca(cronaca) {
       frasi.push({ id: 'causa-K', causa: true, testo: `Le tue abitudini aggiungono ${n1(cause.incrementoK)} alla cultura, la dimenticanza ne toglie ${n1(cause.decadimentoK)}.` });
     } else {
       const livello = livelloPrestigio(cause.prestigio / 6);
-      const testo =
-        livello === 'alto'
+      const testo = lucido
+        ? `Il prestigio dei tuoi gusti \u00e8 ${livello}: ${cause.rare} delle tue abitudini ${cause.rare === 1 ? '\u00e8 ancora rara' : 'sono ancora rare'}.`
+        : livello === 'alto'
           ? 'I tuoi gusti fanno ancora colpo.'
           : livello === 'medio'
             ? 'I tuoi gusti passano senza farsi notare.'

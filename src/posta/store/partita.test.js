@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 import { usaPartita } from './partita.js';
 import { creaSocieta } from '../engine/init.js';
-import { creaSalvataggio, importa, valida, VERSIONE, esporta } from './salvataggio.js';
+import { creaSalvataggio, importa, valida, VERSIONE, esporta, leggiStorico } from './salvataggio.js';
 import { tempoDisponibile } from '../engine/pratiche.js';
 
 function archivioFinto() {
@@ -136,5 +136,42 @@ describe('save file', () => {
     const d = JSON.parse(esporta(buono()));
     guasta(d);
     expect(() => importa(JSON.stringify(d))).toThrow();
+  });
+});
+
+describe('second game and old saves', () => {
+  test('the second game on the device is an "esperto" game', () => {
+    stato().nuovaPartita({ origine: 'operai', posta: 'ascesa', codice: 'p1' });
+    expect(stato().partita.esperto).toBe(false);
+    for (let t = 0; t < 30; t++) {
+      stato().concludiTurno();
+      if (stato().generazione) stato().chiudiGenerazione();
+    }
+    expect(leggiStorico(globalThis.localStorage).concluse).toBe(1);
+    stato().nuovaPartita({ origine: 'operai', posta: 'ascesa', codice: 'p2' });
+    expect(stato().partita.esperto).toBe(true);
+  });
+
+  test('a save of version 1 is migrated', () => {
+    const nuovo = JSON.parse(esporta(creaSalvataggio({ stato: creaSocieta({ seme: 'v1' }), posta: 'ascesa', cronaca: [] })));
+    const vecchio = { ...nuovo, versione: 1, stato: { ...nuovo.stato } };
+    for (const k of ['esperto', 'lucidita', 'rivelate', 'storia']) delete vecchio.stato[k];
+    const dati = importa(JSON.stringify(vecchio));
+    expect(dati.versione).toBe(VERSIONE);
+    expect(dati.stato).toMatchObject({ esperto: false, lucidita: 0, rivelate: [], storia: [] });
+    expect(stato().importa(JSON.stringify(vecchio))).toBe(true);
+    stato().concludiTurno();
+    expect(stato().partita.turno).toBe(1);
+  });
+
+  test('Socioanalisi from the interface logic reveals and costs time', () => {
+    stato().nuovaPartita({ origine: 'operai', posta: 'ascesa', codice: 'sa' });
+    stato().scegliSocioanalisi(0);
+    expect(stato().bozza.socioanalisi).toBe(0);
+    for (let i = 0; i < 6; i++) stato().cambiaAzione('lavoro', 1);
+    expect(stato().bozza.azioni.lavoro).toBe(2);
+    stato().concludiTurno();
+    expect(stato().partita.lucidita).toBe(1);
+    expect(stato().bozza.socioanalisi).toBeNull();
   });
 });
