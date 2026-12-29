@@ -20,6 +20,7 @@ import { linkTo, usePath } from './router.js';
 
 // The game is a separate chunk: it loads only when /posta is opened.
 const Posta = lazy(() => import('./posta/Posta.jsx'));
+const Guida = lazy(() => import('./posta/Guida.jsx'));
 
 function Home() {
   return (
@@ -78,9 +79,18 @@ function PostaPage() {
   );
 }
 
+function GuidaPage() {
+  return (
+    <Suspense fallback={<Page title="Guida">Loading…</Page>}>
+      <Guida />
+    </Suspense>
+  );
+}
+
 // Every path here also needs an HTML file in dist/: see scripts/pages.js.
 const PAGES = [
   { path: '/posta', label: 'Posta', component: PostaPage },
+  { path: '/guida', label: 'Guida', component: GuidaPage },
   { path: '/contact', label: 'Contact', component: ContactPage },
 ];
 
