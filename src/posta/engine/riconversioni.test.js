@@ -113,11 +113,12 @@ describe('reconversions', () => {
 // Test 7 of the spec: no chain of reconversions that spend capital returns more
 // capital than was spent (consultancy excluded: its limit is time).
 describe('test 7: no chain of reconversions returns more than it spends', () => {
-  /** Mean E gained in the two turns of a recommendation, over many states. */
+  /** Mean and worst E gained in the two turns of a recommendation, over many states. */
   let memo = null;
-  function rendimentoMedioRaccomandazione() {
+  function rendimentoRaccomandazione() {
     if (memo !== null) return memo;
     let somma = 0;
+    let massimo = 0;
     let n = 0;
     for (const origine of ['operai', 'impiegati', 'commercianti', 'insegnanti', 'imprenditori']) {
       for (let seme = 0; seme < 4; seme++) {
@@ -127,7 +128,9 @@ describe('test 7: no chain of reconversions returns more than it spends', () => 
             const f = giocatore(s);
             const base = calcolaDerivati(s).reddito[s.giocatore];
             f.bonusQ = { v: C.riconversioni.raccomandazione.ottiene.Q, restanti: 2 };
-            somma += 2 * (calcolaDerivati(s).reddito[s.giocatore] - base);
+            const guadagno = 2 * (calcolaDerivati(s).reddito[s.giocatore] - base);
+            somma += guadagno;
+            massimo = Math.max(massimo, guadagno);
             delete f.bonusQ;
             n++;
           }
@@ -135,7 +138,7 @@ describe('test 7: no chain of reconversions returns more than it spends', () => 
         }
       }
     }
-    memo = somma / n;
+    memo = { medio: somma / n, massimo };
     return memo;
   }
 
@@ -146,16 +149,18 @@ describe('test 7: no chain of reconversions returns more than it spends', () => 
     expect(r.ospitalita.ottiene.S).toBeLessThan(r.ospitalita.spende.E);
     expect(r.corsi.ottiene.K).toBeLessThan(r.corsi.spende.E);
     expect(r.favore.ottiene.E).toBeLessThan(r.favore.spende.S);
-    // the recommendation gives income, not capital: on average it returns less than it costs
-    const medio = rendimentoMedioRaccomandazione();
+    // the recommendation gives income, not capital: it returns less than it costs, on average and in the worst case
+    const { medio, massimo } = rendimentoRaccomandazione();
     expect(medio).toBeGreaterThan(0);
     expect(medio).toBeLessThan(0.6 * r.raccomandazione.spende.S);
+    expect(massimo).toBeLessThanOrEqual(r.raccomandazione.durata * r.raccomandazione.tettoReddito + 1e-9);
+    expect(massimo).toBeLessThan(r.raccomandazione.spende.S);
   }, 60000);
 
   test('no sequence of up to 8 steps ends with more capital than it started with', () => {
     const r = C.riconversioni;
     const kDaInv = C.generazione.KInv * r.scuole.ottiene.inv * (C.generazione.KInvBase + C.generazione.KInvK);
-    const racc = rendimentoMedioRaccomandazione();
+    const racc = rendimentoRaccomandazione().massimo; // the worst case, not the mean
     const passi = [
       { spende: ['E', r.scuole.spende.E], ottiene: ['K', kDaInv] },
       { spende: ['E', r.ospitalita.spende.E], ottiene: ['S', r.ospitalita.ottiene.S] },

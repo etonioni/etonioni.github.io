@@ -232,7 +232,7 @@ Non cambia campo e non usa riconversioni, eventi o Socioanalisi. Questo stesso c
 
 **Chiarimenti emersi nella tappa 6.** Le riconversioni si applicano prima delle azioni di base, nel punto 3, e si pagano con i capitali di inizio turno (un evento che costa capitale nello stesso turno può portare E o S sotto zero prima del limite del punto 4: lo scarto è al più pari al costo dell'evento). Un effetto ritardato «dopo n turni» scade al turno in cui si è fatta la riconversione più n, e si applica al punto 2. «+8 a Q per i 2 turni successivi» vale per la forza usata dal reddito dei due turni dopo quello in cui si chiede. L'evento del turno è deciso solo da seme, turno e stato della famiglia del giocatore, quindi l'interfaccia lo mostra prima delle scelte. Senza risposta l'evento passa senza effetti: lo impone l'interfaccia, non il motore. Il pilota automatico non incontra eventi.
 
-**Test 7 e raccomandazione.** Le riconversioni che scambiano capitale perdono tutte (scuole: al massimo 4 K da 6 E, ospitalità 4 S da 6 E, corsi 3 K da 6 E, favore 3 E da 6 S). La raccomandazione rende reddito e non capitale, e il rendimento dipende dal salto di rango: in media vale circa 3 E in due turni contro 8 S spesi, ma negli stati più sfavorevoli (soprattutto imprenditori, dove molte famiglie hanno forza simile) arriva fino a circa 16 E. Abbassare il bonus non risolve il caso peggiore, perché il salto dipende dalla densità e non dall'entità: con +2 il massimo resta intorno a 12. Il test 7 verifica quindi il rendimento medio. Se si vuole garantire anche il caso peggiore, serve un tetto al reddito ricavabile dal bonus.
+**Test 7 e raccomandazione.** Le riconversioni che scambiano capitale perdono tutte (scuole: al massimo 4 K da 6 E, ospitalità 4 S da 6 E, corsi 3 K da 6 E, favore 3 E da 6 S). La raccomandazione rende reddito e non capitale, e il rendimento dipende dal salto di rango: in media vale circa 3 E in due turni contro 8 S spesi, ma negli stati più sfavorevoli (soprattutto imprenditori, dove molte famiglie hanno forza simile) arriva fino a circa 16 E. Abbassare il bonus non risolve il caso peggiore, perché il salto dipende dalla densità e non dall'entità: con +2 il massimo resta intorno a 12. Per questo il reddito ricavabile dal bonus ha un tetto: al massimo 3 E per turno in più (`tettoReddito` in `config.js`), cioè 6 E in due turni contro 8 S spesi. Il rango resta quello con il bonus, ma il reddito non lo segue oltre il tetto. Il test 7 verifica così il caso peggiore, non solo la media. Il pilota automatico non usa la raccomandazione, quindi le tabelle del paragrafo 10 non cambiano.
 
 Il punto 6 produce la divulgazione: quando una pratica attira famiglie di origine più bassa si fa più accessibile, si diffonde e perde valore, e chi la seguiva per primo si sposta altrove.
 
@@ -489,17 +489,23 @@ Medie su 20 società al turno 30.
 
 ### Strategie del giocatore
 
-Rango finale medio su 40 società.
+Rango finale medio su 40 società. Le strategie sono quelle di `src/posta/engine/strategie.js` e i valori sono quelli misurati dal motore (`npm run bilanciamento`). Nella tappa 2 la definizione delle strategie del prototipo non era disponibile, e le ho riscritte: i valori che questo paragrafo riportava prima non sono confrontabili e sono stati sostituiti.
 
 | Origine | Pilota automatico | Equilibrio tra le quattro azioni | Tutto su cultura e figli | Inseguire la distinzione | Solo lavoro |
 |---|---|---|---|---|---|
-| Operai | 0,39 | 0,48 | 0,48 | 0,25 | 0,02 |
-| Impiegati | 0,78 | 0,69 | 0,81 | 0,48 | 0,12 |
-| Commercianti | 0,64 | 0,71 | 0,63 | 0,68 | 0,25 |
-| Insegnanti | 0,89 | 0,89 | 0,88 | 0,87 | 0,46 |
-| Imprenditori | 0,91 | 0,97 | 0,82 | 0,96 | 0,67 |
+| Operai | 0,34 | 0,49 | 0,49 | 0,19 | 0,02 |
+| Impiegati | 0,79 | 0,56 | 0,81 | 0,51 | 0,11 |
+| Commercianti | 0,66 | 0,67 | 0,60 | 0,59 | 0,26 |
+| Insegnanti | 0,89 | 0,88 | 0,88 | 0,87 | 0,43 |
+| Imprenditori | 0,91 | 0,94 | 0,81 | 0,93 | 0,67 |
 
-«Tutto su cultura e figli» comprende il passaggio al campo Scuola e istituzioni al primo turno. Nessuna di queste strategie è la migliore per tutte le origini, ed è una proprietà da conservare. Gli insegnanti hanno poco margine: se nelle prove risultano noiosi, vanno ritoccati per primi.
+- **Pilota automatico:** la famiglia si comporta come una simulata.
+- **Equilibrio:** il tempo si divide in parti uguali tra le quattro azioni di base.
+- **Tutto su cultura e figli:** al primo turno passa al campo Scuola e istituzioni, poi tutto il tempo va a cultura e figli.
+- **Inseguire la distinzione:** ogni turno adotta la pratica visibile con il valore distintivo più alto, se supera quella attuale di almeno 0,05, e divide il resto del tempo in parti uguali.
+- **Solo lavoro:** tutto il tempo va al lavoro.
+
+Nessuna di queste strategie è la migliore per tutte le origini, ed è una proprietà da conservare: la migliore è cultura e figli per operai e impiegati, l'equilibrio per commercianti e imprenditori, il pilota automatico per gli insegnanti. Gli insegnanti hanno poco margine, con tutte le strategie tra 0,87 e 0,89 salvo il solo lavoro: se nelle prove risultano noiosi, vanno ritoccati per primi.
 
 ### Script
 

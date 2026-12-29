@@ -88,7 +88,9 @@ export const CONFIG = {
     ospitalita: { spende: { E: 6 }, ottiene: { S: 4 }, dopo: 0 },
     corsi: { spende: { E: 6 }, ottiene: { K: 3 }, dopo: 2 },
     favore: { spende: { S: 6 }, ottiene: { E: 3 }, dopo: 1 },
-    raccomandazione: { spende: { S: 8 }, ottiene: { Q: 8 }, durata: 2 },
+    // `tettoReddito`: at most this much extra income per turn comes from the bonus, so that two
+    // turns return at most 6 E for 8 S spent (test 7, worst case, not only on average).
+    raccomandazione: { spende: { S: 8 }, ottiene: { Q: 8 }, durata: 2, tettoReddito: 3 },
     consulenze: { spende: {}, ottiene: { E: 3 }, daK: true, dopo: 0 }, // 3 * K / 100
   },
 

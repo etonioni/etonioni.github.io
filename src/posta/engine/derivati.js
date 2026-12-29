@@ -68,6 +68,17 @@ export function calcolaDerivati(stato) {
     });
   });
 
+  // A recommendation raises the strength used for the rank, but the extra income it
+  // gives is capped: rank jumps can be large where many families are close in strength.
+  for (const f of famiglie) {
+    if (!f.bonusQ) continue;
+    const altri = membri[f.campo].filter((id) => id !== f.id);
+    const senza = Q[f.id] - f.bonusQ.v;
+    const sotto = altri.filter((id) => Q[id] < senza).length;
+    const redSenza = reddito(f.campo, (sotto + 0.5) / (altri.length + 1));
+    red[f.id] = Math.min(red[f.id], redSenza + C.riconversioni.raccomandazione.tettoReddito);
+  }
+
   const seguaci = new Array(pratiche.length).fill(0);
   for (const f of famiglie) {
     for (let amb = 0; amb < C.ambiti; amb++) seguaci[amb * C.tipiPerAmbito + f.stile[amb]]++;
