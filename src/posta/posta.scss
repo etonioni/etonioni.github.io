@@ -30,6 +30,7 @@ $plex-mono: string.unquote(
 @use '@carbon/react/scss/components/checkbox';
 @use '@carbon/react/scss/components/notification';
 @use '@carbon/react/scss/components/form';
+@use '@carbon/react/scss/components/progress-bar';
 
 // Stable colour per capital, always next to its label.
 .posta-page {
@@ -52,6 +53,14 @@ $plex-mono: string.unquote(
 .posta-modulo > * + *,
 .posta-fine > * + * {
   margin-top: $spacing-06;
+}
+
+.posta-fine-sezione > * + * {
+  margin-top: $spacing-05;
+}
+
+.posta-esito {
+  font-size: 1.25rem;
 }
 
 .posta-azioni {

@@ -120,7 +120,7 @@ const it = {
     ultimo: 'Ora',
     primo: 'All\u2019inizio',
     serie: 'Serie',
-    gruppi: { altre: 'Altre famiglie', tu: 'La tua famiglia', traiettoria: 'Traiettoria', habitus: 'Abitudine della famiglia' },
+    gruppi: { altre: 'Altre famiglie', tu: 'La tua famiglia', traiettoria: 'Traiettoria', habitus: 'Abitudine della famiglia', scia: 'Scia dell\u2019abitudine' },
     legenda: 'Legenda: il punto grande \u00e8 la tua famiglia, i punti piccoli le altre; la linea \u00e8 la tua traiettoria.',
   },
   campi_scheda: {
@@ -220,8 +220,80 @@ const it = {
   },
   fine: {
     titolo: 'Partita conclusa',
-    testo: 'Hai guidato la famiglia per tre generazioni. Ecco dove si trova.',
-    provvisorio: 'Il bilancio finale, con lo scarto di traiettoria e le rivelazioni, non \u00e8 ancora disponibile.',
+    testo: 'Hai guidato la famiglia per tre generazioni. Ecco che cosa lascia e che cosa non vedevi.',
+    codice: (c) => `Codice della societ\u00e0: ${c}`,
+    calcolo: 'Il bilancio si calcola facendo giocare la stessa famiglia in 20 partite di controllo, nella stessa societ\u00e0 e senza di te.',
+    avanzamento: (f, t) => `Partita di controllo ${f} di ${t}`,
+    errore: 'Il calcolo del bilancio non \u00e8 riuscito.',
+    riprova: 'Riprova',
+    bilancio: 'Il bilancio',
+    fasce: {
+      improbabile: 'Traiettoria improbabile',
+      ascesa: 'In ascesa',
+      probabile: 'Destino probabile',
+      declino: 'In declino',
+      caduta: 'Caduta',
+    },
+    fasceTesto: {
+      improbabile: 'Da quell\u2019origine era molto improbabile arrivare dove sei arrivato.',
+      ascesa: 'Sei arrivato un po\u2019 pi\u00f9 in alto di quanto ci si potesse aspettare da quell\u2019origine.',
+      probabile: 'Sei arrivato pi\u00f9 o meno dove ci si poteva aspettare da quell\u2019origine.',
+      declino: 'Sei arrivato un po\u2019 pi\u00f9 in basso di quanto ci si potesse aspettare da quell\u2019origine.',
+      caduta: 'Sei arrivato molto pi\u00f9 in basso di quanto ci si potesse aspettare da quell\u2019origine.',
+    },
+    numeri: (v) =>
+      `La famiglia supera il ${percentuale(v.rango)} delle altre. Nelle ${v.controllo.n} partite di controllo la media \u00e8 ${percentuale(v.controllo.media)}, da ${percentuale(v.controllo.min)} a ${percentuale(v.controllo.max)}. Lo scarto \u00e8 di ${segno(v.scarto * 100)} punti.`,
+    postaTitolo: 'La tua posta',
+    postaRaggiunta: 'Raggiunta',
+    postaMancata: 'Non raggiunta',
+    posta: {
+      ascesa: (d) =>
+        `Serviva uno scarto di almeno ${segno(d.richiesto * 100)} punti: ${d.raggiunta ? 'lo hai ottenuto' : 'ti sei fermato a'} ${segno(d.scarto * 100)}.`,
+      consacrazione: (d) =>
+        d.campoValido
+          ? `Hai finito in ${it.campi[d.campo].toLowerCase()} con un rango del ${percentuale(d.rangoCampo)} nel campo; ne servivano almeno ${percentuale(d.richiesto)}.`
+          : `Hai finito in ${it.campi[d.campo].toLowerCase()}: la consacrazione si ottiene in Arte e cultura o in Scuola e istituzioni.`,
+      patrimonio: (d) => `Per capitale economico la famiglia \u00e8 la numero ${d.posizione}; per la posta bisognava stare tra le prime ${d.primi}.`,
+      radicamento: (d) =>
+        d.restato
+          ? `Non hai mai lasciato il campo di partenza e per capitale sociale sei la numero ${d.posizione}; ne servivano le prime ${d.primi}.`
+          : 'Hai lasciato il campo di partenza, e la posta chiedeva di restarci.',
+    },
+    rivelazioni: 'Le rivelazioni',
+    nascosteTitolo: 'Ci\u00f2 che non vedevi',
+    nascosteIntro:
+      'Alcune pratiche della societ\u00e0 erano fuori dalla tua vista: non ti venivano offerte e non sapevi che esistessero. Queste sono rimaste nascoste pi\u00f9 a lungo.',
+    nascosteNessuna: 'Non \u00e8 rimasta nascosta nessuna pratica: le hai viste tutte.',
+    nascosta: (x, origini) =>
+      `${x.turniNascosta} turni su ${x.turniRegistrati}${x.finoAllaFine ? ', ancora nascosta alla fine' : ''}. Seguita da ${x.seguaci} ${x.seguaci === 1 ? 'famiglia' : 'famiglie'}${origini ? `: ${origini}` : ''}.`,
+    nascosteChiusura:
+      'Che cosa si vede dipende da dove si sta: alcune pratiche non arrivano a chi parte da certe origini, senza che nessuno lo decida.',
+    mappaTitolo: 'La tua traiettoria',
+    mappaIntro: 'Il percorso della famiglia sulla mappa sociale, dall\u2019origine alla fine. La scia mostra l\u2019abitudine della famiglia, che arriva in ritardo sulla posizione.',
+    mappaSintesi: (m) => [
+      `Alla fine l\u2019abitudine della famiglia dista ${n1(m.distanzaFinale)} dalla posizione reale.`,
+      ...(m.distanzaMedia === null ? [] : [`Durante la partita la distanza media \u00e8 stata di ${n1(m.distanzaMedia)}.`]),
+    ],
+    mappaTabella: 'La traiettoria, turno per turno',
+    mode: 'Le mode che sono passate',
+    modeIntro:
+      'In ogni ambito, a un certo punto, compare una pratica nuova. Il grafico mostra quante famiglie la seguono: quando si diffonde, smette di distinguere.',
+    modeAsse: 'Famiglie che la seguono (%)',
+    modeColonne: ['Pratica', 'Dal turno', 'Diffusione finale', 'Valore distintivo (dall\u2019inizio alla fine)'],
+    titoliTitolo: 'Il valore dei titoli',
+    titoliIntro:
+      'Un titolo vale meno man mano che molti lo ottengono. Per ogni generazione: il titolo con cui \u00e8 partita, quanto valeva allora e quanto vale oggi.',
+    titoliColonne: ['Turno', 'Titolo', 'Valore alla consegna', 'Valore oggi'],
+    rigioca: 'Rigioca questa societ\u00e0 da un\u2019altra origine',
+    rigiocaTesto:
+      'Stesso codice, stessa societ\u00e0, stesse mode: cambia solo la famiglia da cui parti. Alla fine un confronto affianca le due partite.',
+    rigiocaScelta: 'Origine',
+    rigiocaPulsante: (nome) => `Gioca da: ${nome}`,
+    confronto: 'Le due partite a confronto',
+    confrontoColonne: ['Origine', 'Posta', 'Pratiche visibili all\u2019inizio', 'Tempo all\u2019inizio', 'Rango finale', 'Scarto', 'Esito'],
+    confrontoNota: 'Il rango finale parte da posizioni diverse: per confrontare le due partite conta lo scarto.',
+    si: 's\u00ec',
+    no: 'no',
     nuova: 'Nuova partita',
   },
   salvataggio: {

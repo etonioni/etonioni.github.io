@@ -18,10 +18,11 @@ export function datiMappa(societa) {
   }
   righe.push({ group: GRUPPI.tu, x: societa.giocatore.x, y: societa.giocatore.V });
   if (societa.habitus) righe.push({ group: GRUPPI.habitus, x: societa.habitus.x, y: societa.habitus.V });
+  for (const p of societa.scia ?? []) righe.push({ group: GRUPPI.scia, x: p.x, y: p.V });
   return righe;
 }
 
-export function opzioniMappa({ tema, ridotto }) {
+export function opzioniMappa({ tema, ridotto, conScia = false }) {
   const c = COLORI[tema];
   return {
     title: tx.societa.mappaTitolo,
@@ -35,6 +36,7 @@ export function opzioniMappa({ tema, ridotto }) {
     comboChartTypes: [
       { type: 'scatter', options: { points: { radius: 2.5 } }, correspondingDatasets: [GRUPPI.altre] },
       { type: 'line', options: { points: { enabled: false } }, correspondingDatasets: [GRUPPI.traiettoria] },
+      ...(conScia ? [{ type: 'line', options: { points: { enabled: false } }, correspondingDatasets: [GRUPPI.scia] }] : []),
       { type: 'scatter', options: { points: { radius: 7 } }, correspondingDatasets: [GRUPPI.tu, GRUPPI.habitus] },
     ],
     color: {
@@ -43,6 +45,7 @@ export function opzioniMappa({ tema, ridotto }) {
         [GRUPPI.tu]: c.tu,
         [GRUPPI.traiettoria]: c.tu,
         [GRUPPI.habitus]: c.habitus,
+        [GRUPPI.scia]: c.habitus,
       },
     },
     tooltip: { enabled: true },

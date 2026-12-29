@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { CONFIG as C } from '../engine/config.js';
 import { usaPartita } from './partita.js';
 import { creaSocieta } from '../engine/init.js';
 import { creaSalvataggio, importa, valida, VERSIONE, esporta, leggiStorico } from './salvataggio.js';
@@ -291,5 +292,67 @@ describe('save with delayed effects and events', () => {
     const d = JSON.parse(esporta(creaSalvataggio({ stato: creaSocieta({ seme: 'x', origine: 'operai' }), posta: 'ascesa', cronaca: [] })));
     rovina(d);
     expect(() => importa(JSON.stringify(d))).toThrow('file-non-valido');
+  });
+});
+
+describe('final balance in the store', () => {
+  const finita = (codice = 'FINE01') => {
+    stato().nuovaPartita({ origine: 'operai', posta: 'ascesa', codice });
+    for (let t = 0; t < C.turni; t++) {
+      concludi();
+      if (stato().generazione) stato().chiudiGenerazione();
+    }
+    expect(stato().schermata).toBe('fine');
+  };
+
+  test('the balance is worked out once, with progress, and kept for the comparison', async () => {
+    finita();
+    const passi = [];
+    const smetti = usaPartita.subscribe((s) => s.bilancio && passi.push(`${s.bilancio.stato}${s.bilancio.fatte ?? ''}`));
+    stato().calcolaBilancio();
+    expect(stato().bilancio.stato).toBe('calcolo');
+    await vi.waitFor(() => expect(stato().bilancio.stato).toBe('pronto'), { timeout: 60000 });
+    smetti();
+    const { valutazione, rivelazioni } = stato().bilancio;
+    expect(valutazione.controllo.n).toBe(C.bilancio.controlli);
+    expect(valutazione.posta.id).toBe('ascesa');
+    expect(Object.keys(rivelazioni).sort()).toEqual(['avanguardie', 'mappa', 'nascoste', 'titoli']);
+    expect(passi.some((p) => p.startsWith('calcolo') && p !== 'calcolo0')).toBe(true);
+    expect(stato().esiti).toHaveLength(1);
+    expect(stato().esiti[0]).toMatchObject({ seme: 'FINE01', origine: 'operai', posta: 'ascesa' });
+  }, 70000);
+
+  test('a second request while the first is running does nothing; cancelling clears it', () => {
+    finita();
+    stato().calcolaBilancio();
+    const prima = stato().bilancio;
+    stato().calcolaBilancio();
+    expect(stato().bilancio).toBe(prima);
+    stato().annullaBilancio();
+    expect(stato().bilancio).toBeNull();
+  });
+
+  test('starting a new game cancels the balance of the old one', () => {
+    finita();
+    stato().calcolaBilancio();
+    stato().nuovaPartita({ origine: 'impiegati', posta: 'patrimonio' });
+    expect(stato().bilancio).toBeNull();
+  });
+
+  test('replaying from another origin keeps the society code and the stake', () => {
+    finita();
+    stato().rigioca('imprenditori');
+    const s = stato();
+    expect(s.partita.seme).toBe('FINE01');
+    expect(s.partita.famiglie[s.partita.giocatore].origine).toBe('imprenditori');
+    expect(s.posta).toBe('ascesa');
+    expect(s.partita.turno).toBe(0);
+    expect(s.schermata).toBe('partita');
+  });
+
+  test('an unknown origin is ignored', () => {
+    finita();
+    stato().rigioca('inventata');
+    expect(stato().schermata).toBe('fine');
   });
 });

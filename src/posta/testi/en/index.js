@@ -123,7 +123,7 @@ const en = {
     ultimo: 'Now',
     primo: 'At the start',
     serie: 'Series',
-    gruppi: { altre: 'Other families', tu: 'Your family', traiettoria: 'Trajectory', habitus: 'The family\u2019s habit' },
+    gruppi: { altre: 'Other families', tu: 'Your family', traiettoria: 'Trajectory', habitus: 'The family\u2019s habit', scia: 'Trail of the habit' },
     legenda: 'Key: the large dot is your family, the small dots are the others; the line is your trajectory.',
   },
   campi_scheda: {
@@ -223,8 +223,80 @@ const en = {
   },
   fine: {
     titolo: 'Game over',
-    testo: 'You have led the family for three generations. Here is where it stands.',
-    provvisorio: 'The final balance, with the trajectory gap and the revelations, is not available yet.',
+    testo: 'You have led the family for three generations. Here is what it leaves behind, and what you could not see.',
+    codice: (c) => `Society code: ${c}`,
+    calcolo: 'The balance is worked out by playing the same family in 20 control games, in the same society and without you.',
+    avanzamento: (f, t) => `Control game ${f} of ${t}`,
+    errore: 'The balance could not be worked out.',
+    riprova: 'Try again',
+    bilancio: 'The balance',
+    fasce: {
+      improbabile: 'Unlikely trajectory',
+      ascesa: 'Rising',
+      probabile: 'Probable destiny',
+      declino: 'Declining',
+      caduta: 'Fall',
+    },
+    fasceTesto: {
+      improbabile: 'From that origin it was very unlikely to end up where you did.',
+      ascesa: 'You ended up a little higher than could be expected from that origin.',
+      probabile: 'You ended up more or less where could be expected from that origin.',
+      declino: 'You ended up a little lower than could be expected from that origin.',
+      caduta: 'You ended up much lower than could be expected from that origin.',
+    },
+    numeri: (v) =>
+      `The family is ahead of ${percentuale(v.rango)} of the others. In the ${v.controllo.n} control games the average is ${percentuale(v.controllo.media)}, from ${percentuale(v.controllo.min)} to ${percentuale(v.controllo.max)}. The gap is ${segno(v.scarto * 100)} points.`,
+    postaTitolo: 'Your stake',
+    postaRaggiunta: 'Reached',
+    postaMancata: 'Not reached',
+    posta: {
+      ascesa: (d) =>
+        `It needed a gap of at least ${segno(d.richiesto * 100)} points: ${d.raggiunta ? 'you got' : 'you stopped at'} ${segno(d.scarto * 100)}.`,
+      consacrazione: (d) =>
+        d.campoValido
+          ? `You ended in ${en.campi[d.campo].toLowerCase()} with a rank of ${percentuale(d.rangoCampo)} in the field; at least ${percentuale(d.richiesto)} was needed.`
+          : `You ended in ${en.campi[d.campo].toLowerCase()}: consecration is earned in Art and culture or in Education and institutions.`,
+      patrimonio: (d) => `By economic capital the family is number ${d.posizione}; the stake required being among the first ${d.primi}.`,
+      radicamento: (d) =>
+        d.restato
+          ? `You never left your starting field, and by social capital you are number ${d.posizione}; the first ${d.primi} were needed.`
+          : 'You left your starting field, and the stake asked you to stay in it.',
+    },
+    rivelazioni: 'The revelations',
+    nascosteTitolo: 'What you could not see',
+    nascosteIntro:
+      'Some practices in the society were out of your sight: they were not offered to you and you did not know they existed. These stayed hidden the longest.',
+    nascosteNessuna: 'No practice stayed hidden: you saw them all.',
+    nascosta: (x, origini) =>
+      `${x.turniNascosta} turns out of ${x.turniRegistrati}${x.finoAllaFine ? ', still hidden at the end' : ''}. Followed by ${x.seguaci} ${x.seguaci === 1 ? 'family' : 'families'}${origini ? `: ${origini}` : ''}.`,
+    nascosteChiusura:
+      'What you see depends on where you stand: some practices do not reach those who start from certain origins, and nobody decides that.',
+    mappaTitolo: 'Your trajectory',
+    mappaIntro: 'The path of the family on the social map, from its origin to the end. The trail shows the family\u2019s habit, which arrives late on the position.',
+    mappaSintesi: (m) => [
+      `At the end the family\u2019s habit is ${n1(m.distanzaFinale)} away from its real position.`,
+      ...(m.distanzaMedia === null ? [] : [`During the game the average distance was ${n1(m.distanzaMedia)}.`]),
+    ],
+    mappaTabella: 'The trajectory, turn by turn',
+    mode: 'The fashions that passed',
+    modeIntro:
+      'In each area, at some point, a new practice appears. The chart shows how many families follow it: when it spreads, it stops setting people apart.',
+    modeAsse: 'Families that follow it (%)',
+    modeColonne: ['Practice', 'From turn', 'Final spread', 'Distinctive value (start to end)'],
+    titoliTitolo: 'The value of qualifications',
+    titoliIntro:
+      'A qualification is worth less as more people obtain it. For each generation: the qualification it started with, what it was worth then and what it is worth now.',
+    titoliColonne: ['Turn', 'Qualification', 'Value at handover', 'Value now'],
+    rigioca: 'Play this society again from another origin',
+    rigiocaTesto:
+      'Same code, same society, same fashions: only the family you start from changes. At the end a comparison puts the two games side by side.',
+    rigiocaScelta: 'Origin',
+    rigiocaPulsante: (nome) => `Play from: ${nome}`,
+    confronto: 'The two games compared',
+    confrontoColonne: ['Origin', 'Stake', 'Practices in sight at the start', 'Time at the start', 'Final rank', 'Gap', 'Outcome'],
+    confrontoNota: 'The final rank starts from different positions: to compare the two games, the gap is what counts.',
+    si: 'yes',
+    no: 'no',
     nuova: 'New game',
   },
   salvataggio: {

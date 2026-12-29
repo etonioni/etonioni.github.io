@@ -6,7 +6,7 @@ export default {
   titolo: 'Guide to \u201cWhat\u2019s at Stake\u201d',
   indice: 'Contents',
   avviso:
-    'The game is in development: it can already be played in full, but some parts, such as the final balance, are not ready yet. This page describes the complete game.',
+    'The game is in development: it can already be played in full, with the final balance, but some parts, such as the glossary and phone navigation, are not polished yet. This page describes the complete game.',
   sezioni: [
     {
       id: 'idea',

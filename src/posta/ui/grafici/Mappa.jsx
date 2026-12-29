@@ -9,6 +9,7 @@ export default function Mappa({ societa }) {
   const tema = useTemaGrafici();
   const ridotto = useMovimentoRidotto();
   const dati = useMemo(() => datiMappa(societa), [societa]);
-  const opzioni = useMemo(() => opzioniMappa({ tema, ridotto }), [tema, ridotto]);
+  const conScia = (societa.scia?.length ?? 0) > 1;
+  const opzioni = useMemo(() => opzioniMappa({ tema, ridotto, conScia }), [tema, ridotto, conScia]);
   return <ComboChart data={dati} options={opzioni} />;
 }

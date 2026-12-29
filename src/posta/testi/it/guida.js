@@ -6,7 +6,7 @@ export default {
   titolo: 'Guida a «La posta in gioco»',
   indice: 'Indice',
   avviso:
-    'Il gioco è in sviluppo: si gioca già per intero, ma alcune parti, come il bilancio finale, non sono ancora pronte. Questa pagina descrive il gioco completo.',
+    'Il gioco è in sviluppo: si gioca già per intero, con il bilancio finale, ma alcune parti, come il glossario e la navigazione da telefono, non sono ancora rifinite. Questa pagina descrive il gioco completo.',
   sezioni: [
     {
       id: 'idea',

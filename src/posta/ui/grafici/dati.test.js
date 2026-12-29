@@ -3,6 +3,7 @@ import { creaSocieta } from '../../engine/init.js';
 import { risolviTurno } from '../../engine/turno.js';
 import { vistaGiocatore } from '../../engine/vista.js';
 import { datiLinee, datiMappa, GRUPPI, opzioniLinee, opzioniMappa } from './dati.js';
+import { mappaFinale } from '../../engine/rivelazioni.js';
 import { descriviPesi, descriviSerie, sintesiMappa } from '../../testi/index.js';
 
 function partita(turni, opzioni = {}) {
@@ -99,5 +100,24 @@ describe('trends and fields', () => {
       expect(somma).toBeCloseTo(1, 5);
       expect(descriviPesi(c.pesi)).toMatch(/%/);
     }
+  });
+});
+
+describe('final map with the trail of the habit', () => {
+  const finale = partita(12);
+  const mappa = mappaFinale(finale);
+
+  test('adds the trail as a line only when there is one', () => {
+    const righe = datiMappa(mappa);
+    expect(righe.filter((r) => r.group === GRUPPI.scia)).toHaveLength(mappa.scia.length);
+    expect(righe.filter((r) => r.group === GRUPPI.altre)).toHaveLength(299);
+    expect(datiMappa({ ...mappa, scia: [] }).some((r) => r.group === GRUPPI.scia)).toBe(false);
+  });
+
+  test('the options draw the trail as a line with its colour', () => {
+    const con = opzioniMappa({ tema: 'white', ridotto: false, conScia: true });
+    const senza = opzioniMappa({ tema: 'white', ridotto: false });
+    expect(con.comboChartTypes).toHaveLength(senza.comboChartTypes.length + 1);
+    expect(con.color.scale[GRUPPI.scia]).toBeTruthy();
   });
 });

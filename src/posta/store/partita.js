@@ -11,6 +11,9 @@ import { tempoDisponibile } from '../engine/pratiche.js';
 import { costoCapitali } from '../engine/riconversioni.js';
 import { eventoDelTurno } from '../engine/eventi.js';
 import { ORIGINI } from '../data/origini.js';
+import { riassuntoEsito, valutaPartita } from '../engine/bilancio.js';
+import { rivelazioni } from '../engine/rivelazioni.js';
+import { avviaControllo, leggiCache, scriviCache } from './controllo.js';
 import { POSTE } from '../data/poste.js';
 import {
   cancella,
@@ -19,12 +22,15 @@ import {
   esporta,
   importa,
   leggi,
+  leggiEsiti,
   leggiStorico,
   registraConclusa,
+  registraEsito,
   scrivi,
 } from './salvataggio.js';
 
 let archivio = null;
+let fermaControllo = null; // cancels the control games in progress
 
 export const bozzaVuota = () => ({
   azioni: Object.fromEntries(NOMI_AZIONI.map((n) => [n, 0])),
@@ -73,6 +79,8 @@ export const usaPartita = create((set, get) => {
     bozza: bozzaVuota(),
     cronaca: [],
     generazione: null, // outcome of a handover waiting to be shown
+    bilancio: null, // final balance: {stato: 'calcolo'|'pronto'|'errore', ...}
+    esiti: [], // balances of the games finished on this device
     errore: null,
     eventoAperto: true, // dialog of the event of the turn
     conservata: true, // false: the game cannot be saved on this device
@@ -80,13 +88,17 @@ export const usaPartita = create((set, get) => {
 
     inizializza() {
       archivio = creaArchivio();
-      set({ conservata: archivio !== null, salvata: leggi(archivio) !== null });
+      set({ conservata: archivio !== null, salvata: leggi(archivio) !== null, esiti: leggiEsiti(archivio) });
     },
 
-    vaiA: (schermata) => set({ schermata, errore: null }),
+    vaiA: (schermata) => {
+      if (schermata !== 'fine') get().annullaBilancio();
+      set({ schermata, errore: null });
+    },
 
     nuovaPartita({ origine, posta, codice }) {
       if (!ORIGINI.some((o) => o.id === origine) || !POSTE.some((p) => p.id === posta)) return;
+      get().annullaBilancio();
       const seme = (codice ?? '').trim().toUpperCase() || nuovoCodice();
       set({
         partita: creaSocieta({ seme, origine, esperto: leggiStorico(archivio).concluse >= 1 }),
@@ -94,6 +106,7 @@ export const usaPartita = create((set, get) => {
         bozza: bozzaVuota(),
         cronaca: [],
         generazione: null,
+        bilancio: null,
         errore: null,
         eventoAperto: true,
         schermata: 'partita',
@@ -103,6 +116,7 @@ export const usaPartita = create((set, get) => {
     },
 
     riprendi() {
+      get().annullaBilancio();
       const dati = leggi(archivio);
       if (!dati) {
         set({ errore: 'salvataggio-non-valido', salvata: false });
@@ -114,6 +128,7 @@ export const usaPartita = create((set, get) => {
         cronaca: dati.cronaca,
         bozza: bozzaVuota(),
         generazione: null,
+        bilancio: null,
         errore: null,
         eventoAperto: true,
         schermata: dati.stato.turno >= C.turni ? 'fine' : 'partita',
@@ -130,6 +145,7 @@ export const usaPartita = create((set, get) => {
           cronaca: dati.cronaca,
           bozza: bozzaVuota(),
           generazione: null,
+          bilancio: null,
           errore: null,
           eventoAperto: true,
           schermata: dati.stato.turno >= C.turni ? 'fine' : 'partita',
@@ -232,7 +248,59 @@ export const usaPartita = create((set, get) => {
       set({ generazione: null, schermata: partita.turno >= C.turni ? 'fine' : 'partita' });
     },
 
+    /**
+     * Computes the final balance: the control games run away from the interface,
+     * with progress. The result is kept for the comparison between two games.
+     */
+    calcolaBilancio() {
+      const { partita, posta, bilancio } = get();
+      if (!partita || partita.turno < C.turni || bilancio?.stato === 'calcolo' || bilancio?.stato === 'pronto') return;
+      const origine = partita.famiglie[partita.giocatore].origine;
+      const parametri = { seme: partita.seme, origine, variante: partita.variante ?? 0, n: C.bilancio.controlli };
+      const finito = (ranghi) => {
+        if (get().partita !== partita) return; // another game was started meanwhile
+        const valutazione = valutaPartita(partita, posta, ranghi);
+        registraEsito(archivio, riassuntoEsito(partita, valutazione));
+        set({
+          bilancio: { stato: 'pronto', valutazione, rivelazioni: rivelazioni(partita) },
+          esiti: leggiEsiti(archivio),
+        });
+      };
+      const inCache = leggiCache(archivio, parametri);
+      if (inCache) return finito(inCache);
+      set({ bilancio: { stato: 'calcolo', fatte: 0, totale: parametri.n } });
+      const { promessa, annulla } = avviaControllo(parametri, (fatte, totale) => {
+        if (get().partita === partita) set({ bilancio: { stato: 'calcolo', fatte, totale } });
+      });
+      fermaControllo = annulla;
+      promessa
+        .then((ranghi) => {
+          fermaControllo = null;
+          scriviCache(archivio, parametri, ranghi);
+          finito(ranghi);
+        })
+        .catch((e) => {
+          fermaControllo = null;
+          if (get().partita !== partita) return;
+          set({ bilancio: { stato: 'errore', messaggio: String(e?.message ?? e) } });
+        });
+    },
+
+    annullaBilancio() {
+      fermaControllo?.();
+      fermaControllo = null;
+      if (get().bilancio?.stato !== 'pronto') set({ bilancio: null });
+    },
+
+    /** Plays the same society again, with the same stake, from another origin. */
+    rigioca(origine) {
+      const { partita, posta } = get();
+      if (!partita || !ORIGINI.some((o) => o.id === origine)) return;
+      get().nuovaPartita({ origine, posta, codice: partita.seme });
+    },
+
     esci() {
+      get().annullaBilancio();
       set({ schermata: 'inizio', errore: null });
     },
 
