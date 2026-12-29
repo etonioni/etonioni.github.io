@@ -106,32 +106,39 @@ $footer-height: 3rem;
 }
 
 $hero-gap: $spacing-07;
-// Room kept under the drawing for the tagline (up to two lines on a phone).
-$hero-tagline: 6rem;
-// Lines in profile.asciiArt (content.js): update it if the drawing changes.
-$ascii-art-lines: 21;
 
-// The home page is the drawing (a crowd of faces) and a line of text: it fills the space between
-// header and footer. The drawing is centred in the room left, the line sits at the
-// bottom, just above the footer.
+// The home page is a photograph (a crowd seen from above, black and white) and a line of
+// text: it fills the space between header and footer. The photo takes the room left and is
+// cropped to fit, the line sits at the bottom, just above the footer.
 .hero {
   display: grid;
   flex: 1;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: minmax(12rem, 1fr) auto;
+  row-gap: $spacing-05;
   padding-block: $hero-gap;
 }
 
 .hero__art {
-  align-self: center;
+  // The grid has one row as tall as the room left; the column and the photo fill it.
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+
+  > * {
+    position: relative;
+    min-height: 0;
+  }
 }
 
-.hero__name {
-  margin: 0;
-  // Lets the ASCII art size itself on the width of this box (cqi units).
-  container-type: inline-size;
+.hero__foto {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  // The most readable part of the crowd, the heads in the middle, stays in view.
+  object-position: 50% 40%;
 }
 
-// ASCII seascape in place of the name, as wide as the page content.
 .hero__tagline {
   margin: 0;
   font-family: $plex-mono;
@@ -141,27 +148,14 @@ $ascii-art-lines: 21;
   color: theme.$text-primary;
 }
 
-.hero__ascii-art {
-  margin: 0;
-  font-family: $plex-mono;
-  font-weight: 600;
-  line-height: 1.15;
-  white-space: pre;
-  // The drawing is 72 characters wide and a Plex Mono character is 0.6em,
-  // so 72 × 0.6 = 43.2em fills the box (43.5 leaves room for rounding).
-  // The size is also capped so that all its lines (× line-height 1.15) fit in
-  // the screen height left by header, footer and hero padding: the whole
-  // drawing is visible as soon as the page opens.
-  --ascii-art-size: min(
-    calc(100cqi / 43.5),
-    calc((100svh - #{$header-height} - #{$footer-height} - 2 * #{$hero-gap} - #{$hero-tagline}) / (#{$ascii-art-lines} * 1.15 + 0.5))
-  );
-  font-size: var(--ascii-art-size);
-  // When the height sets the size, the characters are spread apart so the
-  // drawing still spans the full width (0 when the width sets the size):
-  // 72 columns of 0.6em + letter-spacing = the box width.
-  letter-spacing: calc(100cqi / 72.5 - 0.6 * var(--ascii-art-size));
-  color: theme.$text-primary;
+.hero__credito {
+  @include type.type-style('helper-text-01');
+  margin: $spacing-02 0 0;
+  color: theme.$text-secondary;
+
+  a {
+    color: inherit;
+  }
 }
 
 .visually-hidden {

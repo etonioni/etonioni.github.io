@@ -43,9 +43,11 @@ le pagine sono in un menu ad hamburger.
   `contact.html` (GitHub Pages li serve anche senza `.html`): così `/posta` e `/contact`
   si aprono anche direttamente. **Se aggiungi una pagina, aggiungila sia a `PAGES` in
   `App.jsx` sia a `scripts/pages.js`.**
-- **Home**: il disegno ASCII riempie lo spazio tra header e footer e si ridimensiona sia sulla
-  larghezza sia sull'altezza dello schermo, così appare sempre intero. Se cambi il numero di
-  righe del disegno, aggiorna `$ascii-art-lines` in `index.scss`.
+- **Home**: una foto in bianco e nero (folla vista dall'alto, `src/assets/folla-*.webp`) riempie lo
+  spazio tra header e footer ed è ritagliata per adattarsi. Foto di Daniele Colucci su
+  [Unsplash](https://unsplash.com/photos/crowd-of-people-seen-from-above-A39jivOBEio), convertita
+  in bianco e nero; la fonte è citata sotto la frase della home. Per cambiarla basta sostituire i
+  due file (1600 e 800 px di larghezza) e aggiornare il credito in `src/i18n/sito.js` e `App.jsx`.
 
 ## Sviluppo
 

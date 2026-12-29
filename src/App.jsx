@@ -17,6 +17,8 @@ import {
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { Carbon, Email } from '@carbon/icons-react';
 import { contact, profile } from './content.js';
+import folla800 from './assets/folla-800.webp';
+import folla1600 from './assets/folla-1600.webp';
 import { linkTo, sostituisci, usePath } from './router.js';
 import { analizza, percorso } from './i18n/pagine.js';
 import { impostaLingua, linguaPreferita } from './i18n/lingua.js';
@@ -31,17 +33,28 @@ function Home({ lingua }) {
     <header className="hero">
       <Grid className="hero__art">
         <Column sm={4} md={8} lg={16}>
-          <h1 className="hero__name">
-            <span className="visually-hidden">{profile.site}</span>
-            <pre className="hero__ascii-art" aria-hidden="true">
-              {profile.asciiArt}
-            </pre>
-          </h1>
+          <h1 className="visually-hidden">{profile.site}</h1>
+          <img
+            className="hero__foto"
+            src={folla1600}
+            srcSet={`${folla800} 800w, ${folla1600} 1600w`}
+            sizes="100vw"
+            alt={SITO[lingua].fotoAlt}
+            width="1600"
+            height="1067"
+            fetchPriority="high"
+          />
         </Column>
       </Grid>
       <Grid>
         <Column sm={4} md={8} lg={16}>
           <p className="hero__tagline">{SITO[lingua].sottotitolo}</p>
+          <p className="hero__credito">
+            {SITO[lingua].fotoCredito}{' '}
+            <a href="https://unsplash.com/photos/crowd-of-people-seen-from-above-A39jivOBEio" target="_blank" rel="noreferrer">
+              Daniele Colucci, Unsplash
+            </a>
+          </p>
         </Column>
       </Grid>
     </header>

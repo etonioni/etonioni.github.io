@@ -16,7 +16,9 @@ The texts are:
 - `spec/` (the specifications)
 
 Everything else in this repository, the code included, is under the MIT license (`LICENSE`).
-Third-party packages keep their own licenses.
+Third-party packages keep their own licenses. The photograph on the home page (`src/assets/folla-*.webp`,
+converted to black and white) is by Daniele Colucci, used under the [Unsplash License](https://unsplash.com/license):
+it is not covered by the MIT or CC BY licenses above.
 
 ---
 
@@ -31,4 +33,4 @@ Testo completo: <https://creativecommons.org/licenses/by/4.0/legalcode.it>
 
 I testi sono `src/posta/testi/` (interfaccia, frasi, eventi, guida, glossario e informazioni,
 nelle due lingue) e `spec/` (le specifiche). Tutto il resto, codice compreso, è con licenza MIT
-(`LICENSE`). I pacchetti di terzi mantengono le loro licenze.
+(`LICENSE`). I pacchetti di terzi mantengono le loro licenze. La fotografia della home (`src/assets/folla-*.webp`, convertita in bianco e nero) è di Daniele Colucci, usata con la [licenza Unsplash](https://unsplash.com/license): non è coperta dalle licenze MIT e CC BY sopra.
