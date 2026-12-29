@@ -4,7 +4,6 @@ import { tx } from '../../testi/index.js';
 
 const COLORI = {
   white: { altre: '#8d8d8d', tu: '#8a3ffc', habitus: '#007d79' },
-  g100: { altre: '#6f6f6f', tu: '#be95ff', habitus: '#3ddbd9' },
 };
 
 /** Names of the series of the map, in the language of the page. */

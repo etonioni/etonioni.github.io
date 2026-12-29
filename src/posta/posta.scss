@@ -41,14 +41,6 @@ $plex-mono: string.unquote(
   padding-block: $spacing-05 $spacing-09;
 }
 
-@media (prefers-color-scheme: dark) {
-  .posta-page {
-    --posta-E: #be95ff;
-    --posta-K: #78a9ff;
-    --posta-S: #3ddbd9;
-  }
-}
-
 .posta-intro,
 .posta-inizio > * + *,
 .posta-modulo > * + *,

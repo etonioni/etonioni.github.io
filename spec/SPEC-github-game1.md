@@ -352,7 +352,7 @@ Una barra fissa mostra i punti tempo rimasti, l'anteprima degli effetti certi e 
 
 **Altre schermate.** Inizio, nuova partita, evento (finestra di dialogo), passaggio di generazione, bilancio, glossario, informazioni.
 
-**Stile.** Quello del sito: Carbon, IBM Plex Mono, sobrio, da rivista di sociologia più che da videogioco. Tema chiaro e scuro, secondo la preferenza del sistema come nel resto del sito. Un colore stabile per ogni capitale, preso dai colori per la visualizzazione dei dati di Carbon e sempre accompagnato da etichetta o icona.
+**Stile.** Quello del sito: Carbon, IBM Plex Mono, sobrio, da rivista di sociologia più che da videogioco. Solo il tema chiaro, come nel resto del sito: niente tema scuro. Un colore stabile per ogni capitale, preso dai colori per la visualizzazione dei dati di Carbon e sempre accompagnato da etichetta o icona.
 
 **Accessibilità.** Uso completo da tastiera, contrasto WCAG AA, nessuna informazione affidata solo al colore, alternativa testuale ai grafici, rispetto di `prefers-reduced-motion`. Funziona da 360 px di larghezza.
 
@@ -392,7 +392,7 @@ Il progetto è JavaScript con commenti JSDoc, non TypeScript.
 ### Carbon in questo sito
 
 - `src/index.scss` carica Carbon componente per componente, e il commento in cima dice di aggiungere lo stile di ogni componente nuovo. Per il gioco servono almeno: `button`, `tabs`, `modal`, `tile`, `data-table`, `structured-list`, `progress-bar`, `tag`, `notification`, `checkbox`, `radio-button`, `select`, `text-input`, `toggletip` (o `popover`) e `loading`. Si aggiungono solo quelli usati, e il loro stile va nel blocco che carica la pagina del gioco, non nella home.
-- Il tema segue il sistema (`prefers-color-scheme`), senza interruttore. Il gioco fa lo stesso. `GlobalTheme` va impostato su `white` o `g100` in base alla stessa preferenza, e il tema dei grafici deve seguirla.
+- Il sito ha solo il tema chiaro (`white`), senza interruttore e senza tema scuro. Il gioco fa lo stesso, e i grafici usano lo stesso tema.
 - L'unico carattere è IBM Plex Mono, già incluso nel progetto. Il gioco non carica altri caratteri.
 - Layout: `Grid` e `Column` di Carbon, con le stesse breakpoint del sito.
 
@@ -535,7 +535,7 @@ Nessuna di queste strategie è la migliore per tutte le origini, ed è una propr
 - Dopo il caricamento non parte alcuna richiesta di rete oltre ai file del sito. I caratteri tipografici sono quelli già inclusi.
 - Aprendo direttamente `https://tonio.work/posta`, e ricaricando la pagina, si arriva al gioco.
 - Home, Guida e Contact funzionano come prima, e il blocco di codice caricato dalla home non cresce in modo significativo: il gioco sta in un blocco separato.
-- Il sito resta utilizzabile con tema chiaro e scuro, e il gioco segue lo stesso tema.
+- Il sito ha solo il tema chiaro, e il gioco lo usa.
 
 ## 12. Piano di sviluppo
 

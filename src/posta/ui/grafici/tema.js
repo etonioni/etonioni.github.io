@@ -12,8 +12,8 @@ function usaMedia(query) {
   return vale;
 }
 
-/** Chart theme that follows the system, like the rest of the site. */
-export const useTemaGrafici = () => (usaMedia('(prefers-color-scheme: dark)') ? 'g100' : 'white');
+/** Chart theme: the site has only the light one. */
+export const useTemaGrafici = () => 'white';
 
 /** True when the person asked for less motion. */
 export const useMovimentoRidotto = () => usaMedia('(prefers-reduced-motion: reduce)');

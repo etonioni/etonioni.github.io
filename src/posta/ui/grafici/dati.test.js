@@ -41,10 +41,10 @@ describe('social map', () => {
     expect(testo).not.toMatch(/pratich|nascost|token/i);
   });
 
-  test('options follow the theme and the request for reduced motion', () => {
-    expect(opzioniMappa({ tema: 'g100', ridotto: true }).animations).toBe(false);
+  test('options follow the request for reduced motion', () => {
+    expect(opzioniMappa({ tema: 'white', ridotto: true }).animations).toBe(false);
     expect(opzioniMappa({ tema: 'white', ridotto: false }).animations).toBe(true);
-    expect(opzioniMappa({ tema: 'g100', ridotto: false }).theme).toBe('g100');
+    expect(opzioniMappa({ tema: 'white', ridotto: false }).theme).toBe('white');
   });
 
   test('every group of the map has a colour', () => {

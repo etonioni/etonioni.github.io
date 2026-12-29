@@ -30,7 +30,7 @@ le pagine sono in un menu ad hamburger.
 - **Font**: solo IBM Plex Mono, dal pacchetto `@ibm/plex-mono` (servito dal sito, nessun CDN).
   Il caricamento dei font di Carbon è disattivato (`$css--font-face: false`) e tutte le famiglie
   di Carbon (`sans`, `mono`, `serif`) sono mappate su Plex Mono.
-- **Tema**: chiaro (`white`) o scuro (`g100`) in base alle impostazioni del sistema.
+- **Tema**: solo chiaro (`white`). Il tema scuro è stato tolto di proposito.
 - **Layout**: testo semplice in colonna, senza riquadri (`Tile`) né etichette (`Tag`).
   Titoli di sezione e di voce in grassetto.
 - **Carbon caricato solo in parte**: `index.scss` importa solo le basi (config, type, reset,
@@ -99,3 +99,7 @@ Note:
   e nel frattempo i server possono dare risposte diverse.
 - Il dominio non usa più servizi di posta (Mailgun, Brevo, Amazon SES): i loro record sono stati
   rimossi. Per tornare a inviare email da `@tonio.work` vanno adattati anche SPF e DMARC.
+
+## Licenza
+
+Il codice è con licenza MIT (`LICENSE`). I testi del gioco, della guida e delle specifiche (`src/posta/testi/`, `spec/`) sono con licenza CC BY 4.0 (`LICENSE-CONTENT.md`).

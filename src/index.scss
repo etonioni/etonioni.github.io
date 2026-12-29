@@ -30,15 +30,9 @@ $plex-mono: string.unquote(
 @use '@carbon/react/scss/themes';
 @use '@carbon/react/scss/spacing' as *;
 
-// Light theme by default, dark theme when the system prefers it.
+// Light theme only: the site has no dark theme.
 :root {
   @include theme.theme(themes.$white);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    @include theme.theme(themes.$g100);
-  }
 }
 
 body {
