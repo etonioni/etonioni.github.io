@@ -112,6 +112,9 @@ export function vistaGiocatore(stato) {
     return {
       indice,
       id: k.id,
+      pesi: { E: k.E, K: k.K, T: k.T, S: k.S },
+      reddito: { min: k.redMin, max: k.redMax },
+      famiglie: d.membri[indice].length,
       attuale: indice === f.campo,
       rangoStimato: stima?.rc ?? d.rc[f.id],
       redditoStimato: stima?.reddito ?? d.reddito[f.id],
@@ -147,6 +150,27 @@ export function vistaGiocatore(stato) {
     campi,
   };
 
+  vista.societa = vistaSocieta(stato, d, f, sa);
+
+  const andamenti = {};
+  if (sa.diffusione) {
+    andamenti.pratiche = f.stile.map((tipo, amb) => {
+      const i = amb * C.tipiPerAmbito + tipo;
+      return {
+        ambito: AMBITI[amb],
+        nome: nomePratica(stato.pratiche[i]),
+        serie: serie(stato, d, (voce) => ({ diffusione: voce.a[i], distintivo: voce.D[i] })),
+      };
+    });
+  }
+  if (sa.titoli) {
+    andamenti.titoli = [1, 2, 3, 4].map((livello) => ({
+      livello,
+      serie: serie(stato, d, (voce) => ({ valore: voce.valT[livello] })),
+    }));
+  }
+  vista.andamenti = andamenti;
+
   if (sa.titoli) {
     vista.titoli = [1, 2, 3, 4].map((livello) => ({
       livello,
@@ -163,6 +187,48 @@ export function vistaGiocatore(stato) {
     ).length;
   }
   return vista;
+}
+
+/** Time series: one point for each turn recorded, plus the present. */
+function serie(stato, d, leggi) {
+  const punti = [];
+  for (let k = 0; k < stato.turno; k++) {
+    const voce = stato.storia[k];
+    if (voce) punti.push({ turno: k, ...leggi(voce) });
+  }
+  punti.push({ turno: stato.turno, ...leggi({ a: d.a, D: d.D, valT: d.valT }) });
+  return punti;
+}
+
+/**
+ * Social map: every family at (E - K, volume), the player's path and, with
+ * enough lucidity, the habitus point (volume computed with the habitus in place
+ * of the capitals).
+ */
+function vistaSocieta(stato, d, f, sa) {
+  const x = (g) => g.E - g.K;
+  const posizioni = stato.famiglie.filter((g) => g.id !== f.id).map((g) => ({ x: x(g), V: d.V[g.id] }));
+  const sotto = posizioni.filter((p) => p.x < x(f)).length;
+  const societa = {
+    famiglie: posizioni,
+    giocatore: { x: x(f), V: d.V[f.id], rango: d.r[f.id] },
+    // share of the other families that are more oriented to culture than the player
+    quotaPiuCultura: sotto / posizioni.length,
+    traiettoria: [],
+  };
+  for (let k = 0; k < stato.turno; k++) {
+    const voce = stato.storia[k];
+    if (voce?.pos) societa.traiettoria.push({ turno: k, x: voce.pos.x, V: voce.pos.V, rango: voce.pos.r });
+  }
+  societa.traiettoria.push({ turno: stato.turno, ...societa.giocatore });
+  if (sa.habitus) {
+    const v = C.volume;
+    societa.habitus = {
+      x: f.hE - f.hK,
+      V: v.E * f.hE + v.K * f.hK + v.S * f.S + v.T * d.valT[f.T],
+    };
+  }
+  return societa;
 }
 
 /** Certain effects of the chosen base actions, as capital differences. */

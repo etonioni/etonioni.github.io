@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Button, InlineNotification, Tab, TabList, TabPanel, TabPanels, Tabs } from '@carbon/react';
 import { usaPartita, scelteDaBozza } from '../../store/partita.js';
 import { anteprimaEffetti, vistaGiocatore } from '../../engine/vista.js';
@@ -6,6 +6,8 @@ import { it } from '../../testi/it.js';
 import PannelloFamiglia from '../componenti/PannelloFamiglia.jsx';
 import SchedaTurno from '../componenti/SchedaTurno.jsx';
 import SchedaStile from '../componenti/SchedaStile.jsx';
+import SchedaSocieta from '../componenti/SchedaSocieta.jsx';
+import SchedaCampi from '../componenti/SchedaCampi.jsx';
 import Cronaca from '../componenti/Cronaca.jsx';
 import BarraTurno from '../componenti/BarraTurno.jsx';
 import Generazione from '../componenti/Generazione.jsx';
@@ -18,6 +20,7 @@ export default function Partita() {
   const anteprima = useMemo(() => anteprimaEffetti(partita, scelte), [partita, bozza]); // eslint-disable-line react-hooks/exhaustive-deps
   const tempo = vista.famiglia.tempo;
   const vuota = anteprima.tempoSpeso === 0;
+  const [scheda, setScheda] = useState(0);
 
   return (
     <div className="posta-partita">
@@ -25,10 +28,12 @@ export default function Partita() {
       <div className="posta-griglia">
         <PannelloFamiglia vista={vista} cronaca={cronaca} />
         <div className="posta-centro">
-          <Tabs>
+          <Tabs onChange={({ selectedIndex }) => setScheda(selectedIndex)}>
             <TabList aria-label="Sezioni">
               <Tab>{it.partita.schedaTurno}</Tab>
               <Tab>{it.partita.schedaStile}</Tab>
+              <Tab>{it.partita.schedaSocieta}</Tab>
+              <Tab>{it.partita.schedaCampi}</Tab>
             </TabList>
             <TabPanels>
               <TabPanel>
@@ -37,6 +42,8 @@ export default function Partita() {
               <TabPanel>
                 <SchedaStile vista={vista} />
               </TabPanel>
+              <TabPanel>{scheda === 2 && <SchedaSocieta vista={vista} />}</TabPanel>
+              <TabPanel>{scheda === 3 && <SchedaCampi vista={vista} />}</TabPanel>
             </TabPanels>
           </Tabs>
           <div className="posta-azioni posta-piede">

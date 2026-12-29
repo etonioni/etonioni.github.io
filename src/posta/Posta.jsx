@@ -7,6 +7,7 @@ import Inizio from './ui/schermate/Inizio.jsx';
 import NuovaPartita from './ui/schermate/NuovaPartita.jsx';
 import Partita from './ui/schermate/Partita.jsx';
 import Fine from './ui/schermate/Fine.jsx';
+import ConfineErrori from './ui/componenti/ConfineErrori.jsx';
 import './posta.scss';
 
 const SCHERMATE = { inizio: Inizio, nuova: NuovaPartita, partita: Partita, fine: Fine };
@@ -26,7 +27,9 @@ export default function Posta() {
           <h1 id="posta-title" className="page__title">
             {it.titolo}
           </h1>
-          <Corrente />
+          <ConfineErrori>
+            <Corrente />
+          </ConfineErrori>
         </Column>
       </Grid>
     </section>

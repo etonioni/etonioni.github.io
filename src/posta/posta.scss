@@ -89,6 +89,7 @@ $plex-mono: string.unquote(
 // Game screen: three areas on wide screens, stacked below the lg breakpoint.
 .posta-griglia {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: $spacing-07;
   margin-top: $spacing-05;
   padding-bottom: 9rem; // room for the fixed bar
@@ -126,6 +127,45 @@ $plex-mono: string.unquote(
 .posta-capitale--E { --posta-color: var(--posta-E); }
 .posta-capitale--K { --posta-color: var(--posta-K); }
 .posta-capitale--S { --posta-color: var(--posta-S); }
+
+.posta-grafico {
+  margin-block: $spacing-06;
+}
+
+.posta-sintesi {
+  list-style: square;
+  padding-left: $spacing-06;
+
+  li + li {
+    margin-top: $spacing-03;
+  }
+}
+
+.posta-dettagli {
+  margin-top: $spacing-05;
+
+  summary {
+    cursor: pointer;
+    color: theme.$link-primary;
+  }
+}
+
+.posta-tabella-campi th[scope='row'] .posta-aiuto {
+  margin-top: $spacing-02;
+}
+
+.posta-riga-attuale {
+  background: theme.$layer-accent-01;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 
 .posta-frase {
   display: block;
@@ -234,6 +274,11 @@ $plex-mono: string.unquote(
   .posta-azioni {
     margin-inline-start: auto;
   }
+}
+
+.posta-scorrevole {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .posta-tabella {

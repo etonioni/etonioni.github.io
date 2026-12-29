@@ -37,6 +37,45 @@ export const it = {
     insegnanti: { nome: 'Insegnanti', testo: 'Molta cultura e un titolo, meno denaro.' },
     imprenditori: { nome: 'Imprenditori', testo: 'Molto capitale economico e sociale.' },
   },
+  societa: {
+    scheda: 'Societ\u00e0',
+    intro: 'Ogni punto \u00e8 una famiglia. In orizzontale conta quanto pesa l\u2019economia rispetto alla cultura, in verticale il volume complessivo dei capitali e del titolo.',
+    mappaTitolo: 'Mappa sociale',
+    asseX: 'Cultura \u2190 \u2192 Economia',
+    asseY: 'Volume complessivo',
+    asseTurni: 'Turno',
+    caricamento: 'Carico il grafico\u2026',
+    sintesi: 'La mappa in parole',
+    traiettoria: 'La tua traiettoria, turno per turno',
+    colonne: ['Turno', 'Cultura \u2190 \u2192 Economia', 'Volume', 'Rango'],
+    andamenti: 'Andamenti',
+    andamentiVuoto: 'Con pi\u00f9 lucidit\u00e0 vedrai qui come cambiano nel tempo le abitudini e il valore dei titoli.',
+    pratiche: 'Diffusione delle tue abitudini',
+    praticheAsse: 'Famiglie che la seguono (%)',
+    titoli: 'Valore dei titoli di studio',
+    titoliAsse: 'Valore',
+    ultimo: 'Ora',
+    primo: 'All\u2019inizio',
+    serie: 'Serie',
+    legenda: 'Legenda: il punto grande \u00e8 la tua famiglia, i punti piccoli le altre; la linea \u00e8 la tua traiettoria.',
+  },
+  campi_scheda: {
+    scheda: 'Campi',
+    intro: 'Il campo \u00e8 l\u2019ambiente in cui lavora la famiglia. Ognuno pesa in modo diverso i capitali e il titolo, e il reddito dipende dal rango che hai l\u00ec, non dal valore assoluto.',
+    conta: 'Che cosa conta',
+    reddito: 'Reddito per turno',
+    famiglie: 'Famiglie',
+    stima: 'Se ci passassi',
+    qui: 'Sei qui',
+    rango: 'rango',
+    pesi: { E: 'economico', K: 'culturale', T: 'titolo', S: 'sociale' },
+    tabella: 'Confronto tra i quattro campi',
+  },
+  errore: {
+    titolo: 'Qualcosa \u00e8 andato storto',
+    testo: 'Il gioco ha incontrato un problema e non pu\u00f2 continuare da qui. La partita salvata non \u00e8 stata toccata.',
+    torna: 'Torna all\u2019inizio',
+  },
   inizio: {
     intro: 'Guidi una famiglia per tre generazioni in una societ\u00e0 di 300 famiglie. Tutto ci\u00f2 che ottieni vale in rapporto agli altri.',
     nuova: 'Nuova partita',
@@ -66,6 +105,8 @@ export const it = {
     titolo: 'Titolo di studio',
     schedaTurno: 'Turno',
     schedaStile: 'Stile di vita',
+    schedaSocieta: 'Societ\u00e0',
+    schedaCampi: 'Campi',
     cronaca: 'Cronaca',
     cronacaVuota: 'Il primo turno comincia adesso. Qui comparir\u00e0 il racconto di ci\u00f2 che cambia.',
     tempo: 'Tempo',
@@ -180,4 +221,45 @@ export function frasiCronaca(cronaca, lucidita = 0, esperto = false) {
   }
   if (frasi.length === 0) frasi.push({ id: 'calma', testo: 'Un turno tranquillo: nulla \u00e8 cambiato in modo rilevante.' });
   return frasi;
+}
+
+/** The social map in words: the text alternative of the chart. */
+export function sintesiMappa(societa) {
+  const g = societa.giocatore;
+  const frasi = [
+    `Il volume complessivo della famiglia \u00e8 ${n1(g.V)} su 100: ${percentuale(g.rango)} delle famiglie sta sotto di te.`,
+    `Sul piano cultura-economia pesa di pi\u00f9 il capitale ${g.x >= 0 ? 'economico' : 'culturale'} (scarto ${n1(Math.abs(g.x))}). ${percentuale(societa.quotaPiuCultura)} delle altre famiglie \u00e8 pi\u00f9 orientato alla cultura di te.`,
+  ];
+  const t = societa.traiettoria;
+  if (t.length > 1) {
+    const dx = t[t.length - 1].x - t[0].x;
+    const dV = t[t.length - 1].V - t[0].V;
+    frasi.push(
+      `Dall\u2019inizio la posizione \u00e8 cambiata di ${segno(dx)} sull\u2019asse cultura-economia e di ${segno(dV)} nel volume.`
+    );
+  }
+  if (societa.habitus) {
+    const h = societa.habitus;
+    const scarto = Math.hypot(h.x - g.x, h.V - g.V);
+    frasi.push(
+      `Il punto a cui la famiglia \u00e8 abituata \u00e8 a ${n1(h.x)} sull\u2019asse e a ${n1(h.V)} di volume: tra questo e la posizione reale c\u2019\u00e8 uno scarto di ${n1(scarto)}.`
+    );
+  }
+  return frasi;
+}
+
+/** Short description of the weights of a field, from the largest. */
+export function descriviPesi(pesi) {
+  return Object.entries(pesi)
+    .sort((a, b) => b[1] - a[1])
+    .map(([c, p]) => `${it.campi_scheda.pesi[c]} ${percentuale(p)}`)
+    .join(', ');
+}
+
+/** Series of a time chart in words: first value, last value, direction. */
+export function descriviSerie(nome, punti, campo, formato = n1) {
+  const primo = punti[0][campo];
+  const ultimo = punti[punti.length - 1][campo];
+  const verso = Math.abs(ultimo - primo) < 0.01 ? 'stabile' : ultimo > primo ? 'in salita' : 'in calo';
+  return `${nome}: ${formato(primo)} \u2192 ${formato(ultimo)} (${verso})`;
 }

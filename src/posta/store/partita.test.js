@@ -119,6 +119,12 @@ describe('saving', () => {
 describe('save file', () => {
   const buono = () => creaSalvataggio({ stato: creaSocieta({ seme: 'k' }), posta: 'ascesa', cronaca: [] });
 
+  test('a save with a gap in the history is accepted (old games)', () => {
+    const d = JSON.parse(esporta(buono()));
+    d.stato.storia = [null, null];
+    expect(() => importa(JSON.stringify(d))).not.toThrow();
+  });
+
   test('a good save is accepted and carries a version', () => {
     expect(buono().versione).toBe(VERSIONE);
     expect(() => valida(buono())).not.toThrow();
@@ -132,6 +138,9 @@ describe('save file', () => {
     ['turn out of range', (d) => (d.stato.turno = 31)],
     ['bad practice index', (d) => (d.stato.famiglie[0].stile[2] = 9)],
     ['no chronicle', (d) => delete d.cronaca],
+    ['history entry without arrays', (d) => (d.stato.storia[0] = {})],
+    ['history entry with a bad position', (d) => (d.stato.storia[0] = { a: Array(36).fill(0), D: Array(36).fill(0), valT: Array(5).fill(0), pos: { x: 'a', V: 1, r: 1 } })],
+    ['too long a history', (d) => (d.stato.storia = Array(40).fill(null))],
   ])('a damaged file is refused: %s', (_, guasta) => {
     const d = JSON.parse(esporta(buono()));
     guasta(d);

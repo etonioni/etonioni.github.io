@@ -58,7 +58,13 @@ export function valida(dati) {
   });
   if (!intero(s.lucidita, 0, C.socioanalisi.massimo) || typeof s.esperto !== 'boolean') no();
   if (!Array.isArray(s.rivelate) || !s.rivelate.every((i) => intero(i, 0, s.pratiche.length - 1))) no();
-  if (!Array.isArray(s.storia)) no();
+  if (!Array.isArray(s.storia) || s.storia.length > C.turni + 1) no();
+  const serieNumeri = (v, n) => Array.isArray(v) && v.length === n && v.every((x) => numero(x, -1000, 1000));
+  for (const voce of s.storia) {
+    if (voce === null) continue; // gaps in a game saved before the history existed
+    if (!voce || !serieNumeri(voce.a, s.pratiche.length) || !serieNumeri(voce.D, s.pratiche.length) || !serieNumeri(voce.valT, 5)) no();
+    if (voce.pos !== undefined && !(numero(voce.pos?.x, -1000, 1000) && numero(voce.pos?.V, -1000, 1000) && numero(voce.pos?.r, 0, 1))) no();
+  }
   if (!Array.isArray(dati.cronaca)) no();
   return dati;
 }

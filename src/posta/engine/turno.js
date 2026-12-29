@@ -147,7 +147,16 @@ export function risolviTurnoInPlace(stato, scelte = null, cronaca = null) {
   const hK0 = famiglie.map((f) => f.hK);
   const redditi = d.reddito.slice();
   // History for the trends shown to a lucid player (also read by the final balance).
-  stato.storia[stato.turno] = { a: d.a, D: d.D, valT: d.valT };
+  stato.storia[stato.turno] = {
+    a: d.a,
+    D: d.D,
+    valT: d.valT,
+    pos: {
+      x: famiglie[stato.giocatore].E - famiglie[stato.giocatore].K,
+      V: d.V[stato.giocatore],
+      r: d.r[stato.giocatore],
+    },
+  };
   const giocatore = famiglie[stato.giocatore];
   const prima = cronaca ? { E: giocatore.E, K: giocatore.K, S: giocatore.S } : null;
 
