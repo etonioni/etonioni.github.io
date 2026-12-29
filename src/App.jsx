@@ -13,10 +13,13 @@ import {
   SideNavLink,
   SkipToContent,
 } from '@carbon/react';
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Carbon, Download, Email } from '@carbon/icons-react';
 import { contact, download, profile } from './content.js';
 import { linkTo, usePath } from './router.js';
+
+// The game is a separate chunk: it loads only when /posta is opened.
+const Posta = lazy(() => import('./posta/Posta.jsx'));
 
 function Home() {
   return (
@@ -83,9 +86,18 @@ function ContactPage() {
   );
 }
 
+function PostaPage() {
+  return (
+    <Suspense fallback={<Page title="Posta">Loading…</Page>}>
+      <Posta />
+    </Suspense>
+  );
+}
+
 // Every path here also needs an HTML file in dist/: see scripts/pages.js.
 const PAGES = [
   { path: '/tools', label: 'Tools', component: ToolsPage },
+  { path: '/posta', label: 'Posta', component: PostaPage },
   { path: '/contact', label: 'Contact', component: ContactPage },
 ];
 

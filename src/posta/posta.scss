@@ -1,0 +1,9 @@
+// Styles of the game page (/posta). Loaded only with the lazy chunk, so the
+// home page and the other pages do not pay for them. Every class starts with
+// "posta-": nothing here may change the rest of the site.
+// Carbon component styles used by the game are added here when the first
+// component needs them (see spec/SPEC-github-game1.md, section 9).
+
+.posta-page {
+  padding-block: 2rem;
+}

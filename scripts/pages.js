@@ -9,6 +9,7 @@ const pages = [
   { file: 'tools.html', title: 'Tools' },
   // Old address of Tools: the app moves it to /tools (see src/router.js).
   { file: 'download.html', title: 'Tools' },
+  { file: 'posta.html', title: 'Posta' },
   { file: 'contact.html', title: 'Contact' },
 ];
 
