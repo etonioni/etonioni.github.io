@@ -29,7 +29,7 @@ const Guida = lazy(() => import('./posta/Guida.jsx'));
 function Home({ lingua }) {
   return (
     <header className="hero">
-      <Grid>
+      <Grid className="hero__art">
         <Column sm={4} md={8} lg={16}>
           <h1 className="hero__name">
             <span className="visually-hidden">{profile.site}</span>
@@ -37,6 +37,10 @@ function Home({ lingua }) {
               {profile.asciiArt}
             </pre>
           </h1>
+        </Column>
+      </Grid>
+      <Grid>
+        <Column sm={4} md={8} lg={16}>
           <p className="hero__tagline">{SITO[lingua].sottotitolo}</p>
         </Column>
       </Grid>

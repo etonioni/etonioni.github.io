@@ -111,13 +111,18 @@ $hero-tagline: 6rem;
 // Lines in profile.asciiArt (content.js): update it if the drawing changes.
 $ascii-art-lines: 21;
 
-// The home page is only the drawing: it fills the space between header and
-// footer, centred vertically.
+// The home page is the drawing and a line of text: it fills the space between
+// header and footer. The drawing is centred in the room left, the line sits at the
+// bottom, just above the footer.
 .hero {
   display: grid;
   flex: 1;
-  align-content: center;
+  grid-template-rows: 1fr auto;
   padding-block: $hero-gap;
+}
+
+.hero__art {
+  align-self: center;
 }
 
 .hero__name {
@@ -128,7 +133,7 @@ $ascii-art-lines: 21;
 
 // ASCII seascape in place of the name, as wide as the page content.
 .hero__tagline {
-  margin: $spacing-05 0 0;
+  margin: 0;
   font-family: $plex-mono;
   font-size: clamp(1.125rem, 2.4vw, 1.75rem);
   font-weight: 600;
