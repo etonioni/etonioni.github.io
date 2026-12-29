@@ -7,6 +7,7 @@ by `.github/workflows/deploy.yml`. Site copy is in English.
 
 - `npm run dev`: development server
 - `npm test -- --run`: tests (Vitest), also run by the deploy workflow
+- `npm run bilanciamento`: reproduces the balance tables of the game spec (`-- --rapido` for a quick run)
 - `npm run build`: build, then `scripts/pages.js` writes one HTML copy per page
 - Install with `IBM_TELEMETRY_DISABLED=true`: Carbon packages ship an IBM telemetry script
 

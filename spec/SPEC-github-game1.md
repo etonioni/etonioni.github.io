@@ -228,6 +228,8 @@ Non cambia campo e non usa riconversioni, eventi o Socioanalisi. Questo stesso c
    - `pE += 0,10·(media di hE di chi la segue − pE)`, e lo stesso per pK con hK
 7. Ricalcolare diffusione, valori distintivi, valore dei titoli, volumi e ranghi.
 
+**Chiarimenti emersi nella tappa 2.** Al punto 4 il reddito, i valori distintivi e il prestigio usano i ranghi e i valori calcolati a inizio turno, gli stessi del punto 3 (la lettura opposta, con ranghi ricalcolati dopo le azioni, non è stata provata: con questa le tabelle del paragrafo 10 si riproducono). Al punto 6 i seguaci di una pratica sono quelli dopo i punti 1-3, mentre i valori di V e di habitus sono quelli di inizio turno. Chi cambia campo usa per il reddito del turno il rango stimato nel nuovo campo.
+
 Il punto 6 produce la divulgazione: quando una pratica attira famiglie di origine più bassa si fa più accessibile, si diffonde e perde valore, e chi la seguiva per primo si sposta altrove.
 
 ### 4.10 Passaggio di generazione

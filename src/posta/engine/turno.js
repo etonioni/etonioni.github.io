@@ -1,0 +1,198 @@
+// Resolution of a turn (spec 4.9). `risolviTurno` is pure: it never modifies its
+// arguments. `risolviTurnoInPlace` is the same code on a state you own, for
+// simulations that play thousands of turns.
+import { CONFIG as C, NOMI_AZIONI } from './config.js';
+import { creaRng } from './rng.js';
+import { calcolaDerivati, redditoStimato } from './derivati.js';
+import {
+  acquistabile,
+  costoTempoPratica,
+  distanza,
+  etichetta,
+  tempoDisponibile,
+} from './pratiche.js';
+import { applicaAzione, eseguiPilota, riconsidera } from './azioni.js';
+import { passaggioGenerazione } from './generazione.js';
+
+const limita = (x) => Math.min(100, Math.max(0, x));
+
+/**
+ * @typedef {Object} Scelte choices of the player for one turn
+ * @property {{lavoro?: number, cultura?: number, relazioni?: number, figli?: number}} [azioni]
+ *   time points on each base action
+ * @property {{ambito: number, tipo: number}} [cambiaPratica] once per turn
+ * @property {number} [cambiaCampo] field index, once every 5 turns
+ */
+
+/** Time spent by a set of choices, or throws an Error with a key. */
+export function validaScelte(stato, d, scelte) {
+  const f = stato.famiglie[stato.giocatore];
+  const turno = stato.turno + 1;
+  let speso = 0;
+  for (const nome of NOMI_AZIONI) {
+    const n = scelte.azioni?.[nome] ?? 0;
+    if (!Number.isInteger(n) || n < 0) throw new Error('azioni-non-valide');
+    speso += n;
+  }
+  if (scelte.cambiaCampo !== undefined) {
+    if (scelte.cambiaCampo === f.campo || !C.campi[scelte.cambiaCampo]) throw new Error('campo-non-valido');
+    if (turno - f.ultimoCambioCampo < C.cambioCampo.ogniTurni) throw new Error('campo-troppo-presto');
+    speso += C.cambioCampo.tempo;
+  }
+  if (scelte.cambiaPratica) {
+    const { ambito, tipo } = scelte.cambiaPratica;
+    const p = stato.pratiche[ambito * C.tipiPerAmbito + tipo];
+    if (!p || !p.attiva) throw new Error('pratica-non-attiva');
+    if (f.stile[ambito] === tipo) throw new Error('pratica-gia-adottata');
+    const et = etichetta(p, f);
+    if (et === 'nascosta') throw new Error('pratica-non-disponibile');
+    if (!acquistabile(p, f.E)) throw new Error('pratica-non-acquistabile');
+    speso += costoTempoPratica(et);
+  }
+  const disponibile = tempoDisponibile(f.E);
+  if (speso > disponibile) throw new Error('tempo-superato');
+  return { speso, disponibile };
+}
+
+// Validated by validaScelte before the turn starts.
+function applicaScelte(stato, f, scelte, d, redditi, cronaca) {
+  if (scelte.cambiaCampo !== undefined) {
+    redditi[f.id] = redditoStimato(stato, d, f, scelte.cambiaCampo).reddito;
+    f.campo = scelte.cambiaCampo;
+    f.ultimoCambioCampo = stato.turno;
+    cronaca?.push({ k: 'cambioCampo', campo: f.campo });
+  }
+  if (scelte.cambiaPratica) {
+    const { ambito, tipo } = scelte.cambiaPratica;
+    f.stile[ambito] = tipo;
+    cronaca?.push({ k: 'cambioPratica', ambito, tipo });
+  }
+  for (const nome of NOMI_AZIONI) {
+    const n = scelte.azioni?.[nome] ?? 0;
+    for (let i = 0; i < n; i++) applicaAzione(f, nome, i);
+  }
+}
+
+function attivaAvanguardie(stato, d, cronaca) {
+  const av = C.avanguardia;
+  for (let amb = 0; amb < C.ambiti; amb++) {
+    if (stato.turno !== av.primoTurno + av.ogni * amb) continue;
+    const p = stato.pratiche[amb * C.tipiPerAmbito + (C.tipiPerAmbito - 1)];
+    p.attiva = true;
+    const vicine = stato.famiglie
+      .filter((f) => f.id !== stato.giocatore && d.r[f.id] > av.rangoMin)
+      .map((f) => ({ id: f.id, dist: distanza(p.pE, p.pK, f.hE, f.hK) }))
+      .sort((x, y) => x.dist - y.dist || x.id - y.id)
+      .slice(0, av.famiglie);
+    for (const { id } of vicine) stato.famiglie[id].stile[amb] = C.tipiPerAmbito - 1;
+    cronaca?.push({ k: 'avanguardia', ambito: amb });
+  }
+}
+
+function chiave(stato, f, parte) {
+  const base = `${stato.seme}|t${stato.turno}|f${f.id}|${parte}`;
+  return f.id === stato.giocatore ? `${base}|v${stato.variante}` : base;
+}
+
+/**
+ * Resolves one turn on `stato`, which is modified. `scelte` are the player's
+ * choices; without them the player's family follows the autopilot.
+ * @returns {object[]|undefined} the chronicle, if `cronaca` is true
+ */
+export function risolviTurnoInPlace(stato, scelte = null, cronaca = null) {
+  const { famiglie, pratiche } = stato;
+  const T = C.turno;
+
+  // Values of the previous turn, used by every family during this one.
+  const d = calcolaDerivati(stato);
+  const hE0 = famiglie.map((f) => f.hE);
+  const hK0 = famiglie.map((f) => f.hK);
+  const redditi = d.reddito.slice();
+  const giocatore = famiglie[stato.giocatore];
+  const prima = cronaca ? { E: giocatore.E, K: giocatore.K, S: giocatore.S } : null;
+
+  // Invalid choices are refused before anything changes.
+  if (scelte) validaScelte(stato, d, scelte);
+
+  // 1. Turn and avant-gardes.
+  stato.turno += 1;
+  attivaAvanguardie(stato, d, cronaca);
+
+  // 3. Actions of every family (2, delayed effects and events, comes later).
+  for (const f of famiglie) {
+    if (f.id === stato.giocatore && scelte) {
+      applicaScelte(stato, f, scelte, d, redditi, cronaca);
+    } else {
+      const rng = creaRng(chiave(stato, f, 'a'));
+      eseguiPilota(f, rng);
+      riconsidera(f, stato, d, rng);
+    }
+  }
+
+  // 4. Income, culture, prestige and habitus.
+  for (const f of famiglie) {
+    let costi = 0;
+    let incrementoK = 0;
+    let prestigio = 0;
+    for (let amb = 0; amb < C.ambiti; amb++) {
+      const i = amb * C.tipiPerAmbito + f.stile[amb];
+      const p = pratiche[i];
+      costi += p.c;
+      const dist = distanza(p.pE, p.pK, f.hE, f.hK);
+      incrementoK += T.guadagnoK * (p.pK / 100) * (T.baseK + T.pesoHabitusK * Math.max(0, 1 - dist / C.distanza.nonPerNoi));
+      prestigio += d.D[i];
+    }
+    prestigio /= C.ambiti;
+    f.E += redditi[f.id] - T.speseFisse - T.assorbimentoE * f.E - T.costoPratiche * costi;
+    f.K += incrementoK - T.decadimentoK * f.K;
+    f.S += T.prestigioS * prestigio + T.baseS - T.decadimentoS * f.S;
+    f.E = limita(f.E);
+    f.K = limita(f.K);
+    f.S = limita(f.S);
+    f.hE += T.habitus * (f.E - f.hE);
+    f.hK += T.habitus * (f.K - f.hK);
+  }
+
+  // 5. Generational handover.
+  for (const f of famiglie) {
+    if ((stato.turno + f.fase) % C.ogniGenerazione !== 0) continue;
+    const esito = passaggioGenerazione(f, stato.turno, creaRng(chiave(stato, f, 'g')));
+    if (f.id === stato.giocatore) cronaca?.push({ k: 'generazione', ...esito });
+  }
+
+  // 6. Practices drift toward the families that follow them (averages of the
+  //    end of the previous turn).
+  const somme = pratiche.map(() => ({ n: 0, V: 0, hE: 0, hK: 0 }));
+  for (const f of famiglie) {
+    for (let amb = 0; amb < C.ambiti; amb++) {
+      const s = somme[amb * C.tipiPerAmbito + f.stile[amb]];
+      s.n++;
+      s.V += d.V[f.id] / 100;
+      s.hE += hE0[f.id];
+      s.hK += hK0[f.id];
+    }
+  }
+  pratiche.forEach((p, i) => {
+    const s = somme[i];
+    if (s.n === 0) return;
+    p.L += T.aggLegittimita * (s.V / s.n - p.L);
+    p.pE += T.aggPosizione * (s.hE / s.n - p.pE);
+    p.pK += T.aggPosizione * (s.hK / s.n - p.pK);
+  });
+
+  if (cronaca) {
+    for (const c of ['E', 'K', 'S']) cronaca.push({ k: 'variazione', capitale: c, da: prima[c], a: giocatore[c] });
+  }
+}
+
+/**
+ * Pure version: returns a new state and the chronicle, leaving `stato` untouched.
+ * @param {object} stato
+ * @param {Scelte|null} [scelte]
+ */
+export function risolviTurno(stato, scelte = null) {
+  const nuovo = structuredClone(stato);
+  const cronaca = [];
+  risolviTurnoInPlace(nuovo, scelte, cronaca);
+  return { stato: nuovo, cronaca };
+}

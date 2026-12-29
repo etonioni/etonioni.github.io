@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build && node scripts/pages.js",
     "preview": "vite preview",
-    "test": "vitest"
+    "test": "vitest",
+    "bilanciamento": "node scripts/bilanciamento.mjs"
   },
   "dependencies": {
     "@carbon/charts": "^1.27.28",

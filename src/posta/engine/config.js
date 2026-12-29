@@ -1,0 +1,98 @@
+// Every coefficient of the rules lives here (spec 4). They are game choices, not
+// empirical data. After changing one, run `npm run bilanciamento` and note why
+// at the bottom of this file ("Registro delle modifiche").
+
+export const CONFIG = {
+  turni: 30,
+  ogniGenerazione: 10,
+  rumoreCapitali: 5, // iniziale, per le famiglie simulate: 5 * n
+  rumorePratiche: 4, // posizione delle pratiche A-E: 4 * n
+  tipiPerAmbito: 6,
+  ambiti: 6,
+
+  // Volume sociale V = E, K, S e valore del titolo (4.3)
+  volume: { E: 0.35, K: 0.3, S: 0.2, T: 0.15 },
+
+  // Campi: pesi della forza Q e reddito (4.4)
+  campi: [
+    { id: 'impresa', E: 0.5, K: 0.05, T: 0.15, S: 0.3, redMin: 3, redMax: 24 },
+    { id: 'istituzioni', E: 0.05, K: 0.35, T: 0.45, S: 0.15, redMin: 4, redMax: 12 },
+    { id: 'arte', E: 0.15, K: 0.5, T: 0.1, S: 0.25, redMin: 1, redMax: 11 },
+    { id: 'mestieri', E: 0.25, K: 0.1, T: 0.15, S: 0.5, redMin: 3, redMax: 9 },
+  ],
+  esponenteReddito: 1.5,
+
+  // Percezione delle pratiche (4.5)
+  distanza: { naturale: 0.22, nonPerNoi: 0.42 },
+  costoTempo: { naturale: 1, nonPerNoi: 2, sotto: 2 },
+  acquistabile: { base: 0.25, perE: 1 / 40 },
+  sogliaDiffusione: 0.25, // oltre questa quota una pratica non distingue piu
+  avanguardia: { primoTurno: 4, ogni: 4, famiglie: 6, rangoMin: 0.8, legittimita: 0.6 },
+  rumoreStileIniziale: 0.1,
+
+  // Azioni (4.6)
+  tempo: { base: 4, perE: 34 },
+  rendimento: [1, 0.8, 0.6, 0.45, 0.35, 0.25, 0.25],
+  azioni: {
+    lavoro: 1.6,
+    cultura: 1.4,
+    culturaBase: 0.5,
+    relazioni: 1.8,
+    relazioniBaseS: 0.6,
+    relazioniDivisoreS: 125,
+    figli: 7,
+    costoE: 0.3, // relazioni e figli
+  },
+  cambioCampo: { tempo: 3, ogniTurni: 5 },
+
+  // Famiglie simulate (4.8)
+  pilota: {
+    pesoCulturaExtra: 0.1,
+    pesoFigli: 0.3,
+    probRiconsidera: 0.35,
+    kDistanza: 6,
+    kDistintivo: 8,
+  },
+
+  // Risoluzione del turno (4.9)
+  turno: {
+    speseFisse: 1.5,
+    assorbimentoE: 0.115,
+    costoPratiche: 0.35,
+    guadagnoK: 0.7,
+    baseK: 0.4,
+    pesoHabitusK: 0.6,
+    decadimentoK: 0.045,
+    prestigioS: 6,
+    baseS: 0.8,
+    decadimentoS: 0.06,
+    habitus: 0.06,
+    aggLegittimita: 0.2,
+    aggPosizione: 0.1,
+  },
+
+  // Passaggio di generazione (4.10)
+  generazione: {
+    pesoK: 0.55,
+    pesoE: 0.15,
+    pesoInv: 0.3,
+    rumore: 8,
+    soglie: [34, 50, 66, 82],
+    riduzionePerTurno: 0.3,
+    E: 0.85,
+    K: 0.6,
+    KInv: 0.25,
+    KInvBase: 0.4,
+    KInvK: 0.6,
+    S: 0.7,
+    habitusVecchio: 0.8,
+    habitusNuovo: 0.2,
+  },
+};
+
+export const NOMI_AZIONI = ['lavoro', 'cultura', 'relazioni', 'figli'];
+
+/*
+ * Registro delle modifiche ai coefficienti
+ * (nessuna per ora: valori della specifica, versione 1.1)
+ */
