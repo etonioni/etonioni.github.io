@@ -2,25 +2,26 @@
 // responses are not shown: the player chooses by what the response says.
 import { Button, Modal } from '@carbon/react';
 import { usaPartita } from '../../store/partita.js';
-import { it } from '../../testi/it.js';
+import { tx } from '../../testi/index.js';
 
 export default function EventoDialogo({ evento }) {
   const { eventoAperto, rispondiEvento, chiudiEvento } = usaPartita();
   if (!evento) return null;
+  const testi = tx.eventi[evento.id];
   return (
     <Modal
       open={eventoAperto}
       passiveModal
-      modalLabel={it.evento.titolo}
-      closeButtonLabel={it.chiudi}
-      modalHeading={evento.titolo}
+      modalLabel={tx.evento.titolo}
+      closeButtonLabel={tx.chiudi}
+      modalHeading={testi.titolo}
       onRequestClose={chiudiEvento}
       size="sm"
     >
-      <p className="prose">{evento.testo}</p>
-      <p className="posta-aiuto">{it.evento.istruzione}</p>
+      <p className="prose">{testi.testo}</p>
+      <p className="posta-aiuto">{tx.evento.istruzione}</p>
       <ul className="posta-risposte">
-        {evento.risposte.map((testo, i) => (
+        {testi.risposte.map(({ testo }, i) => (
           <li key={testo}>
             <Button kind="tertiary" size="lg" className="posta-risposta" onClick={() => rispondiEvento(i)}>
               {testo}
@@ -30,7 +31,7 @@ export default function EventoDialogo({ evento }) {
       </ul>
       <p className="posta-aiuto">
         <button type="button" className="posta-link" onClick={chiudiEvento}>
-          {it.evento.dopo}
+          {tx.evento.dopo}
         </button>
       </p>
     </Modal>

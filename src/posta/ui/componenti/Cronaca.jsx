@@ -1,12 +1,12 @@
-import { frasiCronaca, it } from '../../testi/it.js';
+import { frasiCronaca, tx } from '../../testi/index.js';
 
 export default function Cronaca({ cronaca, lucidita, esperto }) {
   const frasi = cronaca.length ? frasiCronaca(cronaca, lucidita, esperto) : [];
   return (
-    <aside className="posta-cronaca" aria-label={it.partita.cronaca}>
-      <h2 className="card__title">{it.partita.cronaca}</h2>
+    <aside className="posta-cronaca" aria-label={tx.partita.cronaca}>
+      <h2 className="card__title">{tx.partita.cronaca}</h2>
       {frasi.length === 0 ? (
-        <p className="posta-aiuto">{it.partita.cronacaVuota}</p>
+        <p className="posta-aiuto">{tx.partita.cronacaVuota}</p>
       ) : (
         <ul aria-live="polite">
           {frasi.map((f) => (

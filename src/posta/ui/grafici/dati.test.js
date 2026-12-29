@@ -3,7 +3,7 @@ import { creaSocieta } from '../../engine/init.js';
 import { risolviTurno } from '../../engine/turno.js';
 import { vistaGiocatore } from '../../engine/vista.js';
 import { datiLinee, datiMappa, GRUPPI, opzioniLinee, opzioniMappa } from './dati.js';
-import { descriviPesi, descriviSerie, sintesiMappa } from '../../testi/it.js';
+import { descriviPesi, descriviSerie, sintesiMappa } from '../../testi/index.js';
 
 function partita(turni, opzioni = {}) {
   let s = creaSocieta({ seme: 'mappa', origine: 'operai', variante: 'normale', ...opzioni });
@@ -48,7 +48,7 @@ describe('social map', () => {
 
   test('every group of the map has a colour', () => {
     const o = opzioniMappa({ tema: 'white', ridotto: false });
-    for (const g of Object.values(GRUPPI)) expect(o.color.scale[g]).toBeTruthy();
+    for (const g of ['altre', 'tu', 'traiettoria', 'habitus'].map((k) => GRUPPI[k])) expect(o.color.scale[g]).toBeTruthy();
   });
 });
 

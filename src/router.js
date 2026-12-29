@@ -1,15 +1,12 @@
-// Minimal client-side router: three pages do not need a library.
+// Minimal client-side router: a few pages do not need a library.
 // Links change the URL with the History API, without reloading the page.
 import { useEffect, useState } from 'react';
+import { normalizza } from './i18n/pagine.js';
 
 const NAVIGATE = 'navigate';
 
-// '/posta/' and '/posta.html' (how GitHub Pages may serve it) both become '/posta'.
-function normalize(pathname) {
-  const path = pathname.replace(/\.html$/, '').replace(/\/+$/, '');
-  if (path === '' || path === '/index') return '/';
-  return path;
-}
+// '/it/gioco/' and '/it/gioco.html' (how GitHub Pages may serve it) become '/it/gioco'.
+const normalize = normalizza;
 
 export function usePath() {
   const [path, setPath] = useState(() => normalize(window.location.pathname));
@@ -25,6 +22,14 @@ export function usePath() {
   }, []);
 
   return path;
+}
+
+/** Changes the address without adding a step to the history (redirects). */
+export function sostituisci(to) {
+  if (to !== window.location.pathname) {
+    window.history.replaceState(null, '', to);
+    window.dispatchEvent(new Event(NAVIGATE));
+  }
 }
 
 export function navigate(to) {

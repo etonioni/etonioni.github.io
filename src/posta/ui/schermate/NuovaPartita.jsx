@@ -3,7 +3,7 @@ import { Button, RadioButton, RadioButtonGroup, TextInput } from '@carbon/react'
 import { usaPartita } from '../../store/partita.js';
 import { ORIGINI } from '../../data/origini.js';
 import { POSTE } from '../../data/poste.js';
-import { it } from '../../testi/it.js';
+import { tx } from '../../testi/index.js';
 
 export default function NuovaPartita() {
   const { nuovaPartita, vaiA } = usaPartita();
@@ -19,31 +19,31 @@ export default function NuovaPartita() {
         nuovaPartita({ origine, posta, codice });
       }}
     >
-      <h2 className="card__title">{it.nuova.titolo}</h2>
+      <h2 className="card__title">{tx.nuova.titolo}</h2>
 
-      <RadioButtonGroup legendText={it.nuova.origine} name="origine" valueSelected={origine} onChange={setOrigine} orientation="vertical">
+      <RadioButtonGroup legendText={tx.nuova.origine} name="origine" valueSelected={origine} onChange={setOrigine} orientation="vertical">
         {ORIGINI.map((o) => (
-          <RadioButton key={o.id} id={`origine-${o.id}`} value={o.id} labelText={`${it.origini[o.id].nome}. ${it.origini[o.id].testo}`} />
+          <RadioButton key={o.id} id={`origine-${o.id}`} value={o.id} labelText={`${tx.origini[o.id].nome}. ${tx.origini[o.id].testo}`} />
         ))}
       </RadioButtonGroup>
 
       <RadioButtonGroup
-        legendText={it.nuova.posta}
-        helperText={it.nuova.postaAiuto}
+        legendText={tx.nuova.posta}
+        helperText={tx.nuova.postaAiuto}
         name="posta"
         valueSelected={posta}
         onChange={setPosta}
         orientation="vertical"
       >
         {POSTE.map((p) => (
-          <RadioButton key={p.id} id={`posta-${p.id}`} value={p.id} labelText={`${p.nome}. ${p.descrizione}`} />
+          <RadioButton key={p.id} id={`posta-${p.id}`} value={p.id} labelText={`${tx.poste[p.id].nome}. ${tx.poste[p.id].descrizione}`} />
         ))}
       </RadioButtonGroup>
 
       <TextInput
         id="codice-societa"
-        labelText={it.nuova.codice}
-        helperText={it.nuova.codiceAiuto}
+        labelText={tx.nuova.codice}
+        helperText={tx.nuova.codiceAiuto}
         value={codice}
         maxLength={12}
         onChange={(e) => setCodice(e.target.value)}
@@ -51,10 +51,10 @@ export default function NuovaPartita() {
 
       <div className="posta-azioni">
         <Button type="submit" kind="primary">
-          {it.nuova.inizia}
+          {tx.nuova.inizia}
         </Button>
         <Button kind="secondary" onClick={() => vaiA('inizio')}>
-          {it.nuova.indietro}
+          {tx.nuova.indietro}
         </Button>
       </div>
     </form>

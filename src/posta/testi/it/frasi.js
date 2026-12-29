@@ -1,11 +1,9 @@
 // One sentence per practice and per label, in the voice of the family: how a
 // practice feels from where the family stands. They describe distance, they do
 // not judge: no taste and no class is ridiculed (spec 2, constraint 2).
-// Order inside each area: types A, B, C, D, E, F (as in data/pratiche.js).
+// Order inside each area: types A, B, C, D, E, F (as in the `pratiche` names of the bundle).
 // n = naturale, u = non per noi (towards the top), s = sotto di noi.
-import { AMBITI, NOMI } from '../data/pratiche.js';
-
-const FRASI = {
+export default {
   cibo: [
     { n: 'La domenica si mangia tutti insieme, da sempre.', u: 'Tanto tempo a tavola, per noi, sarebbe un lusso.', s: 'Ci siamo lasciati alle spalle quelle tavolate.' },
     { n: 'Comodo, veloce, e il sabato \u00e8 sacro.', u: 'Ci sembra una comodit\u00e0 che non fa per noi.', s: 'Non \u00e8 pi\u00f9 il nostro modo di mangiare.' },
@@ -55,16 +53,3 @@ const FRASI = {
     { n: '\u00c8 il posto dove stiamo bene.', u: 'Non capiamo ancora che cosa si cerchi l\u00ec.', s: 'Una scena che ci ha gi\u00e0 stancato.' },
   ],
 };
-
-const CHIAVI = { naturale: 'n', nonPerNoi: 'u', sotto: 's' };
-
-/** Sentence for a practice (by name) and a label, or null. */
-export function fraseDi(nome, etichetta) {
-  const chiave = CHIAVI[etichetta];
-  if (!chiave) return null;
-  for (const ambito of AMBITI) {
-    const t = NOMI[ambito].indexOf(nome);
-    if (t >= 0) return FRASI[ambito][t][chiave];
-  }
-  return null;
-}

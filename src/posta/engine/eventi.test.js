@@ -6,7 +6,7 @@ import { eventoDelTurno, eventiPossibili, soddisfa } from './eventi.js';
 import { vistaGiocatore } from './vista.js';
 import { EVENTI } from '../data/eventi.js';
 import { ORIGINI } from '../data/origini.js';
-import { frasiCronaca } from '../testi/it.js';
+import { BUNDLE, frasiCronaca } from '../testi/index.js';
 
 const giocatore = (s) => s.famiglie[s.giocatore];
 const CAPITALI = ['E', 'K', 'S'];
@@ -16,7 +16,6 @@ describe('events as data', () => {
     expect(EVENTI.length).toBeGreaterThanOrEqual(16);
     expect(new Set(EVENTI.map((e) => e.id)).size).toBe(EVENTI.length);
     for (const e of EVENTI) {
-      expect(e.titolo && e.testo).toBeTruthy();
       expect(e.risposte.length).toBeGreaterThanOrEqual(2);
       expect(e.risposte.length).toBeLessThanOrEqual(3);
     }
@@ -40,8 +39,6 @@ describe('events as data', () => {
     for (const e of EVENTI) {
       for (const r of e.risposte) {
         expect(Boolean(r.requisito)).toBe(Boolean(r.altrimenti));
-        expect(Boolean(r.requisito)).toBe(Boolean(r.esitoAltrimenti));
-        expect(r.testo && r.esito).toBeTruthy();
       }
     }
   });
@@ -175,18 +172,18 @@ describe('answering', () => {
     const { s, e } = conEvento();
     const { cronaca } = risolviTurno(s, { eventoRisposta: 0 });
     const frasi = frasiCronaca(cronaca);
-    expect(frasi.some((f) => f.testo.includes(e.titolo))).toBe(true);
+    expect(frasi.some((f) => f.testo.includes(BUNDLE.it.eventi[e.id].titolo))).toBe(true);
   });
 });
 
 describe('what the player may see of an event', () => {
-  test('the view has title, text and the words of the responses, nothing else', () => {
+  test('the view says which event and how many responses, never words, requirements or effects', () => {
     for (let i = 0; i < 100; i++) {
       let s = creaSocieta({ seme: `vis${i}`, origine: 'operai' });
       for (let t = 0; t < 10; t++) {
         const v = vistaGiocatore(s);
         if (v.evento) {
-          expect(Object.keys(v.evento).sort()).toEqual(['id', 'risposte', 'testo', 'titolo']);
+          expect(Object.keys(v.evento).sort()).toEqual(['id', 'numeroRisposte']);
           const testo = JSON.stringify(v);
           expect(testo).not.toMatch(/requisito|altrimenti|effetti|esito/);
           return;

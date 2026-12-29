@@ -1,5 +1,5 @@
 import { InlineNotification } from '@carbon/react';
-import { it } from '../../testi/it.js';
+import { tx } from '../../testi/index.js';
 
 export default function Errore({ chiave, onClose }) {
   if (!chiave) return null;
@@ -9,7 +9,7 @@ export default function Errore({ chiave, onClose }) {
       lowContrast
       hideCloseButton={!onClose}
       onCloseButtonClick={onClose}
-      title={it.salvataggio.errori[chiave] ?? it.salvataggio.errori['file-non-valido']}
+      title={tx.salvataggio.errori[chiave] ?? tx.salvataggio.errori['file-non-valido']}
     />
   );
 }

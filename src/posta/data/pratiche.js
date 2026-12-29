@@ -1,4 +1,4 @@
-// Practices: six areas, six types each (spec 4.5 and 6). Names are provisional.
+// Practices: six areas, six types each (spec 4.5 and 6).
 // Practice index = area * 6 + type (types A..E active from the start, F is the
 // avant-garde that appears later).
 
@@ -14,29 +14,15 @@ export const TIPI = [
   { id: 'F', pE: 68, pK: 72, c: 1.2 },
 ];
 
-export const NOMI = {
-  cibo: [
-    'Pranzo abbondante in famiglia', 'Piatti pronti e pizza del sabato', 'Grigliata con molti invitati',
-    'Cucina etnica fatta in casa', 'Ristorante rinomato', 'Fermentazioni e vini naturali',
-  ],
-  musica: [
-    'Canzoni alla radio', 'Festival in televisione', 'Grandi concerti negli stadi',
-    'Jazz e musica da camera', 'Prima all\u2019opera', 'Elettronica sperimentale',
-  ],
-  sport: [
-    'Calcetto con gli amici', 'Palestra di zona', 'Moto e motori',
-    'Escursionismo', 'Vela e golf', 'Arrampicata su vie remote',
-  ],
-  casa: [
-    'Mobili solidi e pratici', 'Arredo in serie coordinato', 'Salotto importante e grande schermo',
-    'Libri ovunque e mobili usati', 'Antiquariato e architetto', 'Spazi quasi vuoti, pezzi d\u2019autore',
-  ],
-  vacanze: [
-    'Dai parenti', 'Campeggio al mare', 'Villaggio tutto incluso',
-    'Citt\u00e0 d\u2019arte in treno', 'Casa di propriet\u00e0 in montagna', 'Residenza in un borgo abbandonato',
-  ],
-  cultura: [
-    'Settimanali e cruciverba', 'Bestseller', 'Parchi a tema e grandi eventi',
-    'Saggi e cinema d\u2019autore', 'Mostre su invito', 'Performance in spazi occupati',
-  ],
+// Language-neutral identifier of each practice, in the order of the types. The view
+// of the player carries this and never the number of the type (spec 4.5); the names
+// in testi/<lingua>/index.js (`pratiche`) and the sentences (`frasi`) follow the same
+// order, and a test checks that every language has them all.
+export const VOCI = {
+  cibo: ['family-lunch', 'takeaway-pizza', 'barbecue', 'world-cuisine', 'fine-dining', 'fermentation'],
+  musica: ['radio', 'tv-festival', 'stadium', 'jazz', 'opera', 'electronic'],
+  sport: ['five-a-side', 'gym', 'motorbikes', 'hiking', 'sailing-golf', 'climbing'],
+  casa: ['practical', 'flat-pack', 'grand-living-room', 'books', 'antiques', 'minimal-design'],
+  vacanze: ['relatives', 'camping', 'resort', 'art-cities', 'mountain-house', 'abandoned-village'],
+  cultura: ['crosswords', 'bestsellers', 'theme-parks', 'essays-cinema', 'exhibitions', 'squats'],
 };

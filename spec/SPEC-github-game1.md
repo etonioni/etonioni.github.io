@@ -365,7 +365,7 @@ Il gioco non è un'applicazione a sé: è una pagina di `tonio.work`, cioè di q
 - Indirizzo: `/posta`. Il router del sito (`src/router.js`) non cambia.
 - Si aggiunge una voce a `PAGES` in `src/App.jsx` e una riga a `scripts/pages.js`, altrimenti il link diretto e il ricaricamento della pagina danno errore su GitHub Pages. Le due liste vanno tenute allineate, come dice il commento già presente nei file.
 - La pagina si carica con `React.lazy` e `Suspense`: motore, grafici e testi finiscono in un blocco separato, e la home e le altre pagine non diventano più pesanti.
-- Il sito è in inglese e il gioco in italiano: il contenitore del gioco porta `lang="it"`. Il resto del sito non cambia.
+- Il sito e il gioco sono bilingui (italiano e inglese), con un prefisso di lingua nell'indirizzo: `/it/gioco`, `/en/game`. Il codice non contiene testi: stanno in `src/posta/testi/<lingua>/`.
 - Le schermate del gioco sono uno stato dell'applicazione, non indirizzi. L'unico indirizzo nuovo è `/posta`.
 - Il gioco non modifica gli stili globali del sito. I suoi stili stanno in `src/posta/posta.scss`, importato solo dalla pagina caricata in differita, con classi che iniziano per `posta-`.
 
@@ -562,4 +562,4 @@ Nessuna blocca l'inizio dei lavori.
 2. **Ambientazione.** Deciso: Italia contemporanea.
 3. **Licenza.** Aperta: il repository non ne ha una. Proposta in discussione (codice e contenuti con licenze diverse), da scegliere prima di rendere pubblico il codice del gioco.
 4. **ESLint e Prettier.** Deciso: non servono, né ora né nella tappa 8.
-5. **Lingua.** Il gioco è solo in italiano dentro un sito in inglese. Se si vuole la versione inglese, è una modifica da pianificare a parte (i testi sono già separati dal codice).
+5. **Lingua.** Deciso: sito e gioco in italiano e inglese, indirizzi `/it/…` e `/en/…`; la scelta si ricorda nel browser.

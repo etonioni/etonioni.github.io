@@ -18,7 +18,7 @@ import { applicaAzione } from './azioni.js';
 import { costoScelte } from './turno.js';
 import { NOMI_RICONVERSIONI, costoCapitali, ottieneDi } from './riconversioni.js';
 import { eventoDelTurno } from './eventi.js';
-import { AMBITI, NOMI } from '../data/pratiche.js';
+import { AMBITI, VOCI } from '../data/pratiche.js';
 
 export const tokenPratica = (stato, i) =>
   `t${Math.floor(creaRng(`${stato.seme}|token|${i}`).u() * 2 ** 30).toString(36)}`;
@@ -34,8 +34,6 @@ export function livelloPrestigio(x) {
   if (x < C.prestigio.medio) return 'basso';
   return x < C.prestigio.alto ? 'medio' : 'alto';
 }
-
-const nomePratica = (p) => NOMI[AMBITI[p.ambito]][p.tipo];
 
 /** 'sale' | 'scende' | 'stabile', or null when there is nothing to compare with. */
 function andamento(ora, prima, soglia) {
@@ -80,7 +78,7 @@ export function vistaGiocatore(stato) {
     // An adopted practice stays visible even if the habitus drifted away from it.
     return {
       ambito: AMBITI[amb],
-      nome: nomePratica(p),
+      voce: VOCI[AMBITI[amb]][tipo],
       etichetta: et === 'nascosta' ? null : et,
       token: tokenPratica(stato, i),
       ...dettagli(i),
@@ -98,7 +96,8 @@ export function vistaGiocatore(stato) {
       if (et === 'nascosta') continue;
       lista.push({
         token: tokenPratica(stato, i),
-        nome: nomePratica(p),
+        ambito: AMBITI[amb],
+        voce: VOCI[AMBITI[amb]][t],
         etichetta: et,
         costoTempo: costoTempoPratica(et),
         acquistabile: acquistabile(p, f.E),
@@ -154,11 +153,10 @@ export function vistaGiocatore(stato) {
 
   vista.societa = vistaSocieta(stato, d, f, sa);
 
-  // The event of the turn: text and responses only, never requirements or effects.
+  // The event of the turn: which one and how many responses. The words come from
+  // the texts of the language; requirements and effects never leave the engine.
   const evento = eventoDelTurno(stato);
-  vista.evento = evento
-    ? { id: evento.id, titolo: evento.titolo, testo: evento.testo, risposte: evento.risposte.map((r) => r.testo) }
-    : null;
+  vista.evento = evento ? { id: evento.id, numeroRisposte: evento.risposte.length } : null;
 
   // Reconversions on offer, what is on its way and the recommendation in force.
   vista.riconversioni = NOMI_RICONVERSIONI.map((id) => {
@@ -184,7 +182,7 @@ export function vistaGiocatore(stato) {
       const i = amb * C.tipiPerAmbito + tipo;
       return {
         ambito: AMBITI[amb],
-        nome: nomePratica(stato.pratiche[i]),
+        voce: VOCI[AMBITI[amb]][tipo],
         serie: serie(stato, d, (voce) => ({ diffusione: voce.a[i], distintivo: voce.D[i] })),
       };
     });

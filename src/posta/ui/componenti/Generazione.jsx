@@ -1,6 +1,6 @@
 import { Modal } from '@carbon/react';
 import { usaPartita } from '../../store/partita.js';
-import { it, n1 } from '../../testi/it.js';
+import { tx, n1 } from '../../testi/index.js';
 
 /** Dialog shown after a generational handover: what is passed on, what is lost. */
 export default function Generazione({ esito, generazione }) {
@@ -11,16 +11,16 @@ export default function Generazione({ esito, generazione }) {
     <Modal
       open
       passiveModal
-      modalHeading={it.generazione.titolo}
-      closeButtonLabel={it.chiudi}
-      modalLabel={it.generazione.testo(generazione)}
+      modalHeading={tx.generazione.titolo}
+      closeButtonLabel={tx.chiudi}
+      modalLabel={tx.generazione.testo(generazione)}
       onRequestClose={chiudi}
     >
-      <h3 className="posta-sottotitolo">{it.generazione.trasmesso}</h3>
+      <h3 className="posta-sottotitolo">{tx.generazione.trasmesso}</h3>
       <table className="posta-tabella">
         <thead>
           <tr>
-            {it.generazione.colonne.map((c) => (
+            {tx.generazione.colonne.map((c) => (
               <th key={c} scope="col">
                 {c}
               </th>
@@ -30,21 +30,21 @@ export default function Generazione({ esito, generazione }) {
         <tbody>
           {['E', 'K', 'S'].map((cap) => (
             <tr key={cap}>
-              <th scope="row">{it.capitali[cap]}</th>
+              <th scope="row">{tx.capitali[cap]}</th>
               <td>{n1(prima[cap])}</td>
               <td>{n1(dopo[cap])}</td>
             </tr>
           ))}
           <tr>
-            <th scope="row">{it.partita.titolo}</th>
-            <td>{it.titoli[prima.T]}</td>
-            <td>{it.titoli[dopo.T]}</td>
+            <th scope="row">{tx.partita.titolo}</th>
+            <td>{tx.titoli[prima.T]}</td>
+            <td>{tx.titoli[dopo.T]}</td>
           </tr>
         </tbody>
       </table>
       <p className="posta-aiuto">
         <button type="button" className="posta-link" onClick={chiudi}>
-          {it.generazione.continua}
+          {tx.generazione.continua}
         </button>
       </p>
     </Modal>

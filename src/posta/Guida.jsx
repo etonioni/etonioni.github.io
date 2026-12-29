@@ -1,10 +1,11 @@
 // Guide page (/guida), loaded with React.lazy from src/App.jsx.
 import { Column, Grid } from '@carbon/react';
-import { guida } from './testi/guida.js';
+import { tx } from './testi/index.js';
 
 export default function Guida() {
+  const guida = tx.guida;
   return (
-    <section className="page" lang="it" aria-labelledby="page-title">
+    <section className="page" aria-labelledby="page-title">
       <Grid>
         <Column sm={4} md={8} lg={16}>
           <h1 id="page-title" className="page__title">
@@ -14,7 +15,7 @@ export default function Guida() {
         <Column sm={4} md={8} lg={12}>
           <p className="prose note">{guida.avviso}</p>
 
-          <nav aria-label="Indice" className="note">
+          <nav aria-label={guida.indice} className="note">
             <ul className="prose">
               {guida.sezioni.map((s) => (
                 <li key={s.id}>

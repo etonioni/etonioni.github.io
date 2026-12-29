@@ -3,7 +3,7 @@ import { Add, Subtract } from '@carbon/icons-react';
 import { NOMI_AZIONI, CONFIG as C } from '../../engine/config.js';
 import { AMBITI } from '../../data/pratiche.js';
 import { usaPartita } from '../../store/partita.js';
-import { it, segno } from '../../testi/it.js';
+import { tx, segno } from '../../testi/index.js';
 
 export default function SchedaTurno({ vista, rimasto }) {
   const { bozza, cambiaAzione, scegliCampo, scegliSocioanalisi, alternaRiconversione, apriEvento } = usaPartita();
@@ -13,36 +13,36 @@ export default function SchedaTurno({ vista, rimasto }) {
       {vista.evento && (
         <section className="posta-evento" aria-labelledby="evento-titolo">
           <h3 className="posta-sottotitolo" id="evento-titolo">
-            {vista.evento.titolo}
+            {tx.eventi[vista.evento.id].titolo}
           </h3>
-          <p className="prose">{vista.evento.testo}</p>
+          <p className="prose">{tx.eventi[vista.evento.id].testo}</p>
           {bozza.eventoRisposta === null ? (
             <>
-              <p className="posta-aiuto">{it.evento.aiuto}</p>
+              <p className="posta-aiuto">{tx.evento.aiuto}</p>
               <Button kind="primary" size="md" onClick={apriEvento}>
-                {it.evento.rispondi}
+                {tx.evento.rispondi}
               </Button>
             </>
           ) : (
             <>
               <p>
-                <strong>{it.evento.risposta}:</strong> {vista.evento.risposte[bozza.eventoRisposta]}
+                <strong>{tx.evento.risposta}:</strong> {tx.eventi[vista.evento.id].risposte[bozza.eventoRisposta].testo}
               </p>
               <Button kind="ghost" size="sm" onClick={apriEvento}>
-                {it.evento.cambia}
+                {tx.evento.cambia}
               </Button>
             </>
           )}
         </section>
       )}
-      <h3 className="posta-sottotitolo">{it.partita.azioniTitolo}</h3>
-      <p className="posta-aiuto">{it.partita.azioniAiuto}</p>
+      <h3 className="posta-sottotitolo">{tx.partita.azioniTitolo}</h3>
+      <p className="posta-aiuto">{tx.partita.azioniAiuto}</p>
       <ul className="posta-lista-azioni">
         {NOMI_AZIONI.map((nome) => (
           <li key={nome} className="posta-azione">
             <div>
-              <strong>{it.azioni[nome].nome}</strong>
-              <span className="posta-aiuto">{it.azioni[nome].testo}</span>
+              <strong>{tx.azioni[nome].nome}</strong>
+              <span className="posta-aiuto">{tx.azioni[nome].testo}</span>
             </div>
             <div className="posta-contatore">
               <Button
@@ -50,17 +50,17 @@ export default function SchedaTurno({ vista, rimasto }) {
                 size="sm"
                 hasIconOnly
                 renderIcon={Subtract}
-                iconDescription={it.partita.meno(it.azioni[nome].nome)}
+                iconDescription={tx.partita.meno(tx.azioni[nome].nome)}
                 disabled={bozza.azioni[nome] === 0}
                 onClick={() => cambiaAzione(nome, -1)}
               />
-              <output aria-label={it.azioni[nome].nome}>{bozza.azioni[nome]}</output>
+              <output aria-label={tx.azioni[nome].nome}>{bozza.azioni[nome]}</output>
               <Button
                 kind="tertiary"
                 size="sm"
                 hasIconOnly
                 renderIcon={Add}
-                iconDescription={it.partita.piu(it.azioni[nome].nome)}
+                iconDescription={tx.partita.piu(tx.azioni[nome].nome)}
                 disabled={rimasto <= 0}
                 onClick={() => cambiaAzione(nome, 1)}
               />
@@ -69,16 +69,16 @@ export default function SchedaTurno({ vista, rimasto }) {
         ))}
       </ul>
 
-      <h3 className="posta-sottotitolo">{it.riconversioni.titolo}</h3>
-      <p className="posta-aiuto">{it.riconversioni.aiuto}</p>
-      {vista.raccomandazione && <p className="posta-aiuto">{it.riconversioni.raccomandazione(vista.raccomandazione.restanti)}</p>}
+      <h3 className="posta-sottotitolo">{tx.riconversioni.titolo}</h3>
+      <p className="posta-aiuto">{tx.riconversioni.aiuto}</p>
+      {vista.raccomandazione && <p className="posta-aiuto">{tx.riconversioni.raccomandazione(vista.raccomandazione.restanti)}</p>}
       {vista.inArrivo.length > 0 && (
         <p className="posta-aiuto">
-          {it.riconversioni.inArrivo}:{' '}
+          {tx.riconversioni.inArrivo}:{' '}
           {vista.inArrivo
             .map((r) => {
-              const parti = ['E', 'K', 'S'].filter((c) => r[c]).map((c) => `${segno(r[c])} ${it.capitaliBrevi[c].toLowerCase()}`);
-              return `${parti.join(', ')} ${it.riconversioni.tra(r.tra)}`;
+              const parti = ['E', 'K', 'S'].filter((c) => r[c]).map((c) => `${segno(r[c])} ${tx.capitaliBrevi[c].toLowerCase()}`);
+              return `${parti.join(', ')} ${tx.riconversioni.tra(r.tra)}`;
             })
             .join(' \u00b7 ')}
         </p>
@@ -91,48 +91,48 @@ export default function SchedaTurno({ vista, rimasto }) {
             <li key={r.id} className="posta-riconversione">
               <Checkbox
                 id={`riconversione-${r.id}`}
-                labelText={it.riconversioni.nomi[r.id]}
+                labelText={tx.riconversioni.nomi[r.id]}
                 checked={scelta}
                 disabled={impedita}
                 onChange={() => alternaRiconversione(r.id)}
               />
               <span className="posta-aiuto posta-riconversione-testo">
-                {it.riconversioni.spende(r)}; {it.riconversioni.ottiene(r)}.{!r.possibile && !scelta ? ` ${it.riconversioni.manca}.` : ''}
+                {tx.riconversioni.spende(r)}; {tx.riconversioni.ottiene(r)}.{!r.possibile && !scelta ? ` ${tx.riconversioni.manca}.` : ''}
               </span>
             </li>
           );
         })}
       </ul>
 
-      <h3 className="posta-sottotitolo">{it.partita.altreAzioni}</h3>
+      <h3 className="posta-sottotitolo">{tx.partita.altreAzioni}</h3>
       <Select
         id="cambio-campo"
-        labelText={it.partita.cambioCampo}
-        helperText={it.partita.cambioCampoAiuto(C.cambioCampo.tempo)}
+        labelText={tx.partita.cambioCampo}
+        helperText={tx.partita.cambioCampoAiuto(C.cambioCampo.tempo)}
         value={bozza.campo === null ? '' : String(bozza.campo)}
         onChange={(e) => scegliCampo(e.target.value === '' ? null : Number(e.target.value))}
       >
-        <SelectItem value="" text={it.partita.restaCampo(it.campi[vista.famiglia.campo])} />
+        <SelectItem value="" text={tx.partita.restaCampo(tx.campi[vista.famiglia.campo])} />
         {altri.map((c) => (
           <SelectItem
             key={c.id}
             value={String(c.indice)}
             disabled={c.attesa > 0}
-            text={`${it.campi[c.id]}: ${c.attesa > 0 ? it.partita.campoAttesa(c.attesa) : it.partita.campoStima(c.rangoStimato, c.redditoStimato)}`}
+            text={`${tx.campi[c.id]}: ${c.attesa > 0 ? tx.partita.campoAttesa(c.attesa) : tx.partita.campoStima(c.rangoStimato, c.redditoStimato)}`}
           />
         ))}
       </Select>
 
       <Select
         id="socioanalisi"
-        labelText={it.partita.socioanalisi}
-        helperText={it.partita.socioanalisiAiuto(C.socioanalisi.tempo)}
+        labelText={tx.partita.socioanalisi}
+        helperText={tx.partita.socioanalisiAiuto(C.socioanalisi.tempo)}
         value={bozza.socioanalisi === null ? '' : String(bozza.socioanalisi)}
         onChange={(e) => scegliSocioanalisi(e.target.value === '' ? null : Number(e.target.value))}
       >
-        <SelectItem value="" text={it.partita.socioanalisiNessuna} />
+        <SelectItem value="" text={tx.partita.socioanalisiNessuna} />
         {AMBITI.map((amb, i) => (
-          <SelectItem key={amb} value={String(i)} text={it.ambiti[amb]} />
+          <SelectItem key={amb} value={String(i)} text={tx.ambiti[amb]} />
         ))}
       </Select>
     </div>

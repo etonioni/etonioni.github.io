@@ -1,18 +1,27 @@
 // Every Italian string of the game interface lives here, plus the sentences of
-// the chronicle (the engine only returns keys and numbers).
-import { AMBITI, NOMI } from '../data/pratiche.js';
-import { livelloPrestigio } from '../engine/vista.js';
-import { EVENTI } from '../data/eventi.js';
+// the chronicle (the engine only returns keys and numbers). The English bundle,
+// en/index.js, has the same keys; testi/index.js picks one by the page language.
+import { AMBITI } from '../../data/pratiche.js';
+import { livelloPrestigio } from '../../engine/vista.js';
+import eventi from './eventi.js';
+import frasi from './frasi.js';
+import guida from './guida.js';
 
 const num = (x, d = 1) => x.toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
-export const n1 = (x) => num(x, 1);
-export const intero = (x) => num(x, 0);
-export const percentuale = (x) => `${Math.round(x * 100)}%`;
-export const segno = (x) => `${x >= 0 ? '+' : '\u2212'}${n1(Math.abs(x))}`;
+const n1 = (x) => num(x, 1);
+const intero = (x) => num(x, 0);
+const percentuale = (x) => `${Math.round(x * 100)}%`;
+const segno = (x) => `${x >= 0 ? '+' : '\u2212'}${n1(Math.abs(x))}`;
 
-export const it = {
+const it = {
+  eventi,
+  frasi,
+  guida,
   titolo: 'La posta in gioco',
   chiudi: 'Chiudi',
+  sezioni: 'Sezioni',
+  nellUltimoTurno: 'nell\u2019ultimo turno',
+  virgolette: ['\u00ab', '\u00bb'],
   capitali: { E: 'Capitale economico', K: 'Capitale culturale', S: 'Capitale sociale' },
   capitaliBrevi: { E: 'Economico', K: 'Culturale', S: 'Sociale' },
   titoli: ['Nessun titolo', 'Scuola dell\u2019obbligo', 'Diploma', 'Laurea', 'Titolo selettivo'],
@@ -21,6 +30,20 @@ export const it = {
     istituzioni: 'Scuola e istituzioni',
     arte: 'Arte e cultura',
     mestieri: 'Mestieri e quartiere',
+  },
+  pratiche: {
+    cibo: ["Pranzo abbondante in famiglia", "Piatti pronti e pizza del sabato", "Grigliata con molti invitati", "Cucina etnica fatta in casa", "Ristorante rinomato", "Fermentazioni e vini naturali"],
+    musica: ["Canzoni alla radio", "Festival in televisione", "Grandi concerti negli stadi", "Jazz e musica da camera", "Prima all\u2019opera", "Elettronica sperimentale"],
+    sport: ["Calcetto con gli amici", "Palestra di zona", "Moto e motori", "Escursionismo", "Vela e golf", "Arrampicata su vie remote"],
+    casa: ["Mobili solidi e pratici", "Arredo in serie coordinato", "Salotto importante e grande schermo", "Libri ovunque e mobili usati", "Antiquariato e architetto", "Spazi quasi vuoti, pezzi d\u2019autore"],
+    vacanze: ["Dai parenti", "Campeggio al mare", "Villaggio tutto incluso", "Citt\u00e0 d\u2019arte in treno", "Casa di propriet\u00e0 in montagna", "Residenza in un borgo abbandonato"],
+    cultura: ["Settimanali e cruciverba", "Bestseller", "Parchi a tema e grandi eventi", "Saggi e cinema d\u2019autore", "Mostre su invito", "Performance in spazi occupati"],
+  },
+  poste: {
+    ascesa: { nome: "Ascesa", descrizione: "Salire oltre quanto ci si poteva aspettare da questa origine." },
+    consacrazione: { nome: "Consacrazione", descrizione: "Arrivare ai vertici dell\u2019arte e della cultura, o della scuola e delle istituzioni." },
+    patrimonio: { nome: "Patrimonio", descrizione: "Finire tra le famiglie pi\u00f9 ricche della societ\u00e0." },
+    radicamento: { nome: "Radicamento", descrizione: "Avere una rete di relazioni tra le pi\u00f9 estese, senza lasciare il campo di partenza." },
   },
   ambiti: { cibo: 'Cibo', musica: 'Musica', sport: 'Sport', casa: 'Casa', vacanze: 'Vacanze', cultura: 'Cultura' },
   etichette: { naturale: 'Naturale', nonPerNoi: '\u00abNon per noi\u00bb', sotto: '\u00abSotto di noi\u00bb', rivelata: 'Scoperta' },
@@ -97,6 +120,7 @@ export const it = {
     ultimo: 'Ora',
     primo: 'All\u2019inizio',
     serie: 'Serie',
+    gruppi: { altre: 'Altre famiglie', tu: 'La tua famiglia', traiettoria: 'Traiettoria', habitus: 'Abitudine della famiglia' },
     legenda: 'Legenda: il punto grande \u00e8 la tua famiglia, i punti piccoli le altre; la linea \u00e8 la tua traiettoria.',
   },
   campi_scheda: {
@@ -215,34 +239,35 @@ export const it = {
 };
 
 /** Sentences of the chronicle, from the keys and numbers returned by the engine. */
-export function frasiCronaca(cronaca, lucidita = 0, esperto = false) {
+function frasiCronaca(cronaca, lucidita = 0, esperto = false) {
   const lucido = esperto || lucidita >= 1;
-  const frasi = [];
+  const righe = [];
   const nome = { E: 'economico', K: 'culturale', S: 'sociale' };
   for (const c of cronaca) {
     if (c.k === 'cambioCampo') {
-      frasi.push({ id: 'campo', testo: `Hai cambiato campo: ora lavori in ${it.campi[c.campo] ?? ''}.` });
+      righe.push({ id: 'campo', testo: `Hai cambiato campo: ora lavori in ${it.campi[c.campo] ?? ''}.` });
     }
     if (c.k === 'socioanalisi') {
       const amb = AMBITI[c.ambito];
-      frasi.push({
+      righe.push({
         id: 'socioanalisi',
         testo:
           c.rivelata === null
             ? `Socioanalisi (${it.ambiti[amb].toLowerCase()}): non scopri nulla di nuovo, ma vedi meglio la tua situazione.`
-            : `Socioanalisi (${it.ambiti[amb].toLowerCase()}): scopri \u00ab${NOMI[amb][c.rivelata % 6]}\u00bb: un\u2019abitudine che non avevi mai considerata.`,
+            : `Socioanalisi (${it.ambiti[amb].toLowerCase()}): scopri \u00ab${it.pratiche[amb][c.rivelata % 6]}\u00bb: un\u2019abitudine che non avevi mai considerata.`,
       });
     }
     if (c.k === 'cambioPratica') {
       const amb = AMBITI[c.ambito];
-      frasi.push({ id: 'pratica', testo: `${it.ambiti[amb]}: ora segui \u00ab${NOMI[amb][c.tipo]}\u00bb.` });
+      righe.push({ id: 'pratica', testo: `${it.ambiti[amb]}: ora segui \u00ab${it.pratiche[amb][c.tipo]}\u00bb.` });
     }
   }
   for (const c of cronaca) {
-    if (c.k === 'riconversione') frasi.push({ id: `riconv-${c.id}`, testo: `${it.riconversioni.nomi[c.id]}: fatto.` });
+    if (c.k === 'riconversione') righe.push({ id: `riconv-${c.id}`, testo: `${it.riconversioni.nomi[c.id]}: fatto.` });
     if (c.k === 'evento') {
-      const r = EVENTI.find((e) => e.id === c.id)?.risposte[c.risposta];
-      if (r) frasi.push({ id: `evento-${c.id}`, testo: `${EVENTI.find((e) => e.id === c.id).titolo}. ${c.ok ? r.esito : (r.esitoAltrimenti ?? r.esito)}` });
+      const ev = it.eventi[c.id];
+      const r = ev?.risposte[c.risposta];
+      if (r) righe.push({ id: `evento-${c.id}`, testo: `${ev.titolo}. ${c.ok ? r.esito : (r.esitoAltrimenti ?? r.esito)}` });
     }
   }
   const cause = cronaca.find((c) => c.k === 'cause');
@@ -251,12 +276,12 @@ export function frasiCronaca(cronaca, lucidita = 0, esperto = false) {
     const v = variazione(cap);
     if (!v || Math.abs(v.a - v.da) < 0.5) continue;
     const verbo = v.a > v.da ? 'sale' : 'scende';
-    frasi.push({ id: `var-${cap}`, testo: `Il capitale ${nome[cap]} ${verbo} di ${n1(Math.abs(v.a - v.da))}.`, tono: v.a > v.da ? 'su' : 'giu' });
+    righe.push({ id: `var-${cap}`, testo: `Il capitale ${nome[cap]} ${verbo} di ${n1(Math.abs(v.a - v.da))}.`, tono: v.a > v.da ? 'su' : 'giu' });
     if (!cause) continue;
     if (cap === 'E') {
-      frasi.push({ id: 'causa-E', causa: true, testo: `Il reddito del tuo campo vale ${n1(cause.reddito)}; spese e abitudini ne tolgono ${n1(cause.spese)}.` });
+      righe.push({ id: 'causa-E', causa: true, testo: `Il reddito del tuo campo vale ${n1(cause.reddito)}; spese e abitudini ne tolgono ${n1(cause.spese)}.` });
     } else if (cap === 'K') {
-      frasi.push({ id: 'causa-K', causa: true, testo: `Le tue abitudini aggiungono ${n1(cause.incrementoK)} alla cultura, la dimenticanza ne toglie ${n1(cause.decadimentoK)}.` });
+      righe.push({ id: 'causa-K', causa: true, testo: `Le tue abitudini aggiungono ${n1(cause.incrementoK)} alla cultura, la dimenticanza ne toglie ${n1(cause.decadimentoK)}.` });
     } else {
       const livello = livelloPrestigio(cause.prestigio / 6);
       const testo = lucido
@@ -266,17 +291,17 @@ export function frasiCronaca(cronaca, lucidita = 0, esperto = false) {
           : livello === 'medio'
             ? 'I tuoi gusti passano senza farsi notare.'
             : 'Qualcosa nei tuoi gusti non fa pi\u00f9 colpo.';
-      frasi.push({ id: 'causa-S', causa: true, testo });
+      righe.push({ id: 'causa-S', causa: true, testo });
     }
   }
-  if (frasi.length === 0) frasi.push({ id: 'calma', testo: 'Un turno tranquillo: nulla \u00e8 cambiato in modo rilevante.' });
-  return frasi;
+  if (righe.length === 0) righe.push({ id: 'calma', testo: 'Un turno tranquillo: nulla \u00e8 cambiato in modo rilevante.' });
+  return righe;
 }
 
 /** The social map in words: the text alternative of the chart. */
-export function sintesiMappa(societa) {
+function sintesiMappa(societa) {
   const g = societa.giocatore;
-  const frasi = [
+  const righe = [
     `Il volume complessivo della famiglia \u00e8 ${n1(g.V)} su 100: ${percentuale(g.rango)} delle famiglie sta sotto di te.`,
     `Sul piano cultura-economia pesa di pi\u00f9 il capitale ${g.x >= 0 ? 'economico' : 'culturale'} (scarto ${n1(Math.abs(g.x))}). ${percentuale(societa.quotaPiuCultura)} delle altre famiglie \u00e8 pi\u00f9 orientato alla cultura di te.`,
   ];
@@ -284,22 +309,22 @@ export function sintesiMappa(societa) {
   if (t.length > 1) {
     const dx = t[t.length - 1].x - t[0].x;
     const dV = t[t.length - 1].V - t[0].V;
-    frasi.push(
+    righe.push(
       `Dall\u2019inizio la posizione \u00e8 cambiata di ${segno(dx)} sull\u2019asse cultura-economia e di ${segno(dV)} nel volume.`
     );
   }
   if (societa.habitus) {
     const h = societa.habitus;
     const scarto = Math.hypot(h.x - g.x, h.V - g.V);
-    frasi.push(
+    righe.push(
       `Il punto a cui la famiglia \u00e8 abituata \u00e8 a ${n1(h.x)} sull\u2019asse e a ${n1(h.V)} di volume: tra questo e la posizione reale c\u2019\u00e8 uno scarto di ${n1(scarto)}.`
     );
   }
-  return frasi;
+  return righe;
 }
 
 /** Short description of the weights of a field, from the largest. */
-export function descriviPesi(pesi) {
+function descriviPesi(pesi) {
   return Object.entries(pesi)
     .sort((a, b) => b[1] - a[1])
     .map(([c, p]) => `${it.campi_scheda.pesi[c]} ${percentuale(p)}`)
@@ -307,9 +332,11 @@ export function descriviPesi(pesi) {
 }
 
 /** Series of a time chart in words: first value, last value, direction. */
-export function descriviSerie(nome, punti, campo, formato = n1) {
+function descriviSerie(nome, punti, campo, formato = n1) {
   const primo = punti[0][campo];
   const ultimo = punti[punti.length - 1][campo];
   const verso = Math.abs(ultimo - primo) < 0.01 ? 'stabile' : ultimo > primo ? 'in salita' : 'in calo';
   return `${nome}: ${formato(primo)} \u2192 ${formato(ultimo)} (${verso})`;
 }
+
+export default { ...it, num, n1, intero, percentuale, segno, frasiCronaca, sintesiMappa, descriviPesi, descriviSerie };

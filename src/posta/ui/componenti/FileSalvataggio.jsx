@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { Button } from '@carbon/react';
 import { Download, Upload } from '@carbon/icons-react';
 import { usaPartita } from '../../store/partita.js';
-import { it } from '../../testi/it.js';
+import { tx } from '../../testi/index.js';
 
 export function EsportaPartita() {
   const partita = usaPartita((s) => s.partita);
@@ -19,7 +19,7 @@ export function EsportaPartita() {
   };
   return (
     <Button kind="tertiary" size="md" renderIcon={Download} onClick={scarica}>
-      {it.partita.esporta}
+      {tx.partita.esporta}
     </Button>
   );
 }
@@ -34,9 +34,9 @@ export function ImportaPartita() {
   };
   return (
     <>
-      <input ref={campo} type="file" accept="application/json,.json" hidden onChange={leggi} aria-label={it.salvataggio.scelta} />
+      <input ref={campo} type="file" accept="application/json,.json" hidden onChange={leggi} aria-label={tx.salvataggio.scelta} />
       <Button kind="tertiary" size="md" renderIcon={Upload} onClick={() => campo.current?.click()}>
-        {it.inizio.importa}
+        {tx.inizio.importa}
       </Button>
     </>
   );

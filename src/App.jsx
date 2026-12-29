@@ -5,6 +5,7 @@ import {
   Header,
   HeaderMenuButton,
   HeaderMenuItem,
+  HeaderGlobalBar,
   HeaderName,
   HeaderNavigation,
   Link,
@@ -16,9 +17,12 @@ import {
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { Carbon, Email } from '@carbon/icons-react';
 import { contact, profile } from './content.js';
-import { linkTo, usePath } from './router.js';
+import { linkTo, sostituisci, usePath } from './router.js';
+import { analizza, percorso } from './i18n/pagine.js';
+import { impostaLingua, linguaPreferita } from './i18n/lingua.js';
+import { SITO } from './i18n/sito.js';
 
-// The game is a separate chunk: it loads only when /posta is opened.
+// The game is a separate chunk: it loads only when the game page is opened.
 const Posta = lazy(() => import('./posta/Posta.jsx'));
 const Guida = lazy(() => import('./posta/Guida.jsx'));
 
@@ -56,105 +60,131 @@ function Page({ title, children }) {
   );
 }
 
-function ContactPage() {
+function ContactPage({ lingua }) {
+  const t = SITO[lingua].contatti;
   return (
-    <Page title="Contact">
-      <p className="prose contact__message">{contact.message}</p>
-      <Link
-        className="contact__link"
-        href={`mailto:${contact.email}`}
-        renderIcon={Email}
-      >
+    <Page title={t.titolo}>
+      <p className="prose contact__message">{t.messaggio}</p>
+      <Link className="contact__link" href={`mailto:${contact.email}`} renderIcon={Email}>
         {contact.email}
       </Link>
     </Page>
   );
 }
 
-function PostaPage() {
+function PostaPage({ lingua }) {
   return (
-    <Suspense fallback={<Page title="Gioco">Loading…</Page>}>
+    <Suspense fallback={<Page title={SITO[lingua].pagine.gioco}>{SITO[lingua].caricamento}</Page>}>
       <Posta />
     </Suspense>
   );
 }
 
-function GuidaPage() {
+function GuidaPage({ lingua }) {
   return (
-    <Suspense fallback={<Page title="Guida">Loading…</Page>}>
+    <Suspense fallback={<Page title={SITO[lingua].pagine.guida}>{SITO[lingua].caricamento}</Page>}>
       <Guida />
     </Suspense>
   );
 }
 
-// Every path here also needs an HTML file in dist/: see scripts/pages.js.
-const PAGES = [
-  { path: '/posta', label: 'Gioco', component: PostaPage },
-  { path: '/guida', label: 'Guida', component: GuidaPage },
-  { path: '/contact', label: 'Contact', component: ContactPage },
-];
+// The pages and their addresses are in src/i18n/pagine.js. Each address also
+// needs an HTML file in dist/: scripts/pages.js writes them from the same list.
+const COMPONENTI = { home: Home, gioco: PostaPage, guida: GuidaPage, contatti: ContactPage };
+const NEL_MENU = ['gioco', 'guida', 'contatti'];
 
 export default function App() {
   const path = usePath();
   const [menuOpen, setMenuOpen] = useState(false);
-  const page = PAGES.find((p) => p.path === path);
-  const Current = page ? page.component : Home;
+  const { lingua: dalPercorso, pagina } = analizza(path);
+
+  // An address without a language (the root, /posta, an unknown one) leads to the
+  // same page in the language the person prefers.
+  const preferita = linguaPreferita();
+  useEffect(() => {
+    if (!dalPercorso) sostituisci(percorso(pagina ?? 'home', preferita));
+  }, [dalPercorso, pagina, preferita]);
+
+  const lingua = dalPercorso ?? preferita;
+  impostaLingua(lingua); // before drawing: the texts of the game read it
+  const t = SITO[lingua];
+  const Current = COMPONENTI[pagina] ?? Home;
 
   useEffect(() => {
-    document.title = page ? `${page.label} · ${profile.site}` : profile.site;
-  }, [page]);
+    document.title = NEL_MENU.includes(pagina) ? `${t.pagine[pagina]} \u00b7 ${profile.site}` : profile.site;
+  }, [pagina, t]);
+
+  const altra = t.cambiaLingua;
+  const indirizzoAltra = percorso(pagina ?? 'home', altra.lingua);
+  const scegliAltra = linkTo(indirizzoAltra, () => {
+    impostaLingua(altra.lingua, { ricorda: true });
+    setMenuOpen(false);
+  });
 
   return (
     <>
       <Header aria-label={profile.site}>
-        <SkipToContent />
+        <SkipToContent>{t.saltaAlContenuto}</SkipToContent>
         {/* Carbon hides HeaderNavigation below the lg breakpoint (1056px):
             on smaller screens the pages live in the hamburger side nav. */}
         <HeaderMenuButton
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          aria-label={menuOpen ? t.menu.chiudi : t.menu.apri}
           onClick={() => setMenuOpen(!menuOpen)}
           isActive={menuOpen}
           aria-expanded={menuOpen}
         />
         <HeaderName
-          href="/"
+          href={percorso('home', lingua)}
           prefix=""
           className="site-logo"
           aria-label={profile.site}
-          onClick={linkTo('/', () => setMenuOpen(false))}
+          onClick={linkTo(percorso('home', lingua), () => setMenuOpen(false))}
         >
           {/* Same Carbon icon as the favicon, followed by the word mark. */}
           <Carbon size={20} aria-hidden="true" />
           <span>TONIO</span>
         </HeaderName>
-        <HeaderNavigation aria-label="Pages">
-          {PAGES.map((p) => (
+        <HeaderNavigation aria-label={t.menu.pagine}>
+          {NEL_MENU.map((id) => (
             <HeaderMenuItem
-              key={p.path}
-              href={p.path}
-              isCurrentPage={p.path === path}
-              onClick={linkTo(p.path)}
+              key={id}
+              href={percorso(id, lingua)}
+              isCurrentPage={id === pagina}
+              onClick={linkTo(percorso(id, lingua))}
             >
-              {p.label}
+              {t.pagine[id]}
             </HeaderMenuItem>
           ))}
         </HeaderNavigation>
+        <HeaderGlobalBar>
+          <a
+            className="lingua-link"
+            href={indirizzoAltra}
+            hrefLang={altra.lingua}
+            lang={altra.lingua}
+            aria-label={altra.descrizione}
+            title={altra.etichetta}
+            onClick={scegliAltra}
+          >
+            {altra.sigla}
+          </a>
+        </HeaderGlobalBar>
         <SideNav
-          aria-label="Pages"
+          aria-label={t.menu.pagine}
           expanded={menuOpen}
           isPersistent={false}
           onOverlayClick={() => setMenuOpen(false)}
         >
           <SideNavItems>
-            {PAGES.map((p) => (
+            {NEL_MENU.map((id) => (
               <SideNavLink
-                key={p.path}
-                href={p.path}
-                isActive={p.path === path}
-                aria-current={p.path === path ? 'page' : undefined}
-                onClick={linkTo(p.path, () => setMenuOpen(false))}
+                key={id}
+                href={percorso(id, lingua)}
+                isActive={id === pagina}
+                aria-current={id === pagina ? 'page' : undefined}
+                onClick={linkTo(percorso(id, lingua), () => setMenuOpen(false))}
               >
-                {p.label}
+                {t.pagine[id]}
               </SideNavLink>
             ))}
           </SideNavItems>
@@ -162,8 +192,8 @@ export default function App() {
       </Header>
 
       <Content id="main-content" className="site-content">
-        <div className="site-main">
-          <Current />
+        <div className="site-main" key={lingua}>
+          <Current lingua={lingua} />
         </div>
 
         <footer className="footer">

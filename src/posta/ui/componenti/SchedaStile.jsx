@@ -1,37 +1,36 @@
 import { Select, SelectItem } from '@carbon/react';
 import { usaPartita } from '../../store/partita.js';
 import { AMBITI } from '../../data/pratiche.js';
-import { it } from '../../testi/it.js';
-import { fraseDi } from '../../testi/frasi.js';
+import { fraseDi, nomePratica, tx } from '../../testi/index.js';
 
 export default function SchedaStile({ vista }) {
   const { bozza, scegliPratica } = usaPartita();
   return (
     <div className="posta-scheda">
-      <h3 className="posta-sottotitolo">{it.partita.stileTitolo}</h3>
-      <p className="posta-aiuto">{it.partita.stileAiuto}</p>
-      {vista.fuoriVista !== undefined && <p className="posta-aiuto">{it.partita.fuoriVista(vista.fuoriVista)}</p>}
+      <h3 className="posta-sottotitolo">{tx.partita.stileTitolo}</h3>
+      <p className="posta-aiuto">{tx.partita.stileAiuto}</p>
+      {vista.fuoriVista !== undefined && <p className="posta-aiuto">{tx.partita.fuoriVista(vista.fuoriVista)}</p>}
       <ul className="posta-lista-azioni">
         {AMBITI.map((amb, i) => {
           const attuale = vista.stile[i];
           const offerte = vista.offerte[i];
           const scelta = offerte.find((o) => o.token === bozza.praticaToken);
           const mostrata = scelta ?? attuale;
-          const frase = mostrata.etichetta === 'rivelata' ? it.fraseRivelata : fraseDi(mostrata.nome, mostrata.etichetta);
+          const frase = mostrata.etichetta === 'rivelata' ? tx.fraseRivelata : fraseDi(mostrata.ambito, mostrata.voce, mostrata.etichetta);
           return (
             <li key={amb} className="posta-ambito">
               <Select
                 id={`stile-${amb}`}
-                labelText={it.ambiti[amb]}
+                labelText={tx.ambiti[amb]}
                 helperText={
                   <>
-                    {`\u00ab${mostrata.nome}\u00bb`}
-                    {mostrata.etichetta ? ` \u00b7 ${it.etichette[mostrata.etichetta]}` : ''}
+                    {`${tx.virgolette[0]}${nomePratica(mostrata.ambito, mostrata.voce)}${tx.virgolette[1]}`}
+                    {mostrata.etichetta ? ` \u00b7 ${tx.etichette[mostrata.etichetta]}` : ''}
                     {frase && <span className="posta-frase">{frase}</span>}
                     {mostrata.diffusione !== undefined && (
                       <span className="posta-frase">
-                        {`${it.partita.diffusione(mostrata.diffusione)}, ${it.partita.distintivo(mostrata.distintivo)}`}
-                        {mostrata.andamento ? ` (${it.partita.andamento[mostrata.andamento]})` : ''}
+                        {`${tx.partita.diffusione(mostrata.diffusione)}, ${tx.partita.distintivo(mostrata.distintivo)}`}
+                        {mostrata.andamento ? ` (${tx.partita.andamento[mostrata.andamento]})` : ''}
                       </span>
                     )}
                   </>
@@ -39,13 +38,13 @@ export default function SchedaStile({ vista }) {
                 value={scelta ? scelta.token : ''}
                 onChange={(e) => scegliPratica(e.target.value === '' ? null : e.target.value)}
               >
-                <SelectItem value="" text={it.partita.resta(attuale.nome)} />
+                <SelectItem value="" text={tx.partita.resta(nomePratica(attuale.ambito, attuale.voce))} />
                 {offerte.map((o) => (
                   <SelectItem
                     key={o.token}
                     value={o.token}
                     disabled={!o.acquistabile}
-                    text={`${o.nome} \u00b7 ${it.etichette[o.etichetta]} \u00b7 ${o.acquistabile ? it.partita.costo(o.costoTempo) : it.partita.troppoCostosa}`}
+                    text={`${nomePratica(o.ambito, o.voce)} \u00b7 ${tx.etichette[o.etichetta]} \u00b7 ${o.acquistabile ? tx.partita.costo(o.costoTempo) : tx.partita.troppoCostosa}`}
                   />
                 ))}
               </Select>

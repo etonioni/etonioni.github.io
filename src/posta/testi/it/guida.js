@@ -2,8 +2,9 @@
 // Deliberately silent on what the player cannot see at first: the game reveals
 // that itself (spec/SPEC-github-game1.md, sections 2 and 4.5).
 
-export const guida = {
+export default {
   titolo: 'Guida a «La posta in gioco»',
+  indice: 'Indice',
   avviso:
     'Il gioco è in sviluppo: si gioca già per intero, ma alcune parti, come il bilancio finale, non sono ancora pronte. Questa pagina descrive il gioco completo.',
   sezioni: [

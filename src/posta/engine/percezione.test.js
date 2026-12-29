@@ -4,8 +4,23 @@ import { risolviTurno, validaScelte } from './turno.js';
 import { calcolaDerivati } from './derivati.js';
 import { distanza, etichetta } from './pratiche.js';
 import { tokenPratica, vistaGiocatore } from './vista.js';
-import { AMBITI, NOMI } from '../data/pratiche.js';
+import { AMBITI, VOCI } from '../data/pratiche.js';
+import { BUNDLE } from '../testi/index.js';
 import { CONFIG as C } from './config.js';
+
+/** Every name a practice has, in every language: none may appear in the view. */
+const nomiDi = (p) => Object.values(BUNDLE).map((b) => b.pratiche[AMBITI[p.ambito]][p.tipo]);
+
+/** Every {ambito, tipo} pair that the view mentions, wherever it is. */
+function coppie(x, trovate = []) {
+  if (Array.isArray(x)) x.forEach((y) => coppie(y, trovate));
+  else if (x && typeof x === 'object') {
+    if ('ambito' in x && 'voce' in x) trovate.push(`${x.ambito}:${x.voce}`);
+    Object.values(x).forEach((y) => coppie(y, trovate));
+  }
+  return trovate;
+}
+
 
 /** Indexes of the practices out of sight of the player's family. */
 function nascoste(stato) {
@@ -136,9 +151,11 @@ describe('second game on the device (esperto)', () => {
       expect(v.stile[0]).toHaveProperty('diffusione');
       expect(v.fuoriVista).toBe(nascoste(s).length);
       const testo = JSON.stringify(v);
+      const mostrate = coppie(v);
       for (const i of nascoste(s)) {
         const p = s.pratiche[i];
-        expect(testo).not.toContain(NOMI[AMBITI[p.ambito]][p.tipo]);
+        for (const nome of nomiDi(p)) expect(testo).not.toContain(nome);
+        expect(mostrate).not.toContain(`${AMBITI[p.ambito]}:${VOCI[AMBITI[p.ambito]][p.tipo]}`);
         expect(testo).not.toContain(tokenPratica(s, i));
       }
       s = risolviTurno(s).stato;

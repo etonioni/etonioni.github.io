@@ -1,18 +1,14 @@
 // Data and options for the charts, as plain functions (no React), so that they
 // can be tested. The charts only draw what the player view contains.
-import { it } from '../../testi/it.js';
+import { tx } from '../../testi/index.js';
 
 const COLORI = {
   white: { altre: '#8d8d8d', tu: '#8a3ffc', habitus: '#007d79' },
   g100: { altre: '#6f6f6f', tu: '#be95ff', habitus: '#3ddbd9' },
 };
 
-export const GRUPPI = {
-  altre: 'Altre famiglie',
-  tu: 'La tua famiglia',
-  traiettoria: 'Traiettoria',
-  habitus: 'Abitudine della famiglia',
-};
+/** Names of the series of the map, in the language of the page. */
+export const GRUPPI = new Proxy({}, { get: (_, chiave) => tx.societa.gruppi[chiave] });
 
 /** Rows {group, x, y} of the social map. */
 export function datiMappa(societa) {
@@ -28,13 +24,13 @@ export function datiMappa(societa) {
 export function opzioniMappa({ tema, ridotto }) {
   const c = COLORI[tema];
   return {
-    title: it.societa.mappaTitolo,
+    title: tx.societa.mappaTitolo,
     height: '440px',
     theme: tema,
     animations: !ridotto,
     axes: {
-      bottom: { mapsTo: 'x', scaleType: 'linear', title: it.societa.asseX, domain: [-100, 100] },
-      left: { mapsTo: 'y', scaleType: 'linear', title: it.societa.asseY, domain: [0, 100] },
+      bottom: { mapsTo: 'x', scaleType: 'linear', title: tx.societa.asseX, domain: [-100, 100] },
+      left: { mapsTo: 'y', scaleType: 'linear', title: tx.societa.asseY, domain: [0, 100] },
     },
     comboChartTypes: [
       { type: 'scatter', options: { points: { radius: 2.5 } }, correspondingDatasets: [GRUPPI.altre] },
@@ -65,7 +61,7 @@ export function opzioniLinee({ tema, ridotto, titolo, asseY, dominio = [0, 100] 
     theme: tema,
     animations: !ridotto,
     axes: {
-      bottom: { mapsTo: 'key', scaleType: 'linear', title: it.societa.asseTurni },
+      bottom: { mapsTo: 'key', scaleType: 'linear', title: tx.societa.asseTurni },
       left: { mapsTo: 'value', scaleType: 'linear', title: asseY, domain: dominio },
     },
     points: { enabled: true, radius: 3 },

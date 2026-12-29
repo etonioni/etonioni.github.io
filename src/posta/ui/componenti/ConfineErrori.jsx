@@ -2,7 +2,7 @@
 import { Component } from 'react';
 import { Button } from '@carbon/react';
 import { usaPartita } from '../../store/partita.js';
-import { it } from '../../testi/it.js';
+import { tx } from '../../testi/index.js';
 
 export default class ConfineErrori extends Component {
   state = { errore: null };
@@ -24,10 +24,10 @@ export default class ConfineErrori extends Component {
     if (!this.state.errore) return this.props.children;
     return (
       <div className="posta-inizio" role="alert">
-        <h2 className="card__title">{it.errore.titolo}</h2>
-        <p className="prose">{it.errore.testo}</p>
+        <h2 className="card__title">{tx.errore.titolo}</h2>
+        <p className="prose">{tx.errore.testo}</p>
         <Button kind="primary" onClick={this.torna}>
-          {it.errore.torna}
+          {tx.errore.torna}
         </Button>
       </div>
     );

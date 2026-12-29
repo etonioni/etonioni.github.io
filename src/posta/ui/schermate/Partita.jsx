@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Button, InlineNotification, Tab, TabList, TabPanel, TabPanels, Tabs } from '@carbon/react';
 import { usaPartita, scelteDaBozza } from '../../store/partita.js';
 import { anteprimaEffetti, vistaGiocatore } from '../../engine/vista.js';
-import { it } from '../../testi/it.js';
+import { tx } from '../../testi/index.js';
 import PannelloFamiglia from '../componenti/PannelloFamiglia.jsx';
 import SchedaTurno from '../componenti/SchedaTurno.jsx';
 import SchedaStile from '../componenti/SchedaStile.jsx';
@@ -25,16 +25,16 @@ export default function Partita() {
 
   return (
     <div className="posta-partita">
-      {!conservata && <InlineNotification kind="warning" lowContrast hideCloseButton title={it.partita.senzaSalvataggio} />}
+      {!conservata && <InlineNotification kind="warning" lowContrast hideCloseButton title={tx.partita.senzaSalvataggio} />}
       <div className="posta-griglia">
         <PannelloFamiglia vista={vista} cronaca={cronaca} />
         <div className="posta-centro">
           <Tabs onChange={({ selectedIndex }) => setScheda(selectedIndex)}>
-            <TabList aria-label="Sezioni">
-              <Tab>{it.partita.schedaTurno}</Tab>
-              <Tab>{it.partita.schedaStile}</Tab>
-              <Tab>{it.partita.schedaSocieta}</Tab>
-              <Tab>{it.partita.schedaCampi}</Tab>
+            <TabList aria-label={tx.sezioni}>
+              <Tab>{tx.partita.schedaTurno}</Tab>
+              <Tab>{tx.partita.schedaStile}</Tab>
+              <Tab>{tx.partita.schedaSocieta}</Tab>
+              <Tab>{tx.partita.schedaCampi}</Tab>
             </TabList>
             <TabPanels>
               <TabPanel>
@@ -50,7 +50,7 @@ export default function Partita() {
           <div className="posta-azioni posta-piede">
             <EsportaPartita />
             <Button kind="ghost" size="md" onClick={esci}>
-              {it.partita.esci}
+              {tx.partita.esci}
             </Button>
           </div>
         </div>

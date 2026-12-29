@@ -61,6 +61,27 @@ body {
   }
 }
 
+// Language switch at the right end of the header: the code of the other language.
+.lingua-link {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-inline: $spacing-05;
+  color: theme.$text-secondary;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+
+  &:hover {
+    background: theme.$layer-hover-01;
+    color: theme.$text-primary;
+  }
+
+  &:focus {
+    outline: 2px solid theme.$focus;
+    outline-offset: -2px;
+  }
+}
+
 // Header height (3rem): Carbon's Content already starts below it.
 $header-height: 3rem;
 $footer-height: 3rem;
