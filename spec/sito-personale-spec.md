@@ -1,13 +1,13 @@
-tonio.work è un sito anonimo per pubblicare software gratuito (JavaFX) e ricevere contatti.
+tonio.work è un sito anonimo con un gioco (La posta in gioco, vedi SPEC-github-game1.md) e una pagina per ricevere contatti.
 Usa le tecnologie: Vite, React, Carbon Design System.
 Tutto il sito deve usare il font IBM Plex Mono.
-Lingua del sito: solo inglese.
+Lingua del sito: inglese, tranne le pagine del gioco (Posta, Guida), che sono in italiano.
 
 Regole di aspetto
-	- Single page application con tre pagine: Home, Download, Contact. Barra di navigazione in alto:
-	  Download, Contact; il nome del sito porta alla Home. Sotto i 1056px le pagine sono in un menu ad hamburger.
+	- Single page application con quattro pagine: Home, Posta, Guida, Contact. Barra di navigazione in alto:
+	  Posta, Guida, Contact; il nome del sito porta alla Home. Sotto i 1056px le pagine sono in un menu ad hamburger.
 	- Tema chiaro o scuro in base alle impostazioni del sistema.
-	- Tutte le pagine (Download, Contact) hanno lo stesso layout: testo semplice in colonna,
+	- Tutte le pagine (Guida, Contact) hanno lo stesso layout: testo semplice in colonna,
 	  senza riquadri, sfondi grigi, bordi o etichette delle tecnologie.
 	- Titoli delle pagine e titoli delle singole voci in grassetto, dimensione normale.
 	- Il nome del proprietario non compare da nessuna parte (testi, footer, titolo, meta tag).
@@ -15,15 +15,6 @@ Regole di aspetto
 	- Icona della scheda del browser: icona "Carbon" del Carbon Design System.
 
 Di seguito la struttura del sito
-
-
-##Download
-
-	PostgresFx 3.1.24
-
-	A free PostgreSQL client: SQL editor, data editing, ER diagrams and schema comparison.
-
-	Windows x64 installer (.exe, 45 MB): https://github.com/tonio-work/postgres-fx/releases/download/3_1_24/PostgresFx-3.1.24-setup-x64.exe
 
 
 ##Contact

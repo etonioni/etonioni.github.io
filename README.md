@@ -11,17 +11,17 @@ Tutto il sito usa il font IBM Plex Mono. I contenuti vengono da `sito-personale-
 | File | Contenuto |
 |---|---|
 | `src/content.js` | Tutti i testi: intestazione, contatti |
-| `src/App.jsx` | Layout e pagine (Home, Posta, Contact) |
+| `src/App.jsx` | Layout e pagine (Home, Posta, Guida, Contact) |
 | `src/router.js` | Router minimo: cambia pagina con la History API, senza ricaricare |
-| `scripts/pages.js` | Dopo la build crea `posta.html`, `contact.html` e `404.html` |
+| `scripts/pages.js` | Dopo la build crea `posta.html`, `guida.html`, `contact.html` e `404.html` |
 | `src/index.scss` | Tema, font e stili |
 | `src/main.jsx` | Avvio di React e import del font |
-| `index.html` | Titolo, meta description, Open Graph, favicon |
+| `index.html` | Titolo, Open Graph, favicon |
 | `public/favicon.svg` | Icona "Carbon" dal set ufficiale `@carbon/icons` (Apache-2.0) |
 | `public/CNAME` | Dominio personalizzato `tonio.work` |
 | `.github/workflows/deploy.yml` | Build e pubblicazione su GitHub Pages |
 
-Pagine: Home `/` (solo il mare con barca a vela in ASCII art), Posta `/posta` (il gioco, vedi `spec/`), Contact
+Pagine: Home `/` (solo il mare con barca a vela in ASCII art), Posta `/posta` (il gioco, vedi `spec/`), Guida `/guida` (descrizione del gioco), Contact
 `/contact` (email tonio.work@proton.me). La barra in alto porta alle pagine; sotto i 1056px
 le pagine sono in un menu ad hamburger.
 
@@ -39,7 +39,7 @@ le pagine sono in un menu ad hamburger.
   **Se aggiungi un componente Carbon, aggiungi anche il suo
   `@use '@carbon/react/scss/components/<nome>'`**, altrimenti appare senza stile.
 - **Pagine**: i link interni cambiano pagina senza ricaricare (`src/router.js`). GitHub Pages
-  serve solo file statici, quindi `scripts/pages.js` copia `index.html` in `posta.html` e
+  serve solo file statici, quindi `scripts/pages.js` copia `index.html` in `posta.html`, `guida.html` e
   `contact.html` (GitHub Pages li serve anche senza `.html`): così `/posta` e `/contact`
   si aprono anche direttamente. **Se aggiungi una pagina, aggiungila sia a `PAGES` in
   `App.jsx` sia a `scripts/pages.js`.**

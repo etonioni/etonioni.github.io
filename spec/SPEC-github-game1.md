@@ -522,7 +522,7 @@ Rango finale medio su 40 società.
 - La risoluzione di un turno non blocca visibilmente l'interfaccia (obiettivo: sotto 100 ms). Nel prototipo 30 turni hanno richiesto circa 70 ms in Node.
 - Dopo il caricamento non parte alcuna richiesta di rete oltre ai file del sito. I caratteri tipografici sono quelli già inclusi.
 - Aprendo direttamente `https://tonio.work/posta`, e ricaricando la pagina, si arriva al gioco.
-- Home, Tools e Contact funzionano come prima, e il blocco di codice caricato dalla home non cresce in modo significativo: il gioco sta in un blocco separato.
+- Home, Guida e Contact funzionano come prima, e il blocco di codice caricato dalla home non cresce in modo significativo: il gioco sta in un blocco separato.
 - Il sito resta utilizzabile con tema chiaro e scuro, e il gioco segue lo stesso tema.
 
 ## 12. Piano di sviluppo
