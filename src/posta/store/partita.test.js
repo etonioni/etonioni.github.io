@@ -46,7 +46,7 @@ describe('a game from the interface logic', () => {
       expect(stato().partita.turno).toBe(30);
       expect(stato().schermata).toBe('fine');
     }
-  });
+  }, 30000); // five full games: slow when the other test files run alongside
 
   test('a handover is reported at turns 10, 20 and 30', () => {
     stato().nuovaPartita({ origine: 'operai', posta: 'ascesa', codice: 'x' });
