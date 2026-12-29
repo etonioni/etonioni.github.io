@@ -148,16 +148,6 @@ $hero-gap: $spacing-07;
   color: theme.$text-primary;
 }
 
-.hero__credito {
-  @include type.type-style('helper-text-01');
-  margin: $spacing-02 0 0;
-  color: theme.$text-secondary;
-
-  a {
-    color: inherit;
-  }
-}
-
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -239,5 +229,25 @@ $hero-gap: $spacing-07;
 
   > * {
     width: 100%;
+  }
+}
+
+// Copyright on the left, photo credit (home only) on the right; on a narrow screen
+// the credit wraps under the copyright, still aligned to the right.
+.footer__riga {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 $spacing-05;
+  line-height: 1.3;
+}
+
+.footer__credito {
+  margin-inline-start: auto;
+  text-align: end;
+  white-space: nowrap;
+
+  a {
+    color: inherit;
   }
 }
