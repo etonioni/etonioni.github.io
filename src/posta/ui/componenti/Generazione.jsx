@@ -3,17 +3,17 @@ import { usaPartita } from '../../store/partita.js';
 import { tx, n1 } from '../../testi/index.js';
 
 /** Dialog shown after a generational handover: what is passed on, what is lost. */
-export default function Generazione({ esito, generazione }) {
+export default function Generazione({ esito, generazione, finita }) {
   const chiudi = usaPartita((s) => s.chiudiGenerazione);
   if (!esito) return null;
-  const { prima, dopo } = esito;
+  const { prima, dopo, valoreTitolo } = esito;
   return (
     <Modal
       open
       passiveModal
       modalHeading={tx.generazione.titolo}
       closeButtonLabel={tx.chiudi}
-      modalLabel={tx.generazione.testo(generazione)}
+      modalLabel={tx.generazione.testo(generazione, finita)}
       onRequestClose={chiudi}
     >
       <h3 className="posta-sottotitolo">{tx.generazione.trasmesso}</h3>
@@ -40,6 +40,13 @@ export default function Generazione({ esito, generazione }) {
             <td>{tx.titoli[prima.T]}</td>
             <td>{tx.titoli[dopo.T]}</td>
           </tr>
+          {valoreTitolo && (
+            <tr>
+              <th scope="row">{tx.generazione.valoreTitolo}</th>
+              <td>{valoreTitolo.prima === null ? '\u2013' : n1(valoreTitolo.prima)}</td>
+              <td>{n1(valoreTitolo.dopo)}</td>
+            </tr>
+          )}
         </tbody>
       </table>
       <p className="posta-aiuto">

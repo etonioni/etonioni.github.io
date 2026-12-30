@@ -163,7 +163,7 @@ const it = {
   },
   partita: {
     famiglia: 'Famiglia',
-    turno: (t, tot) => `Turno ${t + 1} di ${tot}`,
+    turno: (t, tot) => `Turno ${Math.min(t + 1, tot)} di ${tot}`,
     generazione: (g) => `Generazione ${g} di 3`,
     campo: 'Campo',
     rangoCampo: 'Rango nel campo',
@@ -207,6 +207,7 @@ const it = {
     costo: (c) => `${c} ${c === 1 ? 'punto' : 'punti'} tempo`,
     anteprima: 'Effetto certo delle azioni',
     anteprimaVuota: 'Nessuna azione scelta.',
+    anteprimaFigli: 'Figli',
     annulla: 'Annulla le scelte',
     concludi: 'Concludi il turno',
     esci: 'Esci',
@@ -215,7 +216,8 @@ const it = {
   },
   generazione: {
     titolo: 'Passa la mano',
-    testo: (g) => (g < 3 ? `Comincia la generazione ${g + 1}.` : 'Questa \u00e8 l\u2019ultima generazione.'),
+    testo: (g, finita) => (finita ? 'La terza generazione ha finito il suo percorso.' : `Comincia la generazione ${g}.`),
+    valoreTitolo: 'Valore del titolo quando \u00e8 stato ottenuto',
     trasmesso: 'Che cosa si trasmette',
     colonne: ['', 'Prima', 'Dopo'],
     titoloPrima: 'Titolo del genitore',
@@ -360,7 +362,7 @@ function frasiCronaca(cronaca, lucidita = 0, esperto = false) {
     } else if (cap === 'K') {
       righe.push({ id: 'causa-K', causa: true, testo: `Le tue abitudini aggiungono ${n1(cause.incrementoK)} alla cultura, la dimenticanza ne toglie ${n1(cause.decadimentoK)}.` });
     } else {
-      const livello = livelloPrestigio(cause.prestigio / 6);
+      const livello = livelloPrestigio(cause.prestigio);
       const testo = lucido
         ? `Il prestigio dei tuoi gusti \u00e8 ${livello}: ${cause.rare} delle tue abitudini ${cause.rare === 1 ? '\u00e8 ancora rara' : 'sono ancora rare'}.`
         : livello === 'alto'

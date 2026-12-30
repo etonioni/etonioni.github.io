@@ -230,7 +230,7 @@ Non cambia campo e non usa riconversioni, eventi o Socioanalisi. Questo stesso c
 
 **Chiarimenti emersi nella tappa 2.** Al punto 4 il reddito, i valori distintivi e il prestigio usano i ranghi e i valori calcolati a inizio turno, gli stessi del punto 3 (la lettura opposta, con ranghi ricalcolati dopo le azioni, non è stata provata: con questa le tabelle del paragrafo 10 si riproducono). Al punto 6 i seguaci di una pratica sono quelli dopo i punti 1-3, mentre i valori di V e di habitus sono quelli di inizio turno. Chi cambia campo usa per il reddito del turno il rango stimato nel nuovo campo.
 
-**Chiarimenti emersi nella tappa 6.** Le riconversioni si applicano prima delle azioni di base, nel punto 3, e si pagano con i capitali di inizio turno (un evento che costa capitale nello stesso turno può portare E o S sotto zero prima del limite del punto 4: lo scarto è al più pari al costo dell'evento). Un effetto ritardato «dopo n turni» scade al turno in cui si è fatta la riconversione più n, e si applica al punto 2. «+8 a Q per i 2 turni successivi» vale per la forza usata dal reddito dei due turni dopo quello in cui si chiede. L'evento del turno è deciso solo da seme, turno e stato della famiglia del giocatore, quindi l'interfaccia lo mostra prima delle scelte. Senza risposta l'evento passa senza effetti: lo impone l'interfaccia, non il motore. Il pilota automatico non incontra eventi.
+**Chiarimenti emersi nella tappa 6.** Le riconversioni si applicano prima delle azioni di base, nel punto 3, e si pagano con i capitali di inizio turno (un evento che costa capitale nello stesso turno può portare E o S sotto zero prima del limite del punto 4: lo scarto è al più pari al costo dell'evento). Un effetto ritardato «dopo n turni» scade al turno in cui si è fatta la riconversione più n, e si applica al punto 2. «+8 a Q per i 2 turni successivi» vale per la forza usata dal reddito dei due turni dopo quello in cui si chiede. L'evento del turno è deciso solo da seme, turno e stato della famiglia del giocatore, quindi l'interfaccia lo mostra prima delle scelte. Senza risposta l'evento passa senza effetti: lo impone l'interfaccia, non il motore. Il pilota automatico non incontra eventi, tranne nelle partite di controllo (paragrafo 7).
 
 **Test 7 e raccomandazione.** Le riconversioni che scambiano capitale perdono tutte (scuole: al massimo 4 K da 6 E, ospitalità 4 S da 6 E, corsi 3 K da 6 E, favore 3 E da 6 S). La raccomandazione rende reddito e non capitale, e il rendimento dipende dal salto di rango: in media vale circa 3 E in due turni contro 8 S spesi, ma negli stati più sfavorevoli (soprattutto imprenditori, dove molte famiglie hanno forza simile) arriva fino a circa 16 E. Abbassare il bonus non risolve il caso peggiore, perché il salto dipende dalla densità e non dall'entità: con +2 il massimo resta intorno a 12. Per questo il reddito ricavabile dal bonus ha un tetto: al massimo 3 E per turno in più (`tettoReddito` in `config.js`), cioè 6 E in due turni contro 8 S spesi. Il rango resta quello con il bonus, ma il reddito non lo segue oltre il tetto. Il test 7 verifica così il caso peggiore, non solo la media. Il pilota automatico non usa la raccomandazione, quindi le tabelle del paragrafo 10 non cambiano.
 
@@ -305,7 +305,7 @@ La misura principale non è la posizione raggiunta, che favorirebbe chi parte me
 
 `scarto = r finale del giocatore − media di r in 20 partite di controllo`
 
-Le partite di controllo usano la stessa società e la stessa origine, con il pilota automatico al posto del giocatore. Nelle 20 partite cambia solo il flusso casuale di quella famiglia. Si calcolano in un Web Worker, con indicatore di avanzamento.
+Le partite di controllo usano la stessa società e la stessa origine, con il pilota automatico al posto del giocatore. Nelle 20 partite cambia solo il flusso casuale di quella famiglia, che incontra gli eventi e risponde a caso: senza eventi lo scarto premierebbe il solo fatto di averne avuti (corretto il 30 dicembre 2026). Si calcolano in un Web Worker, con indicatore di avanzamento.
 
 | Scarto | Testo |
 |---|---|
@@ -322,7 +322,7 @@ La posta è ciò che la famiglia ritiene valga la pena inseguire. Si sceglie all
 | Posta | Condizione al turno 30 |
 |---|---|
 | Ascesa | Scarto di almeno +0,10 |
-| Consacrazione | Rango nel campo di almeno 0,90 in Arte e cultura o in Scuola e istituzioni |
+| Consacrazione | Rango nel campo di almeno 0,90 in Arte e cultura o in Scuola e istituzioni, senza contare una raccomandazione ancora attiva |
 | Patrimonio | E tra i 30 più alti della società |
 | Radicamento | S tra i 60 più alti, senza aver mai lasciato il campo di partenza |
 

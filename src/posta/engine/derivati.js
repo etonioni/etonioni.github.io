@@ -104,5 +104,13 @@ export function redditoStimato(stato, d, f, campo) {
   let sotto = 0;
   for (const id of ids) if (d.Q[id] < q) sotto++;
   const rc = (sotto + 0.5) / (ids.length + 1);
-  return { rc, reddito: reddito(campo, rc) };
+  let red = reddito(campo, rc);
+  if (f.bonusQ) {
+    // same cap as in calcolaDerivati: changing field must not get around it
+    const senza = q - f.bonusQ.v;
+    const sottoSenza = ids.filter((id) => d.Q[id] < senza).length;
+    const redSenza = reddito(campo, (sottoSenza + 0.5) / (ids.length + 1));
+    red = Math.min(red, redSenza + C.riconversioni.raccomandazione.tettoReddito);
+  }
+  return { rc, reddito: red };
 }

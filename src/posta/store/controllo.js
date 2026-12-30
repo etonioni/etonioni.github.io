@@ -6,7 +6,8 @@ import { CONFIG as C } from '../engine/config.js';
 const CHIAVE_CACHE = 'posta:controllo';
 
 /** The same society, origin and variant always give the same control games. */
-const chiaveDi = ({ seme, origine, variante }) => `${seme}|${origine}|${variante}`;
+// `e1`: control games with events. Change it when their rules change.
+const chiaveDi = ({ seme, origine, variante }) => `e1|${seme}|${origine}|${variante}`;
 
 export function leggiCache(archivio, parametri) {
   try {

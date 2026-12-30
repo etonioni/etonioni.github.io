@@ -21,7 +21,7 @@ export default {
       ['Abitudine (habitus)', 'Il punto da cui la famiglia guarda il mondo: quello in cui \u00e8 cresciuta. Quando la posizione cambia, l\u2019abitudine la segue con ritardo.'],
       ['\u00abNaturale\u00bb, \u00abnon per noi\u00bb, \u00absotto di noi\u00bb', 'Come una pratica appare alla famiglia: a portata di mano, troppo in alto o superata.'],
       ['Lucidit\u00e0', 'Quanto la famiglia capisce della propria situazione. Sblocca informazioni, non vantaggi numerici.'],
-      ['Socioanalisi', 'Un momento di riflessione su un ambito: pu\u00f2 rivelare una pratica che non vedevi e fa salire la lucidit\u00e0.'],
+      ['Socioanalisi', 'Un momento di riflessione su un ambito: fa salire la lucidit\u00e0 e aiuta a guardare con altri occhi i propri gusti.'],
       ['Riconversione', 'Scambiare un capitale con un altro. Si perde sempre qualcosa e a volte bisogna aspettare qualche turno.'],
       ['Avanguardia', 'La pratica nuova che compare in ogni ambito pi\u00f9 avanti nella partita.'],
       ['Posta', 'Ci\u00f2 che scegli di inseguire all\u2019inizio. Non d\u00e0 vantaggi: il bilancio dice se l\u2019hai raggiunta.'],

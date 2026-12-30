@@ -19,7 +19,7 @@ export default {
       ['Habit (habitus)', 'The point from which the family looks at the world: the one it grew up in. When the position changes, the habit follows late.'],
       ['\u201cNatural\u201d, \u201cnot for us\u201d, \u201cbeneath us\u201d', 'How a practice looks to the family: within reach, too far above, or left behind.'],
       ['Lucidity', 'How much the family understands of its own situation. It unlocks information, not numerical advantages.'],
-      ['Socioanalysis', 'A moment of reflection on one area: it may reveal a practice you could not see, and it raises lucidity.'],
+      ['Socioanalysis', 'A moment of reflection on one area: it raises lucidity and helps you look at your own tastes with fresh eyes.'],
       ['Conversion', 'Exchanging one capital for another. Something is always lost, and sometimes you have to wait a few turns.'],
       ['Avant-garde', 'The new practice that appears in each area later in the game.'],
       ['Stake', 'What you choose to pursue at the start. It gives no advantage: the balance tells you whether you reached it.'],

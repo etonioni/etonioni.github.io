@@ -13,11 +13,12 @@ export const rangoFinale = (stato) => calcolaDerivati(stato).r[stato.giocatore];
 
 /**
  * Final rank of one control game: same society and origin, the autopilot in place
- * of the player. Only the random stream of the player's family changes with
+ * of the player, which meets events too and answers at random, so that the gap does
+ * not reward the mere fact of having had events. Only the random stream of the player's family changes with
  * `variante`.
  */
 export function rangoControllo({ seme, origine, variante }) {
-  return rangoFinale(giocaPartita({ seme, origine, variante }));
+  return rangoFinale(giocaPartita({ seme, origine, variante, eventiPilota: true }));
 }
 
 /**
@@ -43,14 +44,16 @@ const media = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 /** Does the final state reach the stake? Returns the verdict and the numbers behind it. */
 export function verificaPosta(id, stato, scarto) {
   const f = stato.famiglie[stato.giocatore];
-  const d = calcolaDerivati(stato);
   const p = B.poste[id];
   switch (id) {
     case 'ascesa':
       return { raggiunta: scarto >= p.scarto, scarto, richiesto: p.scarto };
     case 'consacrazione': {
       const campoValido = p.campi.includes(f.campo);
-      return { raggiunta: campoValido && d.rc[f.id] >= p.rangoCampo, campo: f.campo, campoValido, rangoCampo: d.rc[f.id], richiesto: p.rangoCampo };
+      // Without a recommendation in force: it is a passing help, not a position reached.
+      const { bonusQ, ...senza } = f; // eslint-disable-line no-unused-vars
+      const rangoCampo = calcolaDerivati({ ...stato, famiglie: stato.famiglie.map((g) => (g.id === f.id ? senza : g)) }).rc[f.id];
+      return { raggiunta: campoValido && rangoCampo >= p.rangoCampo, campo: C.campi[f.campo].id, campoValido, rangoCampo, richiesto: p.rangoCampo };
     }
     case 'patrimonio': {
       const posizione = 1 + stato.famiglie.filter((g) => g.E > f.E).length;

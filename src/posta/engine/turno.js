@@ -3,7 +3,7 @@
 // simulations that play thousands of turns.
 import { CONFIG as C, NOMI_AZIONI } from './config.js';
 import { creaRng } from './rng.js';
-import { calcolaDerivati, redditoStimato, volumeHabitus } from './derivati.js';
+import { calcolaDerivati, redditoStimato, valoreTitolo, volumeHabitus } from './derivati.js';
 import {
   acquistabile,
   costoTempoPratica,
@@ -87,7 +87,7 @@ function applicaScelte(stato, f, scelte, d, redditi, cronaca) {
     redditi[f.id] = redditoStimato(stato, d, f, scelte.cambiaCampo).reddito;
     f.campo = scelte.cambiaCampo;
     f.ultimoCambioCampo = stato.turno;
-    cronaca?.push({ k: 'cambioCampo', campo: f.campo });
+    cronaca?.push({ k: 'cambioCampo', campo: C.campi[f.campo].id });
   }
   if (scelte.cambiaPratica) {
     const { ambito, tipo } = scelte.cambiaPratica;
@@ -147,9 +147,10 @@ function chiave(stato, f, parte) {
 /**
  * Resolves one turn on `stato`, which is modified. `scelte` are the player's
  * choices; without them the player's family follows the autopilot.
- * @returns {object[]|undefined} the chronicle, if `cronaca` is true
+ * @param {{ eventiPilota?: boolean }} [opzioni] `eventiPilota`: the autopilot meets the events
+ *   too and answers at random (control games of the final balance).
  */
-export function risolviTurnoInPlace(stato, scelte = null, cronaca = null) {
+export function risolviTurnoInPlace(stato, scelte = null, cronaca = null, { eventiPilota = false } = {}) {
   const { famiglie, pratiche } = stato;
   const T = C.turno;
 
@@ -183,8 +184,9 @@ export function risolviTurnoInPlace(stato, scelte = null, cronaca = null) {
   // Invalid choices are refused before anything changes.
   if (scelte) validaScelte(stato, d, scelte);
 
-  // The event of the turn, decided before anything changes (autopilot: none).
-  const evento = scelte ? eventoDelTurno(stato) : null;
+  // The event of the turn, decided before anything changes. The autopilot meets none,
+  // except in the control games.
+  const evento = scelte || eventiPilota ? eventoDelTurno(stato) : null;
   // A recommendation counts on the turns after the one it was asked in.
   for (const f of famiglie) {
     if (f.bonusQ && --f.bonusQ.restanti <= 0) delete f.bonusQ;
@@ -196,8 +198,11 @@ export function risolviTurnoInPlace(stato, scelte = null, cronaca = null) {
 
   // 2. Delayed effects that fall due, and the event.
   applicaRitardi(stato, giocatore, stato.turno);
-  if (evento && scelte.eventoRisposta !== undefined) {
-    const esito = applicaEvento(stato, giocatore, evento, scelte.eventoRisposta, stato.turno);
+  const risposta = scelte
+    ? scelte.eventoRisposta
+    : evento && creaRng(chiave(stato, giocatore, 'e')).int(evento.risposte.length);
+  if (evento && risposta !== undefined) {
+    const esito = applicaEvento(stato, giocatore, evento, risposta, stato.turno);
     cronaca?.push(esito);
   }
 
@@ -259,6 +264,9 @@ export function risolviTurnoInPlace(stato, scelte = null, cronaca = null) {
     if (f.id === stato.giocatore) cronaca?.push({ k: 'generazione', ...esito });
   }
 
+  // At the end of the game no recommendation is left to count in the balance.
+  if (stato.turno >= C.turni) delete giocatore.bonusQ;
+
   // 6. Practices drift toward the families that follow them (averages of the
   //    end of the previous turn).
   const somme = pratiche.map(() => ({ n: 0, V: 0, hE: 0, hK: 0 }));
@@ -280,6 +288,15 @@ export function risolviTurnoInPlace(stato, scelte = null, cronaca = null) {
   });
 
   if (cronaca) {
+    // Handover: the parent's title when it was given against the heir's today (spec 4.10).
+    const passaggio = cronaca.find((c) => c.k === 'generazione');
+    if (passaggio) {
+      const allora = stato.storia[stato.turno - C.ogniGenerazione]?.valT;
+      passaggio.valoreTitolo = {
+        prima: allora ? allora[passaggio.prima.T] : null,
+        dopo: valoreTitolo(famiglie, passaggio.dopo.T),
+      };
+    }
     if (cause) cronaca.push(cause);
     for (const c of ['E', 'K', 'S']) cronaca.push({ k: 'variazione', capitale: c, da: prima[c], a: giocatore[c] });
   }

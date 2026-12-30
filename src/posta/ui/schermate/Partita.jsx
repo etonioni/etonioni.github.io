@@ -63,7 +63,7 @@ export default function Partita() {
         <Cronaca cronaca={cronaca} lucidita={vista.lucidita} esperto={vista.esperto} />
       </div>
       <BarraTurno anteprima={anteprima} tempo={tempo} speso={anteprima.tempoSpeso} vuota={vuota} />
-      <Generazione esito={generazione} generazione={vista.generazione} />
+      <Generazione esito={generazione} generazione={vista.generazione} finita={vista.finita} />
       {!generazione && <EventoDialogo evento={vista.evento} />}
     </div>
   );

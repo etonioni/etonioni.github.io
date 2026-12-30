@@ -17,7 +17,7 @@ export default function BarraTurno({ anteprima, tempo, speso, vuota }) {
           ? tx.partita.anteprimaVuota
           : [
               ...effetti.map((c) => `${tx.capitaliBrevi[c]} ${segno(anteprima[c])}`),
-              ...(anteprima.inv >= 0.05 ? [`Figli ${segno(anteprima.inv)}`] : []),
+              ...(anteprima.inv >= 0.05 ? [`${tx.partita.anteprimaFigli} ${segno(anteprima.inv)}`] : []),
             ].join(' \u00b7 ')}
       </p>
       {errore && <p role="alert">{tx.salvataggio.errori[errore] ?? errore}</p>}

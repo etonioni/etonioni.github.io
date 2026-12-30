@@ -166,7 +166,7 @@ const en = {
   },
   partita: {
     famiglia: 'Family',
-    turno: (t, tot) => `Turn ${t + 1} of ${tot}`,
+    turno: (t, tot) => `Turn ${Math.min(t + 1, tot)} of ${tot}`,
     generazione: (g) => `Generation ${g} of 3`,
     campo: 'Field',
     rangoCampo: 'Rank in the field',
@@ -210,6 +210,7 @@ const en = {
     costo: (c) => `${c} time ${plurale(c, 'point', 'points')}`,
     anteprima: 'Certain effect of the actions',
     anteprimaVuota: 'No action chosen.',
+    anteprimaFigli: 'Children',
     annulla: 'Undo the choices',
     concludi: 'End the turn',
     esci: 'Leave',
@@ -218,7 +219,8 @@ const en = {
   },
   generazione: {
     titolo: 'Passing the baton',
-    testo: (g) => (g < 3 ? `Generation ${g + 1} begins.` : 'This is the last generation.'),
+    testo: (g, finita) => (finita ? 'The third generation has completed its course.' : `Generation ${g} begins.`),
+    valoreTitolo: 'Value of the qualification when obtained',
     trasmesso: 'What is passed on',
     colonne: ['', 'Before', 'After'],
     titoloPrima: 'Parent\u2019s qualification',
@@ -363,7 +365,7 @@ function frasiCronaca(cronaca, lucidita = 0, esperto = false) {
     } else if (cap === 'K') {
       righe.push({ id: 'causa-K', causa: true, testo: `Your habits add ${n1(cause.incrementoK)} to culture, forgetting takes ${n1(cause.decadimentoK)} away.` });
     } else {
-      const livello = livelloPrestigio(cause.prestigio / 6);
+      const livello = livelloPrestigio(cause.prestigio);
       const testo = lucido
         ? `The prestige of your tastes is ${en.prestigio[livello]}: ${cause.rare} of your habits ${cause.rare === 1 ? 'is still rare' : 'are still rare'}.`
         : livello === 'alto'
