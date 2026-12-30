@@ -7,6 +7,7 @@ import { livelloPrestigio } from '../../engine/vista.js';
 import eventi from './eventi.js';
 import frasi from './frasi.js';
 import guida from './guida.js';
+import novita from './novita.js';
 import glossario from './glossario.js';
 
 const num = (x, d = 1) => x.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -17,6 +18,9 @@ const percentuale = (x) => `${Math.round(x * 100)}%`;
 const perEccesso = (x) => `${n1(Math.ceil(x * 1000 - 1e-6) / 10)}%`;
 const perDifetto = (x) => `${n1(Math.floor(x * 1000 + 1e-6) / 10)}%`;
 const eccesso1 = (x) => n1(Math.ceil(x * 10 - 1e-6) / 10);
+// The ascent compares two ranks of the same kind: equal ranks have to read the same.
+const rango1 = (x) => `${n1(x * 100)}%`;
+const ordinale = (n) => ['first', 'second', 'third', 'fourth', 'fifth'][n - 1];
 const difetto1 = (x) => n1(Math.floor(x * 10 + 1e-6) / 10);
 const segno = (x) => `${x >= 0 ? '+' : '\u2212'}${n1(Math.abs(x))}`;
 const plurale = (n, uno, molti) => (n === 1 ? uno : molti);
@@ -25,6 +29,7 @@ const en = {
   eventi,
   frasi,
   guida,
+  novita,
   ...glossario,
   titolo: 'What\u2019s at Stake',
   chiudi: 'Close',
@@ -50,7 +55,7 @@ const en = {
   },
   poste: {
     ascesa: { nome: 'Ascent', descrizione: 'Rise higher than this origin could have expected.',
-      obiettivo: (p) => `Goal: a final rank at least ${intero(p.scarto * 100)} points above the average of 20 games played automatically from the same origin; fewer if the average is already close to the maximum.` },
+      obiettivo: (p) => `Goal: to end up at least as high as the ${ordinale(p.miglioreNumero)} best of 20 games played automatically from the same origin.` },
     consacrazione: { nome: 'Consecration', descrizione: 'Reach the top of art and culture, or of education and institutions.',
       obiettivo: (p) => `Goal: a rank in the field of at least ${percentuale(p.rangoCampo)}, in Art and culture or in Education and institutions.` },
     patrimonio: { nome: 'Wealth', descrizione: 'End up among the richest families in the society.',
@@ -205,8 +210,8 @@ const en = {
         arrivo: (d) =>
           d.richiesto === null
             ? 'working it out\u2026'
-            : `a rank in society of at least ${perEccesso(d.richiesto)} (${n1(d.atteso * 100)}% expected from this origin, plus ${n1(d.scarto * 100)} points)`,
-        valore: (d) => `rank in society ${perDifetto(d.rango)}`,
+            : `a rank in society of at least ${rango1(d.richiesto)}, as in the third best of the 20 control games (the average is ${rango1(d.atteso)})`,
+        valore: (d) => `rank in society ${rango1(d.rango)}`,
       },
       consacrazione: {
         arrivo: (d) => `a rank in the field of at least ${perEccesso(d.richiesto)}, in Art and culture or in Education and institutions`,
@@ -318,7 +323,7 @@ const en = {
     postaMancata: 'Not reached',
     posta: {
       ascesa: (d) =>
-        `It needed a gap of at least ${segno(d.richiesto * 100)} points: ${d.raggiunta ? 'you got' : 'you stopped at'} ${segno(d.scarto * 100)}.`,
+        `It needed a rank of at least ${rango1(d.richiesto)}, as in the third best of the 20 control games: ${d.raggiunta ? 'you reached' : 'you stopped at'} ${rango1(d.rango)}.`,
       consacrazione: (d) =>
         d.campoValido
           ? `You ended in ${en.campi[d.campo].toLowerCase()} with a rank of ${percentuale(d.rangoCampo)} in the field; at least ${percentuale(d.richiesto)} was needed.`

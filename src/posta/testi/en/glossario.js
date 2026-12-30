@@ -62,7 +62,7 @@ export default {
       {
         titolo: 'Your data',
         testo: [
-          'The game is kept only in your browser (keys starting with \u201cposta:\u201d). After the page has loaded the game makes no network requests and collects nothing.',
+          'The game is kept only in your browser (keys starting with \u201cposta:\u201d). After the page has loaded the game only checks whether a new version has been published, by reading a file of this site: it does not send your games and collects nothing.',
           'You can export the game to a file and import it elsewhere.',
         ],
       },

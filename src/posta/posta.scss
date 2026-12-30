@@ -257,6 +257,34 @@ $plex-mono: string.unquote(
   }
 }
 
+.posta-versione {
+  display: flex;
+  gap: $spacing-05;
+  margin-top: $spacing-07;
+  color: theme.$text-secondary;
+  @include type.type-style('helper-text-01');
+}
+
+// Stays in view while the page scrolls, just below the header of the site.
+.posta-avviso-versione {
+  position: sticky;
+  top: 3rem;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-04 $spacing-06;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-04 $spacing-05;
+  background: theme.$layer-01;
+  border-inline-start: 3px solid theme.$support-info;
+  @include type.type-style('body-compact-01');
+
+  .posta-azioni {
+    margin: 0;
+  }
+}
+
 .posta-apri-dati {
   margin-bottom: $spacing-06;
 }

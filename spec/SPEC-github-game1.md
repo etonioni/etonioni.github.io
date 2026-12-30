@@ -321,7 +321,7 @@ La posta è ciò che la famiglia ritiene valga la pena inseguire. Si sceglie all
 
 | Posta | Condizione al turno 30 |
 |---|---|
-| Ascesa | Scarto di almeno +0,10; se la media delle partite di controllo è vicina al massimo, basta metà della distanza tra la media e il primo posto |
+| Ascesa | Rango finale almeno pari a quello della terza migliore delle 20 partite di controllo. Uno scarto fisso dalla media (prima era +0,10) era fuori portata per gli impiegati, le cui partite finiscono tutte vicine |
 | Consacrazione | Rango nel campo di almeno 0,90 in Arte e cultura o in Scuola e istituzioni, senza contare una raccomandazione ancora attiva |
 | Patrimonio | E tra i 30 più alti della società |
 | Radicamento | S tra i 60 più alti, senza aver mai lasciato il campo di partenza |
@@ -532,7 +532,7 @@ Nessuna di queste strategie è la migliore per tutte le origini, ed è una propr
 - Ricaricando la pagina si riprende dallo stesso turno.
 - Rigiocando la stessa società da un'altra origine, il bilancio mostra il confronto.
 - La risoluzione di un turno non blocca visibilmente l'interfaccia (obiettivo: sotto 100 ms). Nel prototipo 30 turni hanno richiesto circa 70 ms in Node.
-- Dopo il caricamento non parte alcuna richiesta di rete oltre ai file del sito. I caratteri tipografici sono quelli già inclusi.
+- Dopo il caricamento non parte alcuna richiesta di rete oltre ai file del sito, compreso `/versione.json`, che serve a segnalare una nuova versione. In fondo alla pagina del gioco ci sono il numero di versione, senza data, e l'elenco delle novità. I caratteri tipografici sono quelli già inclusi.
 - Aprendo direttamente `https://tonio.work/posta`, e ricaricando la pagina, si arriva al gioco.
 - Home, Guida e Contact funzionano come prima, e il blocco di codice caricato dalla home non cresce in modo significativo: il gioco sta in un blocco separato.
 - Il sito ha solo il tema chiaro, e il gioco lo usa.

@@ -4,7 +4,8 @@
 import { describe, expect, test } from 'vitest';
 import { LINGUE, PAGINE, analizza, indirizzi, normalizza, percorso } from '../src/i18n/pagine.js';
 import { SITO } from '../src/i18n/sito.js';
-import { copie } from './pages.js';
+import { RICERCA } from '../src/i18n/ricerca.js';
+import { ROBOTS, copie, mappaDelSito } from './pages.js';
 
 const INDEX = `<!doctype html>
 <html lang="en">
@@ -75,12 +76,40 @@ describe('HTML copies', () => {
 
   test('titles, canonical and alternates are those of the page', () => {
     const c = per('en/game.html').html;
-    expect(c).toContain('<title>Game \u00b7 tonio.work</title>');
+    expect(c).toContain('<title>What\u2019s at Stake: a sociology game inspired by Bourdieu</title>');
     expect(c).toContain('<link rel="canonical" href="https://tonio.work/en/game" />');
     expect(c).toContain('hreflang="it" href="https://tonio.work/it/gioco"');
     expect(c).toContain('<meta property="og:url" content="https://tonio.work/en/game" />');
-    expect(per('it/guida.html').html).toContain('<title>Guida \u00b7 tonio.work</title>');
-    expect(per('it/index.html').html).toContain('<title>tonio.work</title>');
+    expect(per('it/guida.html').html).toContain('<title>Guida a La posta in gioco, il gioco ispirato a Bourdieu</title>');
+    expect(per('it/index.html').html).toContain('hreflang="x-default" href="https://tonio.work/"');
+    expect(per('index.html').html).toContain('<link rel="canonical" href="https://tonio.work/" />');
+  });
+
+  test('every page has its own title and description, short enough for search results, and a text', () => {
+    const pagine = indirizzi().map(({ file: nome, lingua, pagina }) => ({ lingua, pagina, html: per(nome).html }));
+    const titoli = pagine.map((p) => p.html.match(/<title>(.*?)<\/title>/)[1]);
+    expect(new Set(titoli).size).toBe(pagine.length);
+    for (const t of titoli) expect(t.length, t).toBeLessThanOrEqual(65);
+    for (const { lingua, pagina, html } of pagine) {
+      const { descrizione } = RICERCA[lingua][pagina];
+      expect(descrizione.length, descrizione).toBeLessThanOrEqual(160);
+      expect(html).toContain(`<meta name="description" content="${descrizione}" />`);
+      expect(html).toMatch(lingua === 'it' ? /name="keywords" content="sociologia, Bourdieu/ : /name="keywords" content="sociology, Bourdieu/);
+      expect(html.match(/<h1>/g)).toHaveLength(1);
+      expect(html).toContain('<div id="root"><main');
+    }
+  });
+
+  test('the text of the guide does not give away the ending', () => {
+    expect(per('it/guida.html').html).toContain('<h2>I quattro campi</h2>');
+    for (const nome of ['it/guida.html', 'en/guide.html']) expect(per(nome).html).not.toMatch(/nascost|hidden/i);
+  });
+
+  test('the sitemap lists every address, and robots.txt points to it', () => {
+    const mappa = mappaDelSito();
+    for (const { lingua, pagina } of indirizzi()) expect(mappa).toContain(`<loc>https://tonio.work${percorso(pagina, lingua)}</loc>`);
+    expect(mappa.match(/<url>/g)).toHaveLength(indirizzi().length);
+    expect(ROBOTS).toContain('Sitemap: https://tonio.work/sitemap.xml');
   });
 
   test('old addresses and 404 are kept', () => {

@@ -109,8 +109,9 @@ export const CONFIG = {
       { id: 'caduta', oltre: -Infinity },
     ],
     poste: {
-      // near the top 10 points do not fit: there, this share of the room left
-      ascesa: { scarto: 0.1, quotaMargine: 0.5 },
+      // As good as the third best control game. A fixed gap over the mean (it was 10 points) is
+      // out of reach for origins whose games all end close to one another, such as impiegati.
+      ascesa: { miglioreNumero: 3 },
       consacrazione: { rangoCampo: 0.9, campi: [1, 2] }, // istituzioni, arte
       patrimonio: { primi: 30 },
       radicamento: { primi: 60 },

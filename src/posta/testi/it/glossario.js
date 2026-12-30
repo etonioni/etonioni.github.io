@@ -64,7 +64,7 @@ export default {
       {
         titolo: 'I tuoi dati',
         testo: [
-          'La partita si conserva solo nel tuo browser (chiavi che iniziano con \u00abposta:\u00bb). Dopo il caricamento della pagina il gioco non fa richieste di rete e non raccoglie nulla.',
+          'La partita si conserva solo nel tuo browser (chiavi che iniziano con \u00abposta:\u00bb). Dopo il caricamento della pagina il gioco controlla soltanto se è stata pubblicata una nuova versione, leggendo un file di questo sito: non invia le tue partite e non raccoglie nulla.',
           'Puoi esportare la partita in un file e importarla altrove.',
         ],
       },

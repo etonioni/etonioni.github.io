@@ -134,7 +134,7 @@ export default {
         'Before you start you choose a stake, which gives no advantage: the balance tells you whether you reached it. What counts is the situation at the end, after the last handover.',
       ],
       elenco: [
-        'Ascent: rise higher than could be expected. It takes a rank at least 10 points above the average of the control games. If the average is already close to the maximum, half of the distance between the average and the first place is enough.',
+        'Ascent: rise higher than could be expected. It takes a rank at least equal to that of the third best of the 20 control games.',
         'Consecration: be at the top of art and culture, or of education and institutions. It takes a rank in the field of at least 90%.',
         'Wealth: end up among the first 30 families out of 300 for economic capital.',
         'Roots: end up among the first 60 families out of 300 for social capital, without ever leaving the field you started in.',

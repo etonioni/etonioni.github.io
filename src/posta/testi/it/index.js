@@ -6,6 +6,7 @@ import { livelloPrestigio } from '../../engine/vista.js';
 import eventi from './eventi.js';
 import frasi from './frasi.js';
 import guida from './guida.js';
+import novita from './novita.js';
 import glossario from './glossario.js';
 
 const num = (x, d = 1) => x.toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -16,6 +17,9 @@ const percentuale = (x) => `${Math.round(x * 100)}%`;
 const perEccesso = (x) => `${n1(Math.ceil(x * 1000 - 1e-6) / 10)}%`;
 const perDifetto = (x) => `${n1(Math.floor(x * 1000 + 1e-6) / 10)}%`;
 const eccesso1 = (x) => n1(Math.ceil(x * 10 - 1e-6) / 10);
+// The ascent compares two ranks of the same kind: equal ranks have to read the same.
+const rango1 = (x) => `${n1(x * 100)}%`;
+const ordinale = (n) => ['prima', 'seconda', 'terza', 'quarta', 'quinta'][n - 1];
 const difetto1 = (x) => n1(Math.floor(x * 10 + 1e-6) / 10);
 const segno = (x) => `${x >= 0 ? '+' : '\u2212'}${n1(Math.abs(x))}`;
 
@@ -23,6 +27,7 @@ const it = {
   eventi,
   frasi,
   guida,
+  novita,
   ...glossario,
   titolo: 'La posta in gioco',
   chiudi: 'Chiudi',
@@ -48,7 +53,7 @@ const it = {
   },
   poste: {
     ascesa: { nome: "Ascesa", descrizione: "Salire oltre quanto ci si poteva aspettare da questa origine.",
-      obiettivo: (p) => `Obiettivo: un rango finale di almeno ${intero(p.scarto * 100)} punti sopra la media di 20 partite giocate in automatico dalla stessa origine; di meno se la media \u00e8 gi\u00e0 vicina al massimo.` },
+      obiettivo: (p) => `Obiettivo: arrivare almeno in alto quanto la ${ordinale(p.miglioreNumero)} migliore di 20 partite giocate in automatico dalla stessa origine.` },
     consacrazione: { nome: "Consacrazione", descrizione: "Arrivare ai vertici dell\u2019arte e della cultura, o della scuola e delle istituzioni.",
       obiettivo: (p) => `Obiettivo: un rango nel campo di almeno il ${percentuale(p.rangoCampo)}, in Arte e cultura o in Scuola e istituzioni.` },
     patrimonio: { nome: "Patrimonio", descrizione: "Finire tra le famiglie pi\u00f9 ricche della societ\u00e0.",
@@ -202,8 +207,8 @@ const it = {
         arrivo: (d) =>
           d.richiesto === null
             ? 'calcolo in corso\u2026'
-            : `rango nella societ\u00e0 di almeno ${perEccesso(d.richiesto)} (${n1(d.atteso * 100)}% atteso da questa origine, pi\u00f9 ${n1(d.scarto * 100)} punti)`,
-        valore: (d) => `rango nella societ\u00e0 ${perDifetto(d.rango)}`,
+            : `rango nella societ\u00e0 di almeno ${rango1(d.richiesto)}, come nella terza migliore delle 20 partite di controllo (la media \u00e8 ${rango1(d.atteso)})`,
+        valore: (d) => `rango nella societ\u00e0 ${rango1(d.rango)}`,
       },
       consacrazione: {
         arrivo: (d) => `rango nel campo di almeno ${perEccesso(d.richiesto)}, in Arte e cultura o in Scuola e istituzioni`,
@@ -315,7 +320,7 @@ const it = {
     postaMancata: 'Non raggiunta',
     posta: {
       ascesa: (d) =>
-        `Serviva uno scarto di almeno ${segno(d.richiesto * 100)} punti: ${d.raggiunta ? 'lo hai ottenuto' : 'ti sei fermato a'} ${segno(d.scarto * 100)}.`,
+        `Serviva un rango di almeno ${rango1(d.richiesto)}, come nella terza migliore delle 20 partite di controllo: ${d.raggiunta ? 'sei arrivato a' : 'ti sei fermato a'} ${rango1(d.rango)}.`,
       consacrazione: (d) =>
         d.campoValido
           ? `Hai finito in ${it.campi[d.campo].toLowerCase()} con un rango del ${percentuale(d.rangoCampo)} nel campo; ne servivano almeno ${percentuale(d.richiesto)}.`

@@ -5,6 +5,13 @@ export const SITO = {
   it: {
     nome: 'tonio.work',
     pagine: { gioco: 'Gioco', guida: 'Guida', contatti: 'Contatti' },
+    // titles of the browser tab and of search results
+    titoli: {
+      home: 'La posta in gioco, un gioco di sociologia \u00b7 tonio.work',
+      gioco: 'La posta in gioco: un gioco di sociologia ispirato a Bourdieu',
+      guida: 'Guida a La posta in gioco, il gioco ispirato a Bourdieu',
+      contatti: 'Contatti \u00b7 tonio.work',
+    },
     menu: { apri: 'Apri il menu', chiudi: 'Chiudi il menu', pagine: 'Pagine', laterale: 'Pagine (menu)' },
     cambiaLingua: { etichetta: 'English', sigla: 'EN', lingua: 'en', descrizione: 'EN: switch to English' },
     contatti: {
@@ -21,6 +28,12 @@ export const SITO = {
   en: {
     nome: 'tonio.work',
     pagine: { gioco: 'Game', guida: 'Guide', contatti: 'Contact' },
+    titoli: {
+      home: 'What\u2019s at Stake, a sociology game \u00b7 tonio.work',
+      gioco: 'What\u2019s at Stake: a sociology game inspired by Bourdieu',
+      guida: 'Guide to What\u2019s at Stake, the game inspired by Bourdieu',
+      contatti: 'Contact \u00b7 tonio.work',
+    },
     menu: { apri: 'Open menu', chiudi: 'Close menu', pagine: 'Pages', laterale: 'Pages (menu)' },
     cambiaLingua: { etichetta: 'Italiano', sigla: 'IT', lingua: 'it', descrizione: 'IT: passa all\u2019italiano' },
     contatti: {

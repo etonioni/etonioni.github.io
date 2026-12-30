@@ -13,6 +13,7 @@ import EventoDialogo from '../componenti/EventoDialogo.jsx';
 import Cronaca from '../componenti/Cronaca.jsx';
 import BarraTurno from '../componenti/BarraTurno.jsx';
 import Generazione from '../componenti/Generazione.jsx';
+import { RigaVersione } from '../componenti/Versione.jsx';
 import { EsportaPartita } from '../componenti/FileSalvataggio.jsx';
 
 export default function Partita() {
@@ -63,6 +64,7 @@ export default function Partita() {
               {tx.partita.esci}
             </Button>
           </div>
+          <RigaVersione />
         </div>
         <Cronaca cronaca={cronaca} lucidita={vista.lucidita} esperto={vista.esperto} />
       </div>

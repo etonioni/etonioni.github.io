@@ -10,8 +10,8 @@ describe.each(Object.entries(BUNDLE))('guide, %s', (_, t) => {
   test('goals of the stakes', () => {
     const { ascesa, consacrazione, patrimonio, radicamento } = C.bilancio.poste;
     const [a, c, p, r] = sezione('fine').elenco;
-    expect(a).toMatch(new RegExp(`\\b${ascesa.scarto * 100} p`));
-    expect(ascesa.quotaMargine).toBe(0.5); // "half of the distance"
+    expect(ascesa.miglioreNumero).toBe(3); // "third best", here and in index.js
+    expect(a).toMatch(new RegExp(`(terza|third) .*\\b${C.bilancio.controlli} `));
     expect(c).toContain(`${consacrazione.rangoCampo * 100}%`);
     expect(p).toMatch(new RegExp(`\\b${patrimonio.primi} fam.*\\b${NUMERO_FAMIGLIE}\\b`));
     expect(r).toMatch(new RegExp(`\\b${radicamento.primi} fam.*\\b${NUMERO_FAMIGLIE}\\b`));

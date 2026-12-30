@@ -18,7 +18,7 @@ describe.each(LINGUE)('sentences, %s', (_, t) => {
     for (let campo = 0; campo < C.campi.length; campo++) {
       const s = structuredClone(finale);
       s.famiglie[s.giocatore].campo = campo;
-      expect(t.fine.posta[id](verificaPosta(id, s, 0.02))).not.toMatch(/undefined|NaN/);
+      expect(t.fine.posta[id](verificaPosta(id, s, [0.4, 0.6]))).not.toMatch(/undefined|NaN/);
     }
   });
 
@@ -56,9 +56,9 @@ test('the handover compares the value of the two titles', () => {
 describe('recommendation', () => {
   test('does not count for the consecration', () => {
     const s = structuredClone(finale);
-    const senza = verificaPosta('consacrazione', s, 0);
+    const senza = verificaPosta('consacrazione', s);
     s.famiglie[s.giocatore].bonusQ = { v: 50, restanti: 2 };
-    expect(verificaPosta('consacrazione', s, 0)).toEqual(senza);
+    expect(verificaPosta('consacrazione', s)).toEqual(senza);
   });
 
   test('is dropped at the end of the game', () => {

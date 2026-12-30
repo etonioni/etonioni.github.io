@@ -10,6 +10,7 @@ import Fine from './ui/schermate/Fine.jsx';
 import Glossario from './ui/schermate/Glossario.jsx';
 import Informazioni from './ui/schermate/Informazioni.jsx';
 import ConfineErrori from './ui/componenti/ConfineErrori.jsx';
+import { AvvisoVersione, RigaVersione } from './ui/componenti/Versione.jsx';
 import './posta.scss';
 
 const SCHERMATE = { inizio: Inizio, nuova: NuovaPartita, partita: Partita, fine: Fine, glossario: Glossario, informazioni: Informazioni };
@@ -24,6 +25,7 @@ export default function Posta() {
 
   return (
     <section className="posta-page" aria-labelledby="posta-title">
+      <AvvisoVersione inPartita={Corrente === Partita} />
       <Grid>
         <Column sm={4} md={8} lg={16}>
           <h1 id="posta-title" className="page__title">
@@ -32,6 +34,8 @@ export default function Posta() {
           <ConfineErrori>
             <Corrente />
           </ConfineErrori>
+          {/* During the game it is above the fixed bar, in Partita.jsx. */}
+          {Corrente !== Partita && <RigaVersione />}
         </Column>
       </Grid>
     </section>

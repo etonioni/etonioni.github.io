@@ -79,21 +79,23 @@ describe('balance of a game', () => {
     expect(v.controllo.max).toBeGreaterThanOrEqual(v.controllo.media);
   });
 
-  test('ascent needs a gap of at least +0.10', () => {
-    expect(verificaPosta('ascesa', finale, 0.1).raggiunta).toBe(true);
-    expect(verificaPosta('ascesa', finale, 0.0999).raggiunta).toBe(false);
+  test('ascent needs the rank of the third best control game', () => {
+    const r = rangoFinale(finale);
+    expect(verificaPosta('ascesa', finale, [0, 0, r, 1, 1]).raggiunta).toBe(true);
+    expect(verificaPosta('ascesa', finale, [0, 0, r + 1 / 300, 1, 1]).raggiunta).toBe(false);
+    expect(verificaPosta('ascesa', finale, [1, 0, r, 0, 1]).richiesto).toBe(r); // in any order
   });
 
   test('every stake gives a verdict with the numbers behind it', () => {
     for (const id of ['ascesa', 'consacrazione', 'patrimonio', 'radicamento']) {
-      const v = verificaPosta(id, finale, 0);
+      const v = verificaPosta(id, finale, ranghi);
       expect(typeof v.raggiunta, id).toBe('boolean');
     }
-    expect(() => verificaPosta('inventata', finale, 0)).toThrow('posta-sconosciuta');
+    expect(() => verificaPosta('inventata', finale)).toThrow('posta-sconosciuta');
   });
 
   test('wealth: among the 30 richest of the society', () => {
-    const v = verificaPosta('patrimonio', finale, 0);
+    const v = verificaPosta('patrimonio', finale);
     const piuRicche = finale.famiglie.filter((g) => g.E > finale.famiglie[finale.giocatore].E).length + 1;
     expect(v.posizione).toBe(piuRicche);
     expect(v.raggiunta).toBe(piuRicche <= 30);
@@ -101,13 +103,13 @@ describe('balance of a game', () => {
 
   test('roots: needs a network among the top 60 and never having left the field', () => {
     const f = finale.famiglie[finale.giocatore];
-    const v = verificaPosta('radicamento', finale, 0);
+    const v = verificaPosta('radicamento', finale);
     expect(v.restato).toBe(f.ultimoCambioCampo === -99);
     expect(v.raggiunta).toBe(v.restato && v.posizione <= 60);
   });
 
   test('consecration only counts in art and culture or education and institutions', () => {
-    const v = verificaPosta('consacrazione', finale, 0);
+    const v = verificaPosta('consacrazione', finale);
     expect(v.campoValido).toBe(['istituzioni', 'arte'].includes(v.campo) || C.bilancio.poste.consacrazione.campi.includes(finale.famiglie[finale.giocatore].campo));
   });
 

@@ -25,7 +25,9 @@ language needs its twin in the other: `src/posta/testi/testi.test.js` compares t
 
 A page needs, in step: an entry in `PAGINE` (`src/i18n/pagine.js`, with a slug per language),
 its component in `COMPONENTI` and its name in `SITO` (`src/App.jsx`, `src/i18n/sito.js`).
-`scripts/pages.js` writes one HTML copy per address from the same list; without it, direct
+It also needs a title (`titoli` in `src/i18n/sito.js`) and, for search engines, a
+description and a short text in `src/i18n/ricerca.js`.
+`scripts/pages.js` writes one HTML copy per address, sitemap.xml and robots.txt from the same list; without it, direct
 links and reloads end in a 404 on GitHub Pages. `scripts/pages.test.js` checks this.
 
 ## Game: "La posta in gioco" / "What's at Stake" (`/it/gioco`, `/en/game`)
@@ -54,7 +56,10 @@ Code lives in `src/posta/`, loaded with `React.lazy`. Rules that always apply:
 6. Game styles stay in `src/posta/posta.scss`, classes start with `posta-`. The game
    does not touch global styles and the other pages do not import from the game.
 7. Charts always come with a text alternative. Full keyboard use, WCAG AA, 360 px wide,
-   respect `prefers-reduced-motion`. No network requests after load.
-8. `localStorage` keys start with `posta:`.
+   respect `prefers-reduced-motion`. No network requests after load, except
+   `/versione.json` (below).
+8. `localStorage` keys start with `posta:`. At every publication raise `VERSIONE` in
+   `src/posta/versione.js` and add what changed to `testi/<lingua>/novita.js` (no dates):
+   an open page compares it with `/versione.json` and offers to reload.
 9. Carbon Charts: import styles from `@carbon/charts-react/styles.css` (not `dist/`).
    Verified with React 19 and Vite 8: renders 300 points, theme follows the site's tokens.

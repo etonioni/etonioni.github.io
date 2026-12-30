@@ -123,7 +123,7 @@ export default function App() {
   const Current = COMPONENTI[pagina] ?? Home;
 
   useEffect(() => {
-    document.title = NEL_MENU.includes(pagina) ? `${t.pagine[pagina]} \u00b7 ${profile.site}` : profile.site;
+    document.title = t.titoli[pagina] ?? profile.site;
   }, [pagina, t]);
 
   const altra = t.cambiaLingua;

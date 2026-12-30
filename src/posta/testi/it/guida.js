@@ -146,7 +146,7 @@ export default {
         'Prima di cominciare scegli una posta, che non dà vantaggi: il bilancio dice se l\u2019hai raggiunta. Conta la situazione alla fine, dopo l\u2019ultimo passaggio di generazione.',
       ],
       elenco: [
-        'Ascesa: salire oltre quanto ci si poteva aspettare. Serve un rango di almeno 10 punti sopra la media delle partite di controllo. Se la media è già vicina al massimo, basta metà della distanza tra la media e il primo posto.',
+        'Ascesa: salire oltre quanto ci si poteva aspettare. Serve un rango almeno pari a quello della terza migliore delle 20 partite di controllo.',
         'Consacrazione: essere ai vertici dell\u2019arte e della cultura, o della scuola e delle istituzioni. Serve un rango nel campo di almeno il 90%.',
         'Patrimonio: finire tra le prime 30 famiglie su 300 per capitale economico.',
         'Radicamento: finire tra le prime 60 famiglie su 300 per capitale sociale, senza mai aver lasciato il campo di partenza.',

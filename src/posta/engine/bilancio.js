@@ -41,26 +41,28 @@ export function fasciaScarto(scarto) {
 
 const media = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
-/** Highest rank there is: the first of all the families. */
-const rangoMassimo = (stato) => (stato.famiglie.length - 0.5) / stato.famiglie.length;
-
 /**
- * Gap the ascent asks for, given the rank expected from the origin: a fixed one, or
- * half of the room left up to the first place when the origin is already near the top.
+ * Rank the ascent asks for: the third best of the control games. It is always within
+ * reach, because the same family has reached it in the same society.
  */
-export function scartoAscesa(atteso, stato) {
-  const { scarto, quotaMargine } = B.poste.ascesa;
-  return Math.min(scarto, Math.max(0, rangoMassimo(stato) - atteso) * quotaMargine);
+export function traguardoAscesa(ranghiControllo) {
+  const ordinati = [...ranghiControllo].sort((a, b) => b - a);
+  return ordinati[Math.min(B.poste.ascesa.miglioreNumero, ordinati.length) - 1];
 }
 
-/** Does the final state reach the stake? Returns the verdict and the numbers behind it. */
-export function verificaPosta(id, stato, scarto) {
+/**
+ * Does the final state reach the stake? Returns the verdict and the numbers behind it.
+ * `ranghiControllo` is read only by the ascent.
+ */
+export function verificaPosta(id, stato, ranghiControllo = null) {
   const f = stato.famiglie[stato.giocatore];
   const p = B.poste[id];
   switch (id) {
     case 'ascesa': {
-      const richiesto = scartoAscesa(rangoFinale(stato) - scarto, stato);
-      return { raggiunta: scarto >= richiesto, scarto, richiesto };
+      const rango = rangoFinale(stato);
+      if (!ranghiControllo) return { raggiunta: false, rango, atteso: null, richiesto: null };
+      const richiesto = traguardoAscesa(ranghiControllo);
+      return { raggiunta: rango >= richiesto - 1e-9, rango, atteso: media(ranghiControllo), richiesto };
     }
     case 'consacrazione': {
       const campoValido = p.campi.includes(f.campo);
@@ -92,15 +94,8 @@ export function verificaPosta(id, stato, scarto) {
  */
 export function obiettivoPosta(id, stato, ranghiControllo = null) {
   const f = stato.famiglie[stato.giocatore];
-  if (id === 'ascesa') {
-    const rango = rangoFinale(stato);
-    if (!ranghiControllo) return { rango, atteso: null, richiesto: null };
-    const atteso = media(ranghiControllo);
-    const scarto = scartoAscesa(atteso, stato);
-    return { rango, atteso, scarto, richiesto: atteso + scarto, raggiunta: rango - atteso >= scarto };
-  }
-  const v = verificaPosta(id, stato, 0);
-  if (id === 'consacrazione') return v;
+  const v = verificaPosta(id, stato, ranghiControllo);
+  if (id === 'ascesa' || id === 'consacrazione') return v;
   // Capital that would be enough today: that of the last family inside the group.
   const capitale = id === 'patrimonio' ? 'E' : 'S';
   const altri = stato.famiglie.filter((g) => g.id !== f.id).map((g) => g[capitale]).sort((a, b) => b - a);
@@ -127,7 +122,7 @@ export function valutaPartita(stato, posta, ranghiControllo) {
     controllo: { media: mediaControllo, min: Math.min(...ranghiControllo), max: Math.max(...ranghiControllo), n: ranghiControllo.length },
     scarto,
     fascia: fasciaScarto(scarto),
-    posta: { id: posta, ...verificaPosta(posta, stato, scarto) },
+    posta: { id: posta, ...verificaPosta(posta, stato, ranghiControllo) },
   };
 }
 
