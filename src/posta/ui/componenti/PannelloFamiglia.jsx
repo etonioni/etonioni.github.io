@@ -1,4 +1,5 @@
 import { tx, n1, percentuale, segno } from '../../testi/index.js';
+import DatiSocieta from './DatiSocieta.jsx';
 import Traguardo from './Traguardo.jsx';
 
 const CAPITALI = ['E', 'K', 'S'];
@@ -31,6 +32,7 @@ export default function PannelloFamiglia({ vista, cronaca, posta, partenza, obie
         <dt>{tx.partita.codice}</dt>
         <dd>{vista.seme}</dd>
       </dl>
+      <DatiSocieta />
       <dl className="posta-capitali">
         {CAPITALI.map((cap) => {
           const delta = variazione(cap);

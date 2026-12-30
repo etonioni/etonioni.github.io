@@ -19,6 +19,8 @@ import { costoScelte } from './turno.js';
 import { NOMI_RICONVERSIONI, costoCapitali, ottieneDi } from './riconversioni.js';
 import { eventoDelTurno } from './eventi.js';
 import { AMBITI, VOCI } from '../data/pratiche.js';
+import { ORIGINI } from '../data/origini.js';
+import { creaSocieta } from './init.js';
 
 export const tokenPratica = (stato, i) =>
   `t${Math.floor(creaRng(`${stato.seme}|token|${i}`).u() * 2 ** 30).toString(36)}`;
@@ -268,4 +270,38 @@ export function anteprimaEffetti(stato, scelte) {
     for (let i = 0; i < n; i++) applicaAzione(f, nome, i);
   }
   return { E: f.E - prima.E, K: f.K - prima.K, S: f.S - prima.S, inv: f.inv - prima.inv, tempoSpeso: costoScelte(stato, scelte) };
+}
+
+const CAPITALI = ['E', 'K', 'S'];
+const media = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+
+/**
+ * Figures of the whole society, at the start and now, for the player who asks for
+ * them. Only families, capitals and fields: nothing about practices or about the
+ * value of titles, which the player discovers in other ways.
+ */
+export function datiSocieta(stato) {
+  const f = stato.famiglie[stato.giocatore];
+  const inizio = creaSocieta({ seme: stato.seme, origine: stato.origine, variante: stato.variante });
+  const medie = (famiglie) => Object.fromEntries(CAPITALI.map((c) => [c, media(famiglie.map((g) => g[c]))]));
+  return {
+    seme: stato.seme,
+    turno: stato.turno,
+    famiglie: stato.famiglie.length,
+    origini: ORIGINI.map(({ id }) => {
+      const di = (s) => s.famiglie.filter((g) => g.origine === id);
+      return { id, tua: f.origine === id, famiglie: di(stato).length, inizio: medie(di(inizio)), ora: medie(di(stato)) };
+    }),
+    capitali: CAPITALI.map((c) => {
+      const v = stato.famiglie.map((g) => g[c]).sort((a, b) => a - b);
+      const n = v.length;
+      return { id: c, minimo: v[0], mediana: (v[Math.floor((n - 1) / 2)] + v[Math.floor(n / 2)]) / 2, decimo: v[n - Math.ceil(n / 10)], massimo: v[n - 1], tuo: f[c] };
+    }),
+    campi: C.campi.map((k, i) => ({
+      id: k.id,
+      tuo: f.campo === i,
+      inizio: inizio.famiglie.filter((g) => g.campo === i).length,
+      ora: stato.famiglie.filter((g) => g.campo === i).length,
+    })),
+  };
 }

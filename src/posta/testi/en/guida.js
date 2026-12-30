@@ -1,6 +1,7 @@
 // Text of the game guide page (/en/guide). Same structure as it/guida.js.
-// Deliberately silent on what the player cannot see at first: the game reveals
-// that itself (spec/SPEC-github-game1.md, sections 2 and 4.5).
+// Silent on what the player cannot see at first, because the game reveals that itself
+// (spec/SPEC-github-game1.md, sections 2 and 4.5), except in the section marked
+// `anticipazione`: the page keeps it closed until the reader opens it.
 
 export default {
   titolo: 'Guide to \u201cWhat\u2019s at Stake\u201d',
@@ -22,14 +23,30 @@ export default {
       titolo: 'How a game works',
       paragrafi: ['A game lasts 30 turns, each of about two years, and takes 45 to 60 minutes.'],
       elenco: [
-        'New game: you choose the origin of the family and a stake to pursue. If you like, you can also give the society code, to find the same society again.',
-        'Turn: you assign time points to actions, you may change a habit or the field you work in, answer an event if there is one, and confirm. Until you confirm you can undo.',
+        'New game: you choose the origin of the family and a stake to pursue. Both are needed: if one is missing, the game tells you. Once the origin is chosen, next to each stake you read where you start and what you have to reach. If you like, you can also give the society code.',
+        'Turn: you assign time points to actions, you may change a habit or the field you work in, answer an event if there is one, and end the turn. Until then you can undo. If you have not spent a single time point, the game asks you to confirm.',
         'Resolution: all the families of the society update, and a summary tells you what changed and why.',
         'Handover: at turns 10, 20 and 30 the lead passes to the heir.',
         'Final balance: after turn 30 the game assesses what the family leaves behind.',
       ],
       dopo: [
+        'The Family panel always shows the origin, the stake with its starting, present and target values, and the society code. You find them again when you leave the game and resume it.',
         'There is no game over. Money can fall to zero and the family goes on, with less time and fewer choices.',
+      ],
+    },
+    {
+      id: 'societa',
+      titolo: 'The society and its code',
+      paragrafi: [
+        'Societies are not ready-made: the game builds one from a code. The same code always gives the same society. If you leave the field empty, the game draws a code of 6 characters, out of about two billion possible ones. You can also make up your own, up to 12 characters.',
+      ],
+      elenco: [
+        'What changes from one code to another: the capitals, tastes and field of the other families, and how much money and culture each practice requires.',
+        'What stays the same: the rules, the 300 families, how many belong to each origin, and the capitals yours starts with.',
+      ],
+      dopo: [
+        'The code lets you play the same society again from another origin, or challenge someone under the same conditions.',
+        'During the game the \u201cSociety figures\u201d button, in the Family panel, shows the families by origin with their average capitals at the start and now, how capitals are distributed, and how many families work in each field.',
       ],
     },
     {
@@ -60,7 +77,9 @@ export default {
         'Look after the children: prepares the investment that will count at the handover, at a small economic cost.',
       ],
       dopo: [
-        'Other actions take more time and have limits: changing a habit in your way of life (once per turn), changing field (once every five turns), and socioanalysis, a moment of reflection on your own situation.',
+        'Other actions take more time and have limits: changing a habit in your way of life (once per turn), changing field (once every five turns), and socioanalysis.',
+        'With socioanalysis the family stops to ask itself why it lives and chooses in a certain way, in an area of your choice. It costs 2 time points, can be done once per turn and does not raise capitals: it gives one point of lucidity, up to 3. The first shows how widespread each practice is and how much it sets apart, the second the value of qualifications, the third the point of the family\u2019s habit on the map. In the first turns, when time is short, it weighs more. After the first game completed on a device, this information is visible from the start.',
+        'The name comes from Bourdieu: it is sociology applied to oneself, to understand what shaped us and gain a little freedom.',
         'From time to time, about one turn in three, an event arrives: a situation with two or three responses. You cannot tell in advance what each will produce, and an event does not come back within the same generation.',
         'You can also convert capitals: spend money on private schools or trips, put relationships to work, get a recommendation, offer consultancy. Each conversion costs time and loses something along the way, and sometimes the result arrives only after a few turns.',
       ],
@@ -112,15 +131,16 @@ export default {
       titolo: 'The end of the game',
       paragrafi: [
         'The result is not the position reached, which would favour those who start better. It is the gap between the final rank and what could be expected from that origin. To measure it the game plays the same family in 20 control games, in the same society and without you.',
-        'Before you start you choose a stake, which gives no advantage: the balance tells you whether you reached it.',
+        'Before you start you choose a stake, which gives no advantage: the balance tells you whether you reached it. What counts is the situation at the end, after the last handover.',
       ],
       elenco: [
-        'Ascent: rise higher than could be expected.',
-        'Consecration: be at the top of art and culture, or of education and institutions.',
-        'Wealth: end up among the richest families.',
-        'Roots: have one of the widest networks of relationships, without ever leaving the field you started in.',
+        'Ascent: rise higher than could be expected. It takes a rank at least 10 points above the average of the control games. If the average is already close to the maximum, half of the distance between the average and the first place is enough.',
+        'Consecration: be at the top of art and culture, or of education and institutions. It takes a rank in the field of at least 90%.',
+        'Wealth: end up among the first 30 families out of 300 for economic capital.',
+        'Roots: end up among the first 60 families out of 300 for social capital, without ever leaving the field you started in.',
       ],
       dopo: [
+        'For Wealth and Roots the game also says how many points it takes at that moment. The threshold moves, because the other families move too.',
         'The balance also contains revelations about what was not visible during the game, the family\u2019s trajectory on the social map, the fashions that passed and the value of each generation\u2019s qualifications. At the end you can play the same society again, with the same code, starting from another origin, and compare the two games.',
       ],
     },
@@ -132,6 +152,26 @@ export default {
         'Bourdieu\u2019s model has drawn criticism, and the game keeps it in mind. The one about legitimism (Grignon and Passeron): not all the practices of a class are mere imitations of those of the class above. The one about dissonant individual profiles (Lahire): a person may have very different tastes depending on the area. And the one about cultural omnivores (Peterson and Kern): those at the top may appreciate practices of every level.',
         'The game judges no family and no class. No field is \u201cpoor in culture\u201d: each has its own rules and its own stakes.',
         'Inside the game you will find a glossary of the terms and an About page with these limits.',
+      ],
+    },
+    {
+      id: 'anticipazioni',
+      titolo: 'Spoilers about the ending',
+      anticipazione: 'This part gives away what you discover at the end. If you have not finished a game yet, it is better to read it afterwards.',
+      apri: 'Show the spoilers',
+      paragrafi: [
+        'At the end you discover that some possibilities were not ones you had ruled out: you had never seen them. Practices too far from the family\u2019s habits do not appear among the choices, and during the first game the game does not say so. The balance shows:',
+      ],
+      elenco: [
+        'the practices that stayed hidden, for how long, and which families followed them meanwhile;',
+        'the family\u2019s path on the social map, with its habits following behind;',
+        'how the fashions spread and how much value they lost;',
+        'how much each generation\u2019s qualification was worth when it was obtained, and how much it is worth at the end.',
+      ],
+      dopo: [
+        'Socioanalysis is also for this: if there is a hidden practice in the chosen area, it reveals the one closest to the family\u2019s habits. From then on it stays visible for the whole game, but adopting it still takes money and time.',
+        'The game gives no moral. One possible reading is this: what we call taste, merit or personal choice depends a great deal on the starting point. An initial advantage can look like talent, and a road never seen can look like a choice not to take it. If everyone advances together, the distances remain.',
+        'Destiny is not already written, though: some families rise beyond expectations, and becoming aware of these mechanisms opens choices that could not be seen before. It is a reading inspired by Bourdieu, not a proof, and other sociologists have criticised parts of it.',
       ],
     },
   ],

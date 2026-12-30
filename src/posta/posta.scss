@@ -257,6 +257,14 @@ $plex-mono: string.unquote(
   }
 }
 
+.posta-apri-dati {
+  margin-bottom: $spacing-06;
+}
+
+.posta-dati-societa td {
+  white-space: nowrap;
+}
+
 .posta-traguardo {
   display: block;
   margin-block: $spacing-02;

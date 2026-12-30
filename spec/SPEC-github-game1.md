@@ -340,7 +340,7 @@ Tre aree su schermo largo, disposte con la griglia di Carbon. Su telefono divent
 
 | Area | Contenuto |
 |---|---|
-| Famiglia, a sinistra | Origine, posta e codice della società scelti all'inizio, capitali con variazione dell'ultimo turno, titolo, campo e rango nel campo, generazione, turno |
+| Famiglia, a sinistra | Origine, posta e codice della società scelti all'inizio, un pulsante che apre i dati della società (famiglie per origine con le medie dei capitali, distribuzione dei capitali, famiglie per campo; niente sulle pratiche né sul valore dei titoli), capitali con variazione dell'ultimo turno, titolo, campo e rango nel campo, generazione, turno |
 | Centro | Schede: **Turno** (azioni), **Stile di vita** (sei ambiti), **Società** (mappa), **Campi** |
 | Cronaca, a destra | Riepilogo del turno in frasi, con le cause principali di ogni variazione |
 

@@ -2,6 +2,26 @@
 import { Column, Grid } from '@carbon/react';
 import { tx } from './testi/index.js';
 
+function Testo({ sezione: s }) {
+  return (
+    <div className="prose">
+      {s.paragrafi.map((p) => (
+        <p key={p}>{p}</p>
+      ))}
+      {s.elenco && (
+        <ul>
+          {s.elenco.map((voce) => (
+            <li key={voce}>{voce}</li>
+          ))}
+        </ul>
+      )}
+      {s.dopo?.map((p) => (
+        <p key={p}>{p}</p>
+      ))}
+    </div>
+  );
+}
+
 export default function Guida() {
   const guida = tx.guida;
   return (
@@ -30,21 +50,17 @@ export default function Guida() {
               <h2 id={`${s.id}-t`} className="card__title">
                 {s.titolo}
               </h2>
-              <div className="prose">
-                {s.paragrafi.map((p) => (
-                  <p key={p}>{p}</p>
-                ))}
-                {s.elenco && (
-                  <ul>
-                    {s.elenco.map((voce) => (
-                      <li key={voce}>{voce}</li>
-                    ))}
-                  </ul>
-                )}
-                {s.dopo?.map((p) => (
-                  <p key={p}>{p}</p>
-                ))}
-              </div>
+              {s.anticipazione ? (
+                <>
+                  <p className="prose">{s.anticipazione}</p>
+                  <details>
+                    <summary style={{ marginBlock: '1rem', cursor: 'pointer' }}>{s.apri}</summary>
+                    <Testo sezione={s} />
+                  </details>
+                </>
+              ) : (
+                <Testo sezione={s} />
+              )}
             </section>
           ))}
         </Column>
