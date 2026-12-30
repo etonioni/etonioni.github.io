@@ -12,6 +12,11 @@ const num = (x, d = 1) => x.toLocaleString('it-IT', { minimumFractionDigits: d, 
 const n1 = (x) => num(x, 1);
 const intero = (x) => num(x, 0);
 const percentuale = (x) => `${Math.round(x * 100)}%`;
+// Goals are rounded up and results down, so that a result never looks enough when it is not.
+const perEccesso = (x) => `${n1(Math.ceil(x * 1000 - 1e-6) / 10)}%`;
+const perDifetto = (x) => `${n1(Math.floor(x * 1000 + 1e-6) / 10)}%`;
+const eccesso1 = (x) => n1(Math.ceil(x * 10 - 1e-6) / 10);
+const difetto1 = (x) => n1(Math.floor(x * 10 + 1e-6) / 10);
 const segno = (x) => `${x >= 0 ? '+' : '\u2212'}${n1(Math.abs(x))}`;
 
 const it = {
@@ -42,10 +47,14 @@ const it = {
     cultura: ["Settimanali e cruciverba", "Bestseller", "Parchi a tema e grandi eventi", "Saggi e cinema d\u2019autore", "Mostre su invito", "Performance in spazi occupati"],
   },
   poste: {
-    ascesa: { nome: "Ascesa", descrizione: "Salire oltre quanto ci si poteva aspettare da questa origine." },
-    consacrazione: { nome: "Consacrazione", descrizione: "Arrivare ai vertici dell\u2019arte e della cultura, o della scuola e delle istituzioni." },
-    patrimonio: { nome: "Patrimonio", descrizione: "Finire tra le famiglie pi\u00f9 ricche della societ\u00e0." },
-    radicamento: { nome: "Radicamento", descrizione: "Avere una rete di relazioni tra le pi\u00f9 estese, senza lasciare il campo di partenza." },
+    ascesa: { nome: "Ascesa", descrizione: "Salire oltre quanto ci si poteva aspettare da questa origine.",
+      obiettivo: (p) => `Obiettivo: un rango finale di almeno ${intero(p.scarto * 100)} punti sopra la media di 20 partite giocate in automatico dalla stessa origine; di meno se la media \u00e8 gi\u00e0 vicina al massimo.` },
+    consacrazione: { nome: "Consacrazione", descrizione: "Arrivare ai vertici dell\u2019arte e della cultura, o della scuola e delle istituzioni.",
+      obiettivo: (p) => `Obiettivo: un rango nel campo di almeno il ${percentuale(p.rangoCampo)}, in Arte e cultura o in Scuola e istituzioni.` },
+    patrimonio: { nome: "Patrimonio", descrizione: "Finire tra le famiglie pi\u00f9 ricche della societ\u00e0.",
+      obiettivo: (p, tot) => `Obiettivo: essere tra le prime ${p.primi} famiglie su ${tot} per capitale economico.` },
+    radicamento: { nome: "Radicamento", descrizione: "Avere una rete di relazioni tra le pi\u00f9 estese, senza lasciare il campo di partenza.",
+      obiettivo: (p, tot) => `Obiettivo: essere tra le prime ${p.primi} famiglie su ${tot} per capitale sociale, senza mai cambiare campo.` },
   },
   ambiti: { cibo: 'Cibo', musica: 'Musica', sport: 'Sport', casa: 'Casa', vacanze: 'Vacanze', cultura: 'Cultura' },
   etichette: { naturale: 'Naturale', nonPerNoi: '\u00abNon per noi\u00bb', sotto: '\u00abSotto di noi\u00bb', rivelata: 'Scoperta' },
@@ -155,14 +164,44 @@ const it = {
     titolo: 'Nuova partita',
     origine: 'Origine della famiglia',
     posta: 'Posta da inseguire',
-    postaAiuto: 'La posta non d\u00e0 vantaggi: il bilancio dir\u00e0 se l\u2019hai raggiunta.',
+    postaAiuto: 'La posta non d\u00e0 vantaggi: il bilancio dir\u00e0 se l\u2019hai raggiunta. Scegli l\u2019origine per vedere, per ogni posta, da dove parti e dove devi arrivare.',
     codice: 'Codice della societ\u00e0 (facoltativo)',
     codiceAiuto: 'Lo stesso codice d\u00e0 sempre la stessa societ\u00e0. Lascia vuoto per averne una a caso.',
     inizia: 'Inizia',
+    mancaOrigine: 'Scegli l\u2019origine della famiglia per iniziare.',
+    mancaPosta: 'Scegli la posta da inseguire per iniziare.',
     indietro: 'Indietro',
   },
   partita: {
     famiglia: 'Famiglia',
+    origine: 'Origine',
+    posta: 'La tua posta',
+    codice: 'Codice della societ\u00e0',
+    obiettivo: {
+      partenza: 'Partenza',
+      ora: 'Ora',
+      arrivo: 'Da raggiungere',
+      nota: 'Conta la situazione alla fine, dopo l\u2019ultimo passaggio di generazione.',
+      ascesa: {
+        arrivo: (d) =>
+          d.richiesto === null
+            ? 'calcolo in corso\u2026'
+            : `rango nella societ\u00e0 di almeno ${perEccesso(d.richiesto)} (${n1(d.atteso * 100)}% atteso da questa origine, pi\u00f9 ${n1(d.scarto * 100)} punti)`,
+        valore: (d) => `rango nella societ\u00e0 ${perDifetto(d.rango)}`,
+      },
+      consacrazione: {
+        arrivo: (d) => `rango nel campo di almeno ${perEccesso(d.richiesto)}, in Arte e cultura o in Scuola e istituzioni`,
+        valore: (d) => `rango ${perDifetto(d.rangoCampo)} in ${it.campi[d.campo]}${d.campoValido ? '' : ', che non \u00e8 uno dei due campi richiesti'}`,
+      },
+      patrimonio: {
+        arrivo: (d) => `tra le prime ${d.primi} famiglie per capitale economico; in questo momento servono ${eccesso1(d.soglia)} punti`,
+        valore: (d) => `posizione ${d.posizione}, con ${difetto1(d.valore)} punti`,
+      },
+      radicamento: {
+        arrivo: (d) => `tra le prime ${d.primi} famiglie per capitale sociale, senza cambiare campo; in questo momento servono ${eccesso1(d.soglia)} punti`,
+        valore: (d) => `posizione ${d.posizione}, con ${difetto1(d.valore)} punti${d.restato ? '' : '. Hai cambiato campo: la posta non si pu\u00f2 pi\u00f9 raggiungere'}`,
+      },
+    },
     turno: (t, tot) => `Turno ${Math.min(t + 1, tot)} di ${tot}`,
     generazione: (g) => `Generazione ${g} di 3`,
     campo: 'Campo',
@@ -210,6 +249,12 @@ const it = {
     anteprimaFigli: 'Figli',
     annulla: 'Annulla le scelte',
     concludi: 'Concludi il turno',
+    turnoVuoto: {
+      titolo: 'Concludere senza aver speso tempo?',
+      testo: (n) => `In questo turno hai ancora tutti i ${n} punti tempo. Se concludi adesso vanno persi.`,
+      conferma: 'Concludi lo stesso',
+      torna: 'Torna al turno',
+    },
     esci: 'Esci',
     esporta: 'Esporta la partita',
     senzaSalvataggio: 'Questo browser non permette di conservare la partita: se chiudi la pagina andr\u00e0 persa. Puoi esportarla in un file.',

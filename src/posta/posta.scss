@@ -249,6 +249,24 @@ $plex-mono: string.unquote(
   }
 }
 
+.posta-scelte {
+  margin-block: $spacing-05 $spacing-06;
+
+  .posta-aiuto {
+    font-weight: 400;
+  }
+}
+
+.posta-traguardo {
+  display: block;
+  margin-block: $spacing-02;
+  font-weight: 400;
+
+  strong {
+    font-weight: 600;
+  }
+}
+
 .posta-fine .posta-dati > div + div {
   margin-top: $spacing-04;
 }

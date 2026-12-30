@@ -11,6 +11,7 @@ export default function Generazione({ esito, generazione, finita }) {
     <Modal
       open
       passiveModal
+      preventCloseOnClickOutside // the second click of a double click must not close it
       modalHeading={tx.generazione.titolo}
       closeButtonLabel={tx.chiudi}
       modalLabel={tx.generazione.testo(generazione, finita)}

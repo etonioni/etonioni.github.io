@@ -135,7 +135,9 @@ export function vistaGiocatore(stato) {
     finita: stato.turno >= C.turni,
     lucidita: stato.lucidita,
     esperto: stato.esperto,
+    seme: stato.seme,
     famiglia: {
+      origine: f.origine,
       E: f.E,
       K: f.K,
       S: f.S,

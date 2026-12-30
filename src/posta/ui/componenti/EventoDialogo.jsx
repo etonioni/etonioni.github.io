@@ -12,6 +12,7 @@ export default function EventoDialogo({ evento }) {
     <Modal
       open={eventoAperto}
       passiveModal
+      preventCloseOnClickOutside // the second click of a double click must not close it
       modalLabel={tx.evento.titolo}
       closeButtonLabel={tx.chiudi}
       modalHeading={testi.titolo}

@@ -13,6 +13,11 @@ const num = (x, d = 1) => x.toLocaleString('en-GB', { minimumFractionDigits: d, 
 const n1 = (x) => num(x, 1);
 const intero = (x) => num(x, 0);
 const percentuale = (x) => `${Math.round(x * 100)}%`;
+// Goals are rounded up and results down, so that a result never looks enough when it is not.
+const perEccesso = (x) => `${n1(Math.ceil(x * 1000 - 1e-6) / 10)}%`;
+const perDifetto = (x) => `${n1(Math.floor(x * 1000 + 1e-6) / 10)}%`;
+const eccesso1 = (x) => n1(Math.ceil(x * 10 - 1e-6) / 10);
+const difetto1 = (x) => n1(Math.floor(x * 10 + 1e-6) / 10);
 const segno = (x) => `${x >= 0 ? '+' : '\u2212'}${n1(Math.abs(x))}`;
 const plurale = (n, uno, molti) => (n === 1 ? uno : molti);
 
@@ -44,10 +49,14 @@ const en = {
     cultura: ['Weeklies and crosswords', 'Bestsellers', 'Theme parks and big events', 'Essays and arthouse cinema', 'Invitation-only exhibitions', 'Performances in squatted spaces'],
   },
   poste: {
-    ascesa: { nome: 'Ascent', descrizione: 'Rise higher than this origin could have expected.' },
-    consacrazione: { nome: 'Consecration', descrizione: 'Reach the top of art and culture, or of education and institutions.' },
-    patrimonio: { nome: 'Wealth', descrizione: 'End up among the richest families in the society.' },
-    radicamento: { nome: 'Roots', descrizione: 'Have one of the widest networks of relationships, without leaving the field you started in.' },
+    ascesa: { nome: 'Ascent', descrizione: 'Rise higher than this origin could have expected.',
+      obiettivo: (p) => `Goal: a final rank at least ${intero(p.scarto * 100)} points above the average of 20 games played automatically from the same origin; fewer if the average is already close to the maximum.` },
+    consacrazione: { nome: 'Consecration', descrizione: 'Reach the top of art and culture, or of education and institutions.',
+      obiettivo: (p) => `Goal: a rank in the field of at least ${percentuale(p.rangoCampo)}, in Art and culture or in Education and institutions.` },
+    patrimonio: { nome: 'Wealth', descrizione: 'End up among the richest families in the society.',
+      obiettivo: (p, tot) => `Goal: to be among the first ${p.primi} families out of ${tot} for economic capital.` },
+    radicamento: { nome: 'Roots', descrizione: 'Have one of the widest networks of relationships, without leaving the field you started in.',
+      obiettivo: (p, tot) => `Goal: to be among the first ${p.primi} families out of ${tot} for social capital, without ever changing field.` },
   },
   ambiti: { cibo: 'Food', musica: 'Music', sport: 'Sport', casa: 'Home', vacanze: 'Holidays', cultura: 'Culture' },
   etichette: { naturale: 'Natural', nonPerNoi: '\u201cNot for us\u201d', sotto: '\u201cBeneath us\u201d', rivelata: 'Discovered' },
@@ -158,14 +167,44 @@ const en = {
     titolo: 'New game',
     origine: 'Origin of the family',
     posta: 'Stake to pursue',
-    postaAiuto: 'The stake gives no advantages: the balance will say whether you reached it.',
+    postaAiuto: 'The stake gives no advantages: the balance will say whether you reached it. Choose the origin to see, for each stake, where you start and what you have to reach.',
     codice: 'Society code (optional)',
     codiceAiuto: 'The same code always gives the same society. Leave empty to get a random one.',
     inizia: 'Start',
+    mancaOrigine: 'Choose the origin of the family to start.',
+    mancaPosta: 'Choose the stake to pursue to start.',
     indietro: 'Back',
   },
   partita: {
     famiglia: 'Family',
+    origine: 'Origin',
+    posta: 'Your stake',
+    codice: 'Society code',
+    obiettivo: {
+      partenza: 'Start',
+      ora: 'Now',
+      arrivo: 'To reach',
+      nota: 'What counts is the situation at the end, after the last handover.',
+      ascesa: {
+        arrivo: (d) =>
+          d.richiesto === null
+            ? 'working it out\u2026'
+            : `a rank in society of at least ${perEccesso(d.richiesto)} (${n1(d.atteso * 100)}% expected from this origin, plus ${n1(d.scarto * 100)} points)`,
+        valore: (d) => `rank in society ${perDifetto(d.rango)}`,
+      },
+      consacrazione: {
+        arrivo: (d) => `a rank in the field of at least ${perEccesso(d.richiesto)}, in Art and culture or in Education and institutions`,
+        valore: (d) => `rank ${perDifetto(d.rangoCampo)} in ${en.campi[d.campo]}${d.campoValido ? '' : ', which is not one of the two required fields'}`,
+      },
+      patrimonio: {
+        arrivo: (d) => `among the first ${d.primi} families for economic capital; right now it takes ${eccesso1(d.soglia)} points`,
+        valore: (d) => `position ${d.posizione}, with ${difetto1(d.valore)} points`,
+      },
+      radicamento: {
+        arrivo: (d) => `among the first ${d.primi} families for social capital, without changing field; right now it takes ${eccesso1(d.soglia)} points`,
+        valore: (d) => `position ${d.posizione}, with ${difetto1(d.valore)} points${d.restato ? '' : '. You changed field: the stake can no longer be reached'}`,
+      },
+    },
     turno: (t, tot) => `Turn ${Math.min(t + 1, tot)} of ${tot}`,
     generazione: (g) => `Generation ${g} of 3`,
     campo: 'Field',
@@ -213,6 +252,12 @@ const en = {
     anteprimaFigli: 'Children',
     annulla: 'Undo the choices',
     concludi: 'End the turn',
+    turnoVuoto: {
+      titolo: 'End the turn without spending any time?',
+      testo: (n) => `You still have all ${n} time points of this turn. If you end it now they are lost.`,
+      conferma: 'End it anyway',
+      torna: 'Back to the turn',
+    },
     esci: 'Leave',
     esporta: 'Export the game',
     senzaSalvataggio: 'This browser does not let the game be kept: if you close the page it will be lost. You can export it to a file.',

@@ -1,9 +1,10 @@
 import { tx, n1, percentuale, segno } from '../../testi/index.js';
+import Traguardo from './Traguardo.jsx';
 
 const CAPITALI = ['E', 'K', 'S'];
 
-/** Capitals with the change of the last turn, title, field and rank in the field. */
-export default function PannelloFamiglia({ vista, cronaca }) {
+/** What was chosen at the start (origin, stake with its numbers, society code), capitals with the change of the last turn, title, field and rank in the field. */
+export default function PannelloFamiglia({ vista, cronaca, posta, partenza, obiettivo }) {
   const f = vista.famiglia;
   const variazione = (cap) => {
     const v = cronaca.find((c) => c.k === 'variazione' && c.capitale === cap);
@@ -17,6 +18,19 @@ export default function PannelloFamiglia({ vista, cronaca }) {
         <br />
         {tx.partita.generazione(vista.generazione)}
       </p>
+      <dl className="posta-dati posta-scelte">
+        <dt>{tx.partita.origine}</dt>
+        <dd>{tx.origini[f.origine].nome}</dd>
+        <dt>{tx.partita.posta}</dt>
+        <dd>
+          {tx.poste[posta].nome}
+          <span className="posta-aiuto">{tx.poste[posta].descrizione}</span>
+          <Traguardo posta={posta} partenza={partenza} ora={obiettivo} />
+          <span className="posta-aiuto">{tx.partita.obiettivo.nota}</span>
+        </dd>
+        <dt>{tx.partita.codice}</dt>
+        <dd>{vista.seme}</dd>
+      </dl>
       <dl className="posta-capitali">
         {CAPITALI.map((cap) => {
           const delta = variazione(cap);

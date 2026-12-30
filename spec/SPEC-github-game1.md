@@ -61,7 +61,7 @@ I numeri di pagina si riferiscono all'edizione digitale Minuit del 2016.
 
 ## 3. Struttura della partita
 
-1. **Nuova partita.** Si sceglie l'origine (paragrafo 4.2), una posta (paragrafo 7) e, facoltativamente, il codice della società (il seme casuale).
+1. **Nuova partita.** Si sceglie l'origine (paragrafo 4.2), una posta (paragrafo 7) e, facoltativamente, il codice della società (il seme casuale). Origine e posta non sono preselezionate: senza una delle due la partita non comincia e un messaggio dice che cosa manca.
 2. **Turno.** Un turno vale circa due anni. Il giocatore assegna i punti tempo, può cambiare pratiche o campo, risponde a un eventuale evento e conferma.
 3. **Risoluzione.** Il motore aggiorna tutte le famiglie e mostra un riepilogo di ciò che è cambiato e perché.
 4. **Passaggio di generazione.** Ai turni 10, 20 e 30 la guida passa all'erede.
@@ -317,11 +317,11 @@ Le partite di controllo usano la stessa società e la stessa origine, con il pil
 
 ### Poste
 
-La posta è ciò che la famiglia ritiene valga la pena inseguire. Si sceglie all'inizio e non dà vantaggi. Il bilancio dice se è stata raggiunta.
+La posta è ciò che la famiglia ritiene valga la pena inseguire. Si sceglie all'inizio e non dà vantaggi. Il bilancio dice se è stata raggiunta. Accanto a ogni posta, nella schermata «Nuova partita» appena si sceglie l'origine e poi nel pannello della famiglia, sono scritti in numeri il valore di partenza, quello attuale (durante la partita) e quello da raggiungere. Per «Ascesa» le partite di controllo si calcolano già allora, in secondo piano. Se il codice della società è vuoto, quello casuale si estrae all'apertura della schermata, così i numeri mostrati sono quelli della partita che comincia.
 
 | Posta | Condizione al turno 30 |
 |---|---|
-| Ascesa | Scarto di almeno +0,10 |
+| Ascesa | Scarto di almeno +0,10; se la media delle partite di controllo è vicina al massimo, basta metà della distanza tra la media e il primo posto |
 | Consacrazione | Rango nel campo di almeno 0,90 in Arte e cultura o in Scuola e istituzioni, senza contare una raccomandazione ancora attiva |
 | Patrimonio | E tra i 30 più alti della società |
 | Radicamento | S tra i 60 più alti, senza aver mai lasciato il campo di partenza |
@@ -340,11 +340,11 @@ Tre aree su schermo largo, disposte con la griglia di Carbon. Su telefono divent
 
 | Area | Contenuto |
 |---|---|
-| Famiglia, a sinistra | Capitali con variazione dell'ultimo turno, titolo, campo e rango nel campo, generazione, turno |
+| Famiglia, a sinistra | Origine, posta e codice della società scelti all'inizio, capitali con variazione dell'ultimo turno, titolo, campo e rango nel campo, generazione, turno |
 | Centro | Schede: **Turno** (azioni), **Stile di vita** (sei ambiti), **Società** (mappa), **Campi** |
 | Cronaca, a destra | Riepilogo del turno in frasi, con le cause principali di ogni variazione |
 
-Una barra fissa mostra i punti tempo rimasti, l'anteprima degli effetti certi e il pulsante «Concludi il turno». Le azioni del turno si possono annullare fino alla conferma.
+Una barra fissa mostra i punti tempo rimasti, l'anteprima degli effetti certi e il pulsante «Concludi il turno». Le azioni del turno si possono annullare fino alla conferma. Se non è stato speso nessun punto tempo, il gioco chiede conferma prima di concludere; un secondo clic entro 0,7 secondi dal primo viene ignorato.
 
 **Mappa sociale.** Grafico a dispersione delle 300 famiglie. In orizzontale `E − K`, con la cultura a sinistra e l'economia a destra. In verticale il volume V. Il giocatore ha un segno distinto, e la traiettoria è una linea.
 

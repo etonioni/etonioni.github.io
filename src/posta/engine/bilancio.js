@@ -41,13 +41,27 @@ export function fasciaScarto(scarto) {
 
 const media = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
+/** Highest rank there is: the first of all the families. */
+const rangoMassimo = (stato) => (stato.famiglie.length - 0.5) / stato.famiglie.length;
+
+/**
+ * Gap the ascent asks for, given the rank expected from the origin: a fixed one, or
+ * half of the room left up to the first place when the origin is already near the top.
+ */
+export function scartoAscesa(atteso, stato) {
+  const { scarto, quotaMargine } = B.poste.ascesa;
+  return Math.min(scarto, Math.max(0, rangoMassimo(stato) - atteso) * quotaMargine);
+}
+
 /** Does the final state reach the stake? Returns the verdict and the numbers behind it. */
 export function verificaPosta(id, stato, scarto) {
   const f = stato.famiglie[stato.giocatore];
   const p = B.poste[id];
   switch (id) {
-    case 'ascesa':
-      return { raggiunta: scarto >= p.scarto, scarto, richiesto: p.scarto };
+    case 'ascesa': {
+      const richiesto = scartoAscesa(rangoFinale(stato) - scarto, stato);
+      return { raggiunta: scarto >= richiesto, scarto, richiesto };
+    }
     case 'consacrazione': {
       const campoValido = p.campi.includes(f.campo);
       // Without a recommendation in force: it is a passing help, not a position reached.
@@ -67,6 +81,35 @@ export function verificaPosta(id, stato, scarto) {
     default:
       throw new Error('posta-sconosciuta');
   }
+}
+
+/**
+ * The stake during the game: what is needed today and where the family stands.
+ * @param {string} id stake
+ * @param {object} stato
+ * @param {number[]|null} [ranghiControllo] control games, for the ascent; without them
+ *   the rank to reach is not known yet (`richiesto` null)
+ */
+export function obiettivoPosta(id, stato, ranghiControllo = null) {
+  const f = stato.famiglie[stato.giocatore];
+  if (id === 'ascesa') {
+    const rango = rangoFinale(stato);
+    if (!ranghiControllo) return { rango, atteso: null, richiesto: null };
+    const atteso = media(ranghiControllo);
+    const scarto = scartoAscesa(atteso, stato);
+    return { rango, atteso, scarto, richiesto: atteso + scarto, raggiunta: rango - atteso >= scarto };
+  }
+  const v = verificaPosta(id, stato, 0);
+  if (id === 'consacrazione') return v;
+  // Capital that would be enough today: that of the last family inside the group.
+  const capitale = id === 'patrimonio' ? 'E' : 'S';
+  const altri = stato.famiglie.filter((g) => g.id !== f.id).map((g) => g[capitale]).sort((a, b) => b - a);
+  return { ...v, valore: f[capitale], soglia: altri[v.primi - 1] };
+}
+
+/** The stake as it was before the first turn: the society is rebuilt from the seed. */
+export function partenzaPosta(id, { seme, origine, variante = 0 }) {
+  return obiettivoPosta(id, creaSocieta({ seme, origine, variante }));
 }
 
 /**

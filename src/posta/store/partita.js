@@ -31,6 +31,8 @@ import {
 
 let archivio = null;
 let fermaControllo = null; // cancels the control games in progress
+let fermaAttesa = null; // the same games, played at the start to know the goal of the ascent
+let chiaveAttesa = null; // society and origin they refer to
 
 export const bozzaVuota = () => ({
   azioni: Object.fromEntries(NOMI_AZIONI.map((n) => [n, 0])),
@@ -73,6 +75,38 @@ export const usaPartita = create((set, get) => {
     set({ conservata: ok });
   };
 
+  /**
+   * The goal of the ascent depends on the control games: they run in the background
+   * as soon as society and origin are known, and the final balance finds them done.
+   */
+  const preparaObiettivo = ({ seme, origine, variante = 0 }) => {
+    const chiave = `${seme}|${origine}|${variante}`;
+    if (chiaveAttesa === chiave && (fermaAttesa || get().ranghiAttesi)) return; // running or done
+    fermaAttesa?.();
+    fermaAttesa = null;
+    chiaveAttesa = chiave;
+    const parametri = { seme, origine, variante, n: C.bilancio.controlli };
+    const inCache = leggiCache(archivio, parametri);
+    set({ ranghiAttesi: inCache });
+    if (inCache) return;
+    const { promessa, annulla } = avviaControllo(parametri, () => {});
+    fermaAttesa = annulla;
+    promessa
+      .then((ranghi) => {
+        if (fermaAttesa !== annulla) return; // another society or origin meanwhile
+        fermaAttesa = null;
+        scriviCache(archivio, parametri, ranghi);
+        set({ ranghiAttesi: ranghi });
+      })
+      .catch(() => {
+        if (fermaAttesa === annulla) fermaAttesa = null; // the balance will try again
+      });
+  };
+  const preparaPartita = () => {
+    const { partita, posta } = get();
+    if (posta === 'ascesa' && partita.turno < C.turni) preparaObiettivo(partita);
+  };
+
   return {
     schermata: 'inizio',
     ritorno: null, // screen to go back to from glossary / information
@@ -82,6 +116,7 @@ export const usaPartita = create((set, get) => {
     cronaca: [],
     generazione: null, // outcome of a handover waiting to be shown
     bilancio: null, // final balance: {stato: 'calcolo'|'pronto'|'errore', ...}
+    ranghiAttesi: null, // control games of the origin chosen, for the goal of the ascent
     esiti: [], // balances of the games finished on this device
     errore: null,
     eventoAperto: true, // dialog of the event of the turn
@@ -99,6 +134,9 @@ export const usaPartita = create((set, get) => {
       const da = get().schermata;
       set({ schermata, errore: null, ...(SCHERMATE_DI_SERVIZIO.includes(schermata) && !SCHERMATE_DI_SERVIZIO.includes(da) ? { ritorno: da } : {}) });
     },
+
+    /** Choice screen: works out the goal of the ascent for the origin being looked at. */
+    prevediObiettivo: (scelta) => preparaObiettivo(scelta),
 
     indietro: () => set({ schermata: get().ritorno ?? 'inizio', errore: null }),
 
@@ -119,6 +157,7 @@ export const usaPartita = create((set, get) => {
       });
       salva();
       set({ salvata: archivio !== null });
+      preparaPartita();
     },
 
     riprendi() {
@@ -139,6 +178,7 @@ export const usaPartita = create((set, get) => {
         eventoAperto: true,
         schermata: dati.stato.turno >= C.turni ? 'fine' : 'partita',
       });
+      preparaPartita();
     },
 
     /** Imports a file. On error the game in progress is left as it is. */
@@ -158,6 +198,7 @@ export const usaPartita = create((set, get) => {
         });
         salva();
         set({ salvata: archivio !== null });
+        preparaPartita();
         return true;
       } catch (e) {
         set({ errore: e.message });
